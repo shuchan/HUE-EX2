@@ -178,7 +178,7 @@ public final class MainActivity extends Activity {
         }
         worker.post(new Runnable() {
             @Override public void run() {
-                String text = "HUE-EX2 0.22.1 " + stamp("yyyy-MM-dd HH:mm:ss") + "\n" + AudioProbe.run(getApplicationContext());
+                String text = "HUE-EX2 0.22.3 " + stamp("yyyy-MM-dd HH:mm:ss") + "\n" + AudioProbe.run(getApplicationContext());
                 try {
                     save(new File(logDir(), "am-thanh.txt"), text);
                 } catch (IOException e) {
@@ -192,6 +192,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         active = true;
         visible = true;
+        QuickBar.appChanged();
         if (pendingSay != null) {
             String s = pendingSay;
             pendingSay = null;
@@ -223,6 +224,7 @@ public final class MainActivity extends Activity {
         triedSide = false;
         active = false;
         visible = false;
+        QuickBar.appChanged();
         sound.visible(false);
         if (voice != null) voice.stop();
         worker.removeCallbacks(tick);
@@ -384,10 +386,8 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Trang chủ mới: hình xe nhìn từ phía sau, chạm vào nắp trước hoặc cốp sau ngay trên hình để mở. "
-        + "Hai app: mở video YouTube (SmartTube) không còn mất app bên cạnh. Thanh trên và thanh dưới không nháy khi bật tắt cài đặt. "
-        + "Giao diện tối đen hẳn như màn hình OLED. Màu nút theo màu xe: xám, be, hồng, ghi, đen, trắng, xanh lá, xanh dương. "
-        + "Icon camera 360 giống bản gốc của xe, icon app không còn bị méo.";
+    private static final String NEWS = "CarPlay không dây (thử nghiệm), bật ở Ứng dụng › CarPlay. Thanh trên có thêm Bluetooth, Hotspot, Wi-Fi: chạm để mở bảng chi tiết. Mũi tên ẩn thanh chuyển sang trái; nút HUE-EX2 trên thanh dưới mở và thoát app. Widget tự ẩn khi mở app khác. Giới hạn âm lượng lúc khởi động bật sẵn. "
+        + "Sửa lỗi bấm mở CarPlay hoặc Android Auto báo xe chưa cài.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1279,11 +1279,11 @@ public final class MainActivity extends Activity {
                 @Override void save(boolean v) { look.card(k, v); }
             });
         }
-        return f.toggle("Hiện widget trên mọi app", "Tắt: bốn widget ở trên chỉ hiện ở màn hình chính của xe.", new Setting() {
+        return f.toggle("Hiện widget trên mọi app", "Tắt: mọi widget chỉ hiện ở màn hình chính của xe, mở app khác là tự ẩn.", new Setting() {
                 @Override public boolean get() { return look.everywhere(); }
                 @Override void save(boolean v) { look.everywhere(v); }
             })
-            .toggle("Widget số và tốc độ", "Hiện số, tốc độ, pin và quãng đường trên mọi app. Chạm để mở HUE-EX2.", new Setting() {
+            .toggle("Widget số và tốc độ", "Hiện số, tốc độ, pin và quãng đường. Chạm để mở HUE-EX2.", new Setting() {
                 @Override public boolean get() { return look.widget(); }
                 @Override void save(boolean v) { look.widget(v); }
             })
@@ -1317,7 +1317,7 @@ public final class MainActivity extends Activity {
             .action("Icon thanh dưới", "Thêm, xóa, xếp lại. Thêm được cả app đã cài.", label("Sửa"), barEdit(QuickBar.BOTTOM, "Icon thanh dưới"))
             .toggle("Thanh trên", "Phủ lên thanh trạng thái gốc: Wi-Fi, Bluetooth và USB của xe sẽ bị che.", barFlag(QuickBar.TOP))
             .action("Icon thanh trên", "Thêm, xóa, xếp lại.", label("Sửa"), barEdit(QuickBar.TOP, "Icon thanh trên"))
-            .info("Cần dùng thanh gốc", "Bấm mũi tên xuống ở cuối thanh: thanh gốc hiện lại 10 giây. Tắt công tắc ở trên là xe trở về như cũ.")
+            .info("Cần dùng thanh gốc", "Bấm mũi tên ở đầu thanh để ẩn thanh và dùng thanh gốc; bấm mũi tên nhỏ ở góc để hiện lại. Tắt công tắc ở trên là xe trở về như cũ.")
             .info("Khi vào số R", "Cả hai thanh tự ẩn để không che camera lùi. App chạy toàn màn hình cũng vậy.").view;
     }
 
@@ -1703,9 +1703,20 @@ public final class MainActivity extends Activity {
                 @Override public void run() { restartPhone(pkg); }
             });
         }
-        return f.action("Ghép điện thoại không dây", "Lần đầu: bật Bluetooth và Wi-Fi trên điện thoại, ghép Bluetooth với xe, rồi đồng ý CarPlay hoặc Android Auto trên điện thoại. Từ lần sau tự nối khi lên xe.", label("Mở Bluetooth"), new Runnable() {
-            @Override public void run() { settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); }
+        return f.toggle("CarPlay không dây", "Thử nghiệm. Xe tự phát Hotspot cho iPhone và rời Wi-Fi đang nối; muốn dùng cả hai thì bật lại Wi-Fi sau khi CarPlay hiện lên. Tự nối lại mỗi lần bật xe.", new Setting() {
+            @Override public boolean get() { return memory.wireless(); }
+            @Override void save(final boolean v) {
+                memory.wireless(v);
+                perform("CARPLAY KHÔNG DÂY", v ? "Đang bật CarPlay không dây" : "Đang tắt CarPlay không dây", new Job() {
+                    @Override public String run() {
+                        return v ? WirelessCarPlay.connect(getApplicationContext()) : WirelessCarPlay.off(getApplicationContext());
+                    }
+                });
+            }
         })
+            .action("Nối Bluetooth cho CarPlay không dây", "Làm trước khi bật: nối Bluetooth iPhone với xe, bật Wi-Fi trên iPhone.", label("Mở Bluetooth"), new Runnable() {
+                @Override public void run() { settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); }
+            })
             .action("Tự mở khi bật xe", "Mở sau khoảng 10 giây, không mở khi đang ở số R.", new FormPage.Label() {
                 @Override public String get() { return startName(); }
             }, new Runnable() {
@@ -2056,14 +2067,18 @@ public final class MainActivity extends Activity {
             @Override public void run() {
                 final boolean reverse = last != null && "R".equals(last.gear());
                 perform("KHỞI ĐỘNG LẠI " + n, "Đang khởi động lại " + n, new Job() {
-                    @Override public String run() { return Phone.restart(getApplicationContext(), pkg, reverse); }
+                    @Override public String run() {
+                        String told = Phone.restart(getApplicationContext(), pkg, reverse);
+                        // App gốc dừng là quên cờ không dây.
+                        return Phone.CARPLAY.equals(pkg) && memory.wireless() && !reverse ? WirelessCarPlay.connect(getApplicationContext()) : told;
+                    }
                 });
             }
         });
     }
 
     private void openApp(String pkg) {
-        Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+        Intent i = Phone.open(this, pkg);
         if (i == null) set(result, "Xe chưa cài " + appName(pkg));
         else startActivity(i);
     }
@@ -2202,7 +2217,7 @@ public final class MainActivity extends Activity {
 
     private View aboutPage() {
         return form(6, 5)
-            .action("Phiên bản", "Bấm để xem có gì mới.", label("0.22.1"), new Runnable() {
+            .action("Phiên bản", "Bấm để xem có gì mới.", label("0.22.3"), new Runnable() {
                 @Override public void run() { dialog("Có gì mới trong " + updater.current(), NEWS, null, null); }
             })
             .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
@@ -2221,7 +2236,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Bấm Lưu nhật ký ở trên rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 39;
+    static final int VERSION = 43;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -2982,7 +2997,7 @@ public final class MainActivity extends Activity {
     }
 
     private void write(File f) throws IOException {
-        String head = "HUE-EX2 0.22.1\n" + stamp("yyyy-MM-dd HH:mm:ss")
+        String head = "HUE-EX2 0.22.3\n" + stamp("yyyy-MM-dd HH:mm:ss")
             + "\nModel: " + Build.MODEL + "\nBản phần mềm: " + Build.DISPLAY
             + "\nFingerprint: " + Build.FINGERPRINT + "\nAndroid: " + Build.VERSION.RELEASE
             + "\nKết nối: " + source.status();

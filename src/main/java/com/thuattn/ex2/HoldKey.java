@@ -8,7 +8,8 @@ final class HoldKey {
 
     /** Xe có thể gửi lại "nhấn" khi đang giữ; chỉ lần đầu trả về true. */
     boolean press(long t) {
-        if (down >= 0 && t - down < 30000) return false;
+        // Lần giữ trước đã chạy mà mất tín hiệu thả thì vẫn nhận lần nhấn mới.
+        if (down >= 0 && t - down < (fired ? 3000 : 30000)) return false;
         down = t;
         fired = false;
         return true;

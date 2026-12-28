@@ -33,7 +33,7 @@ final class Memory {
     void recirc(boolean v) { p.edit().putBoolean("recirc", v).apply(); }
     boolean doorPause() { return p.getBoolean("doorPause", false); }
     void doorPause(boolean v) { p.edit().putBoolean("doorPause", v).apply(); }
-    boolean cap() { return p.getBoolean("cap", false); }
+    boolean cap() { return p.getBoolean("cap", true); }
     void cap(boolean v) { p.edit().putBoolean("cap", v).apply(); }
     int capPercent() { return p.getInt("capPercent", 35); }
     /** Khi xi nhan chỉ hiện camera bên đang rẽ thay vì mở camera 360. */
@@ -64,11 +64,14 @@ final class Memory {
     void splitBoot(int v) { p.edit().putInt("splitBoot", v).apply(); }
     /** App tự mở mỗi lần bật xe; rỗng là tắt, PAIR là mở hai app. */
     static final String PAIR = "2app";
-    String startApp() { return p.getString("startApp", ""); }
+    String startApp() { return p.getString("startApp", Phone.CARPLAY); }
     void startApp(String pkg) { p.edit().putString("startApp", pkg).apply(); }
     /** Bật sẵn để CarPlay, Android Auto không dây và tự cập nhật dùng được ngay sau khi cài. */
     boolean wifi() { return p.getBoolean("wifi", true); }
     void wifi(boolean v) { p.edit().putBoolean("wifi", v).apply(); }
+    /** Bật cờ không dây của app CarPlay gốc mỗi lần bật xe. */
+    boolean wireless() { return p.getBoolean("carplayWifi", false); }
+    void wireless(boolean v) { p.edit().putBoolean("carplayWifi", v).apply(); }
     /** Tự bật điều hòa khi lên xe, theo mức đã lưu. */
     boolean airStart() { return p.getBoolean("airStart", false); }
     void airStart(boolean v) { p.edit().putBoolean("airStart", v).apply(); }

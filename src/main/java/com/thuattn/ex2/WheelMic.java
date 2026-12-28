@@ -52,6 +52,8 @@ final class WheelMic {
     private boolean listening;
     private boolean fourListening;
     private String fourError = "";
+    /** Trước mốc này là giá trị cũ, không phải lần bấm. */
+    private volatile long fourFrom = Long.MAX_VALUE;
     /** Mức nhạc lúc bắt đầu nhấn, để trả lại sau khi giữ nút âm lượng. */
     private int[] volume;
     private int misses;
@@ -123,8 +125,10 @@ final class WheelMic {
                 }
             }
             if (!fourListening) {
+                fourFrom = Long.MAX_VALUE;
                 String error = four.listen(WheelStore.Key.ids(), onFour);
                 fourListening = error == null;
+                fourFrom = SystemClock.elapsedRealtime() + 1000;
                 String now = fourListening ? "Đã nghe 4 nút âm lượng và chuyển bài" : "Chưa nghe được 4 nút: " + error;
                 if (!now.equals(fourError)) logger.note(now);
                 fourError = now;
@@ -233,6 +237,8 @@ final class WheelMic {
         int v = (Integer) value;
         seen(k + "=" + v);
         final HoldKey h = holds.get(k);
+        // Lúc vừa đăng ký, xe gửi lại giá trị cũ của nút; "nhấn" khi đó không phải là đang nhấn.
+        if (SystemClock.elapsedRealtime() < fourFrom) return;
         if (v == 1) {
             if (store.action(k) == WheelStore.NOTHING || !h.press(SystemClock.uptimeMillis())) return;
             if (k.volume()) worker.post(new Runnable() {
@@ -254,7 +260,7 @@ final class WheelMic {
 
     private void held(WheelStore.Key k, HoldKey h, boolean carSays) {
         if (!running || !h.held(SystemClock.uptimeMillis(), carSays)) return;
-        act(k.label, store.action(k), false);
+        act(k.label, store.action(k), null);
     }
 
     /** Gọi trên worker. */
@@ -277,16 +283,14 @@ final class WheelMic {
 
     private void act(WheelTap.Gesture g) {
         if (!running || g == WheelTap.Gesture.NONE) return;
-        act(g.name(), store.action(g), true);
+        act(g.name(), store.action(g), g);
     }
 
-    /** Nút mic nhường hẳn cho điện thoại; 4 nút kia chỉ nhường việc nghe lệnh, vì micro đang thuộc điện thoại. */
-    private void act(String from, final int action, boolean mic) {
+    /** mic: kiểu bấm nút mic, null nếu là 4 nút kia. */
+    private void act(String from, final int action, WheelTap.Gesture mic) {
         if (action == WheelStore.NOTHING) return;
         int mode = store.micMode();
-        boolean asks = mic || action == WheelStore.LISTEN;
-        // Luôn Siri: nút mic luôn nhường. Luôn HUE-EX2: không bao giờ nhường. Tự động: nhường khi có CarPlay.
-        if (asks && mode != WheelStore.MIC_APP && (mic && mode == WheelStore.MIC_PHONE || Phone.look(context).connected)) {
+        if (WheelStore.yields(mode, mic, action, Phone.look(context).connected)) {
             seen(from + ": nhường cho điện thoại (" + WheelStore.MIC_MODES[mode] + ")");
             return;
         }
@@ -339,8 +343,9 @@ final class WheelMic {
     }
 
     private void pair() {
-        if (memory.left().length() == 0 || !SplitWindows.enabled(context)) {
-            say("Chọn hai app trong HUE-EX2 trước");
+        String why = SplitWindows.blocked(context, memory);
+        if (why != null) {
+            say(why);
             return;
         }
         worker.post(new Runnable() {

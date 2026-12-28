@@ -1,4 +1,4 @@
-# HUE-EX2 0.22.1
+# HUE-EX2 0.22.3
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
@@ -11,7 +11,7 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Cửa, cốp, hạ hoặc đóng từng kính, "rời xe" một chạm
 - Camera 360 khi vào số D, camera theo xi nhan, xem camera từng bên
 - Ghi hình cả bốn camera vào bộ nhớ trong, thẻ nhớ hoặc USB, giới hạn 10 tới 40 GB, giữ đoạn quan trọng, kèm ngày giờ và tốc độ, xem lại có ảnh xem trước
-- CarPlay và Android Auto: mở, khởi động lại khi bị đen màn hình, tự mở khi bật xe; Wi-Fi tự bật để nối không dây
+- CarPlay và Android Auto: mở, khởi động lại khi bị đen màn hình, tự mở khi bật xe; CarPlay không dây (thử nghiệm, tắt sẵn, cần ADB của xe đang bật)
 - EQ cho nhạc CarPlay, giới hạn âm lượng khi khởi động, dừng nhạc khi mở cửa
 - Nút vô lăng (bấm 1 lần, 2 lần, giữ), trợ lý giọng nói tiếng Việt, giọng đọc
 - Hai app cạnh nhau (lưu 6 cặp, chỉnh tỉ lệ, dùng được với SmartTube), tự mở app khi bật xe, mở, dừng, gỡ app cài thêm

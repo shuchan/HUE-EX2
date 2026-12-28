@@ -80,6 +80,12 @@ final class SoundEngine {
 
     void update(Sound s, int route) {
         try {
+            if (calling()) {
+                attach(new int[0]);
+                skip = 0;
+                status = "Đang gọi điện: EQ tạm nghỉ";
+                return;
+            }
             if (--skip <= 0) {
                 // Nhạc Bluetooth không báo qua AudioManager nên phải xem bảng của AudioFlinger đều đặn.
                 if (route == Route.TRACKS) {
@@ -152,6 +158,16 @@ final class SoundEngine {
         stop();
         skip = 0;
         status = text;
+    }
+
+    /** Có tiếng cuộc gọi đang phát, kể cả cuộc gọi qua CarPlay. */
+    private boolean calling() throws Exception {
+        AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        for (Object c : (List<?>) AudioManager.class.getMethod("getActivePlaybackConfigurations").invoke(am)) {
+            AudioAttributes a = (AudioAttributes) c.getClass().getMethod("getAudioAttributes").invoke(c);
+            if (a.getUsage() == AudioAttributes.USAGE_VOICE_COMMUNICATION) return true;
+        }
+        return false;
     }
 
     /** Các app đang phát với mục đích nghe nhạc hoặc phim; bỏ qua chỉ đường và tiếng hệ thống. */

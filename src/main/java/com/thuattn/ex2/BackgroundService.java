@@ -205,7 +205,7 @@ public final class BackgroundService extends Service {
                 });
                 return;
             }
-            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            Intent i = Phone.open(BackgroundService.this, pkg);
             if (i == null) return;
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             note("Bật xe, mở " + pkg);
@@ -217,9 +217,18 @@ public final class BackgroundService extends Service {
             // Màn hình bật lại giữa đường thì không đụng vào âm lượng.
             // Lúc mới khởi động có thể chưa đọc được số, nên thử lại trong 30 giây đầu.
             if (!memory.cap()) return;
-            boolean done = commands.parkedNow() && Habits.cap(carSound, memory.capPercent(), habitLog);
+            boolean done = commands.parkedNow() && Habits.cap(carSound, memory.capPercent(), capLog);
             // Xe có thể đặt lại âm lượng sau vài giây, nên kiểm tra thêm hai lần kể cả khi đã xong.
             if (++capTries < (done ? 3 : 10)) worker.postDelayed(this, 3000);
+        }
+    };
+
+    private final Habits.Logger capLog = new Habits.Logger() {
+        @Override public void note(final String s) {
+            BackgroundService.this.note(s);
+            ui.post(new Runnable() {
+                @Override public void run() { quickBubble.show(s, 3000); }
+            });
         }
     };
 
@@ -246,7 +255,7 @@ public final class BackgroundService extends Service {
             c.stopService(i);
             return;
         }
-        if (!ChildLock.isDark() && !m.wifi() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
+        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -285,7 +294,7 @@ public final class BackgroundService extends Service {
         Ui.theme(this);
         look = new Look(this);
         widget = new FloatWidget(getApplicationContext());
-        look.addIp();
+        look.addNew();
         cards = new HomeCards(getApplicationContext(), new HomeCards.Listener() {
             @Override public void tap(QuickBar.Item i, int delta) { quick(i, delta); }
             @Override public void music(int which) {
@@ -361,10 +370,21 @@ public final class BackgroundService extends Service {
         }
     };
 
+    private int wirelessTries;
+    /** iPhone thường nối Bluetooth sau khi xe bật vài chục giây, nên thử trong 2 phút. */
+    private final Runnable wireless = new Runnable() {
+        @Override public void run() {
+            if (!memory.wireless()) return;
+            String told = WirelessCarPlay.connect(BackgroundService.this);
+            if (WirelessCarPlay.TRYING.equals(told) || WirelessCarPlay.READY.equals(told) || ++wirelessTries >= 12) note("CarPlay không dây: " + told);
+            else network.postDelayed(this, 10000);
+        }
+    };
+
     @SuppressWarnings("deprecation")
     private void wifiOn() {
         android.net.wifi.WifiManager w = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-        if (!w.isWifiEnabled()) note("Tự bật Wi-Fi: " + (w.setWifiEnabled(true) ? "đã bật" : "xe không cho"));
+        if (!w.isWifiEnabled() && !WirelessCarPlay.hotspot(this)) note("Tự bật Wi-Fi: " + (w.setWifiEnabled(true) ? "đã bật" : "xe không cho"));
     }
 
     private void schedule() {
@@ -397,6 +417,9 @@ public final class BackgroundService extends Service {
         worker.post(watch);
         worker.removeCallbacks(carplayStart);
         worker.postDelayed(carplayStart, 10000);
+        network.removeCallbacks(wireless);
+        wirelessTries = 0;
+        network.postDelayed(wireless, 10000);
         // Chờ Wi-Fi hoặc 4G nối lại sau khi xe thức.
         network.removeCallbacks(update);
         network.postDelayed(update, 60000);
@@ -422,6 +445,11 @@ public final class BackgroundService extends Service {
         android.provider.Settings.System.putInt(c.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 255 * m.brightness(night) / 100);
     }
 
+    /** Mọi widget chỉ hiện ở màn hình chính, trừ khi người dùng chọn hiện trên mọi app. */
+    private boolean widgets(boolean reverse) {
+        return !reverse && !MainActivity.visible && (look.everywhere() || Tasks.home(this));
+    }
+
     private void step() {
         Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
         for (Signals s : new Signals[]{Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL}) m.put(s, source.read(s));
@@ -440,12 +468,13 @@ public final class BackgroundService extends Service {
             Map<Signals, Reading> w = new EnumMap<Signals, Reading>(m);
             w.putAll(slow);
             final Snapshot shown = new Snapshot(w);
+            final boolean show = widgets(reverse);
             ui.post(new Runnable() {
-                @Override public void run() { widget.update(shown, MainActivity.visible || reverse); }
+                @Override public void run() { widget.update(shown, !show); }
             });
         }
         if (look.cards()) {
-            final boolean show = !reverse && !MainActivity.visible && (look.everywhere() || Tasks.home(this));
+            final boolean show = widgets(reverse);
             ui.post(new Runnable() {
                 @Override public void run() { cards.visible(show); }
             });
@@ -567,8 +596,16 @@ public final class BackgroundService extends Service {
     private void quick(final QuickBar.Item i, final int delta) {
         switch (i) {
             case CAMERA: camera(this); return;
-            case OPEN: startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
+            case OPEN:
+                if (!MainActivity.visible) {
+                    startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    return;
+                }
+                // Đang mở thì nút này là thoát về màn hình chính.
             case HOME: startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
+            case BLUETOOTH: details(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); return;
+            case WIFI: details(android.provider.Settings.ACTION_WIFI_SETTINGS); return;
+            case HOTSPOT: details("com.flyme.auto.intent.action.ACTION_HOTSPOT_SETTINGS"); return;
             case LOCK: ChildLock.lock(this); return;
             case DARK: ChildLock.dark(this); return;
             case TALK: wheel.listen(); return;
@@ -598,8 +635,8 @@ public final class BackgroundService extends Service {
             }
         }
         if (i == QuickBar.Item.PAIR) {
-            return memory.left().length() == 0 || !SplitWindows.enabled(this) ? "Chọn hai app trong HUE-EX2 trước"
-                : SplitWindows.open(getApplicationContext(), memory.left(), memory.right(), memory.split());
+            String why = SplitWindows.blocked(this, memory);
+            return why != null ? why : SplitWindows.open(getApplicationContext(), memory.left(), memory.right(), memory.split());
         }
         Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
         for (Signals x : BAR_SIGNALS) m.put(x, source.read(x));
@@ -619,6 +656,15 @@ public final class BackgroundService extends Service {
         Boolean on = s.flag(k.check);
         if (on == null) return "Chưa đọc được điều hòa";
         return Talk.reply(k, on ? 0 : 1, commands.send(k, on ? 0 : 1));
+    }
+
+    /** Bảng chi tiết kết nối có sẵn của xe. */
+    private void details(String action) {
+        try {
+            startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            quickBubble.show("Xe không có bảng này", 2500);
+        }
     }
 
     static void camera(Context c) {

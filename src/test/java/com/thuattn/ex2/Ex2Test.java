@@ -136,7 +136,8 @@ public class Ex2Test {
         r.put(Signals.GEAR,8,0); int n=r.writes; assertTrue(c.send(Commands.Kind.AEB,0).startsWith("Chưa gửi")); assertEquals(n,r.writes); }
     @Test public void holdKeyFiresOnce(){ HoldKey h=new HoldKey(); assertFalse(h.release()); assertFalse(h.held(5000,true));
         assertTrue(h.press(0)); assertFalse(h.press(500)); assertFalse(h.held(1100,false)); assertTrue(h.held(1200,false)); assertFalse(h.held(2000,true)); assertTrue(h.release()); assertFalse(h.held(9000,false));
-        assertTrue(h.press(10000)); assertFalse(h.release()); assertTrue(h.press(10300)); assertFalse(h.held(11220,false)); assertTrue(h.held(11300,true)); }
+        assertTrue(h.press(10000)); assertFalse(h.release()); assertTrue(h.press(10300)); assertFalse(h.held(11220,false)); assertTrue(h.held(11300,true));
+        assertFalse(h.press(12000)); assertTrue(h.press(13500)); assertTrue(h.held(14700,false)); }
     @Test public void listensToFourKeys(){ Bus b=new Bus(); Car.manager=b; CarSource c=new CarSource(null); final List<String> got=new ArrayList<>();
         assertNull(c.listen(WheelStore.Key.ids(),new CarSource.Keys(){ public void changed(int id,Object v){ got.add(WheelStore.Key.of(id)+"="+v); } }));
         b.cb.onChangeEvent(new Ev(0x41020100,1)); b.cb.onChangeEvent(new Ev(0x41020500,1)); b.cb.onChangeEvent(new Ev(0x41020400,2)); assertEquals(Arrays.asList("LOUDER=1","PREVIOUS=2"),got); }
@@ -187,10 +188,71 @@ public class Ex2Test {
             assertTrue(Look.lines(d).size() <= QuickBar.MAX);
             for (String id : Look.lines(d)) assertNotNull(id, QuickBar.Item.of(id));
         }
+        assertEquals("[CLOCK, HOTSPOT, WIFI, IP]", Look.ipLast(Look.lines("CLOCK\nIP\nWIFI\nHOTSPOT")).toString());
+        assertEquals("[CLOCK]", Look.ipLast(Look.lines("CLOCK")).toString());
         assertEquals("192.168.1.50", QuickBar.ip(0x3201A8C0));
         assertEquals("10.0.0.200", QuickBar.ip(0xC800000A));
         assertEquals("", QuickBar.ip(0));
         assertTrue(BackgroundService.arrived(0,60000)); assertFalse(BackgroundService.arrived(0,3600000)); assertFalse(BackgroundService.arrived(1000,300000)); assertTrue(BackgroundService.arrived(1000,601000));
+    }
+
+    @Test public void micYieldsToPhone() {
+        WheelTap.Gesture one = WheelTap.Gesture.ONE, two = WheelTap.Gesture.TWO;
+        assertTrue(WheelStore.yields(WheelStore.MIC_AUTO, one, WheelStore.LISTEN, true));
+        assertTrue(WheelStore.yields(WheelStore.MIC_AUTO, two, WheelStore.LISTEN, true));
+        assertFalse(WheelStore.yields(WheelStore.MIC_AUTO, two, WheelStore.CAMERA, true));
+        assertFalse(WheelStore.yields(WheelStore.MIC_AUTO, one, WheelStore.LISTEN, false));
+        assertTrue(WheelStore.yields(WheelStore.MIC_PHONE, two, WheelStore.CAMERA, false));
+        assertFalse(WheelStore.yields(WheelStore.MIC_PHONE, null, WheelStore.OPEN, true));
+        assertTrue(WheelStore.yields(WheelStore.MIC_PHONE, null, WheelStore.LISTEN, true));
+        assertFalse(WheelStore.yields(WheelStore.MIC_APP, one, WheelStore.LISTEN, true));
+    }
+
+    @Test public void carPlayPort() {
+        assertTrue(WirelessCarPlay.live("   3: 000080FE00000000FFC48FE8E94429FE:1B58 000080FE00000000E62EFF0CD9AD08EE:EEA2 01 00000000:00000000 00:00000000"));
+        assertFalse(WirelessCarPlay.live("   0: 00000000000000000000000000000000:1B58 00000000000000000000000000000000:0000 0A 00000000:00000000"));
+        assertFalse(WirelessCarPlay.live("   1: 000080FE00000000FFC48FE8E94429FE:15B3 000080FE00000000E62EFF0CD9AD08EE:1B58 01"));
+        assertFalse(WirelessCarPlay.live("  sl  local_address remote_address st"));
+    }
+
+    /** ADB giả: nhận lệnh, trả lời làm hai gói rồi đóng; lần hai đòi khóa. */
+    @Test public void rootShell() throws Exception {
+        final java.net.ServerSocket server = new java.net.ServerSocket(0);
+        final String[] got = new String[1];
+        Thread t = new Thread() {
+            @Override public void run() {
+                try {
+                    int[] h = new int[3];
+                    java.net.Socket s = server.accept();
+                    java.io.DataInputStream in = new java.io.DataInputStream(s.getInputStream());
+                    RootShell.read(in, h);
+                    RootShell.send(s.getOutputStream(), RootShell.CNXN, 0x01000000, 4096, "device::".getBytes());
+                    got[0] = new String(RootShell.read(in, h));
+                    RootShell.send(s.getOutputStream(), RootShell.OKAY, 7, 1, new byte[0]);
+                    for (String x : new String[]{"HUE", "-OK"}) {
+                        RootShell.send(s.getOutputStream(), RootShell.WRTE, 7, 1, x.getBytes());
+                        RootShell.read(in, h);
+                        if (h[0] != RootShell.OKAY || h[2] != 7) return;
+                    }
+                    RootShell.send(s.getOutputStream(), RootShell.CLSE, 7, 1, new byte[0]);
+                    s = server.accept();
+                    RootShell.read(new java.io.DataInputStream(s.getInputStream()), h);
+                    RootShell.send(s.getOutputStream(), RootShell.AUTH, 1, 0, new byte[20]);
+                } catch (java.io.IOException e) {
+                    got[0] = e.toString();
+                }
+            }
+        };
+        t.start();
+        assertEquals("HUE-OK", RootShell.run(server.getLocalPort(), "echo"));
+        assertEquals("shell:echo\0", got[0]);
+        try {
+            RootShell.run(server.getLocalPort(), "echo");
+            fail();
+        } catch (java.io.IOException e) {
+            assertTrue(e.getMessage().contains("khóa"));
+        }
+        server.close();
     }
 
     @Test public void english() throws Exception {

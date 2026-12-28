@@ -35,6 +35,7 @@ final class QuickBar {
         FEET("Gió chân", "feet"), FEET_GLASS("Gió chân và kính", "feet_glass"),
         RECIRC("Gió trong", "recirc"), GLASS("Sấy kính trước", "glass"), REAR("Sấy kính sau", "rear"),
         PAIR("Mở 2 app", "pair"), CAMERA("Camera 360", "camera"), TALK("Nói", "mic"), LOCK("Khóa trẻ em", "lock"), DARK("Tắt màn hình", "dark"),
+        BLUETOOTH("Bluetooth", "bluetooth"), HOTSPOT("Hotspot CarPlay", "hotspot"), WIFI("Wi-Fi", "wifi"),
         CLOCK("Giờ", "clock"), OUTSIDE("Nhiệt độ ngoài trời", "temp"), AUX("Ắc quy 12V", "battery"),
         SOC("Pin", "battery"), RANGE("Quãng đường còn lại", "route"), IP("IP Wi-Fi", "wifi");
 
@@ -47,6 +48,8 @@ final class QuickBar {
         }
 
         boolean stepper() { return this == TEMP || this == FAN || this == VOLUME; }
+
+        boolean radio() { return this == WIFI || this == BLUETOOTH || this == HOTSPOT; }
 
         /** Chỉ hiện chữ, bấm không làm gì. */
         boolean info() { return ordinal() >= CLOCK.ordinal(); }
@@ -65,14 +68,13 @@ final class QuickBar {
     static final int BOTTOM = 0, TOP = 1, MAX = 14;
     static final String APP = "app:";
     static final String[] DEFAULTS = {
-        "HOME\nOPEN\nTEMP\nFAN\nVOLUME\nFACE\nFACE_FEET\nRECIRC\nGLASS\nPAIR\nCAMERA\nTALK",
-        "CLOCK\nIP\nOUTSIDE\nAUX\nSOC\nRANGE\nBACK\nTALK"};
+        "OPEN\nCAMERA\nTEMP\nFAN\nVOLUME\nRECIRC\nPAIR",
+        "CLOCK\nSOC\nRANGE\nOUTSIDE\nAUX\nBLUETOOTH\nHOTSPOT\nWIFI\nIP"};
     /** WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL, bị ẩn trong SDK. */
     static final int PANEL = 2024;
     private static final int OVERLAY = 2038;
     /** Chiều cao thanh gốc đo từ ảnh chụp trên xe 1121, dùng khi hệ thống không trả lời. */
     private static final int[] HEIGHTS = {112, 72};
-    private static final long LIFT_MS = 10000;
 
     private static final class Cell {
         final Item item;
@@ -92,6 +94,9 @@ final class QuickBar {
     private final WindowManager windows;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final View[] bars = new View[2];
+    /** Mũi tên nhỏ còn lại khi thanh đang ẩn, chạm để hiện lại. */
+    private final View[] handles = new View[2];
+    private static QuickBar live;
     private final boolean[] lifted = new boolean[2];
     private final boolean[] immersive = new boolean[2];
     private final List<Cell> cells = new ArrayList<Cell>();
@@ -102,6 +107,20 @@ final class QuickBar {
         look = new Look(c);
         this.listener = listener;
         windows = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+        live = this;
+    }
+
+    /** HUE-EX2 vừa hiện hoặc vừa khuất: đổi hình nút mở app ngay, không chờ vòng đọc xe. */
+    static void appChanged() {
+        if (live != null) for (Cell c : live.cells) if (c.item == Item.OPEN) live.openIcon(c.icon);
+    }
+
+    private void openIcon(ImageView v) {
+        boolean open = MainActivity.visible;
+        if (Boolean.valueOf(open).equals(v.getTag())) return;
+        v.setTag(open);
+        v.setImageDrawable(open ? Ui.icon(context, "home", Ui.TEXT) : context.getApplicationInfo().loadIcon(context.getPackageManager()));
+        v.setContentDescription(Lang.t(open ? "Thoát HUE-EX2" : "Mở HUE-EX2"));
     }
 
     /** Hình đang hiện được dựng từ lựa chọn nào; dựng lại khi không đổi thì hai thanh nháy. */
@@ -132,7 +151,9 @@ final class QuickBar {
 
     private void apply() {
         for (int i = 0; i < 2; i++) {
-            if (bars[i] != null) bars[i].setVisibility(reversing || ChildLock.isDark() || lifted[i] || immersive[i] ? View.GONE : View.VISIBLE);
+            boolean covered = reversing || ChildLock.isDark() || immersive[i];
+            if (bars[i] != null) bars[i].setVisibility(covered || lifted[i] ? View.GONE : View.VISIBLE);
+            if (handles[i] != null) handles[i].setVisibility(covered || !lifted[i] ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -153,27 +174,17 @@ final class QuickBar {
         LinearLayout line = new LinearLayout(context);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setBackgroundColor(Ui.BG);
-        line.setPadding(Ui.dp(context, 16), 0, Ui.dp(context, 8), 0);
+        line.setPadding(Ui.dp(context, 8), 0, Ui.dp(context, 16), 0);
+        // Luôn có, không xóa được: đường lui về thanh gốc để dùng các nút HUE-EX2 không có.
+        ImageView hide = icon(line, Ui.icon(context, "down", Ui.MUTED), height, 0.6f);
+        if (which == TOP) hide.setRotation(180);
+        hide.setContentDescription(Lang.t("Ẩn thanh, hiện thanh gốc"));
+        hide.setOnClickListener(lift(which, true));
         for (String id : look.icons(which)) {
             Item i = Item.of(id);
             if (i != null) add(line, i, height);
             else if (id.startsWith(APP)) app(line, id.substring(APP.length()), height);
         }
-        // Luôn có, không xóa được: đường lui về thanh gốc để dùng các nút HUE-EX2 không có.
-        View stock = icon(line, Ui.icon(context, "down", Ui.MUTED), height, 0.6f);
-        stock.setContentDescription(Lang.t("Hiện thanh gốc"));
-        stock.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                lifted[which] = true;
-                apply();
-                ui.postDelayed(new Runnable() {
-                    @Override public void run() {
-                        lifted[which] = false;
-                        apply();
-                    }
-                }, LIFT_MS);
-            }
-        });
         // Video hay bản đồ toàn màn hình ẩn thanh gốc thì thanh này cũng ẩn.
         line.setOnSystemUiVisibilityChangeListener(new View.OnSystemUiVisibilityChangeListener() {
             @Override public void onSystemUiVisibilityChange(int v) {
@@ -181,22 +192,48 @@ final class QuickBar {
                 apply();
             }
         });
+        if (place(line, which, -1, height, 0, "thanh ")) bars[which] = line;
+        ImageView back = new ImageView(context);
+        back.setImageDrawable(Ui.icon(context, "down", Ui.TEXT));
+        if (which == BOTTOM) back.setRotation(180);
+        back.setAlpha(0.7f);
+        back.setBackground(Ui.shape(context, Ui.CARD, Ui.RADIUS));
+        back.setContentDescription(Lang.t("Hiện lại thanh HUE-EX2"));
+        back.setOnClickListener(lift(which, false));
+        back.setVisibility(View.GONE);
+        // Nằm sát ngoài thanh gốc để không che nút nào của nó.
+        if (place(back, which, Ui.dp(context, 88), Ui.dp(context, 48), height, "mũi tên ")) handles[which] = back;
+    }
+
+    private View.OnClickListener lift(final int which, final boolean up) {
+        return new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                // Không có mũi tên để hiện lại thì không ẩn.
+                lifted[which] = up && handles[which] != null;
+                apply();
+            }
+        };
+    }
+
+    /** offset: khoảng cách tới mép màn hình. */
+    private boolean place(View v, int which, int width, int height, int offset, String title) {
         for (int type : new int[]{PANEL, OVERLAY}) {
-            WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, height, type,
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(width, height, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     | (type == PANEL ? WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS : 0),
-                PixelFormat.OPAQUE);
-            p.gravity = which == TOP ? Gravity.TOP : Gravity.BOTTOM;
-            p.setTitle("HUE-EX2 thanh " + (which == TOP ? "trên" : "dưới"));
+                offset == 0 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT);
+            p.gravity = (which == TOP ? Gravity.TOP : Gravity.BOTTOM) | Gravity.START;
+            p.y = offset;
+            p.setTitle("HUE-EX2 " + title + (which == TOP ? "trên" : "dưới"));
             try {
-                windows.addView(line, p);
-                bars[which] = line;
-                return;
+                windows.addView(v, p);
+                return true;
             } catch (RuntimeException e) {
                 // Đầu xe không cho đè thanh gốc: đặt sát bên cạnh thanh gốc.
                 Log.w("HueEx2", "Không đặt được thanh loại " + type, e);
             }
         }
+        return false;
     }
 
     private void add(LinearLayout line, Item i, int height) {
@@ -206,6 +243,7 @@ final class QuickBar {
             Ui.press(context, v, 28);
             v.setOnClickListener(tap(i, 0));
             cells.add(new Cell(i, v, null));
+            if (i == Item.OPEN) openIcon(v);
             return;
         }
         LinearLayout group = new LinearLayout(context);
@@ -280,7 +318,11 @@ final class QuickBar {
                 if (!v.contentEquals(c.text.getText())) c.text.setText(v);
                 continue;
             }
-            boolean lit = lit(c.item, s, on);
+            if (c.item == Item.OPEN) {
+                openIcon(c.icon);
+                continue;
+            }
+            boolean lit = c.item.radio() ? radioOn(context, c.item) : lit(c.item, s, on);
             if (Boolean.valueOf(lit).equals(c.icon.getTag())) continue;
             c.icon.setTag(lit);
             c.icon.setImageDrawable(Ui.icon(context, c.item.icon, lit ? Ui.MARK : Ui.TEXT));
@@ -309,6 +351,13 @@ final class QuickBar {
         } catch (RuntimeException e) {
             return "";
         }
+    }
+
+    static boolean radioOn(Context c, Item i) {
+        if (i == Item.HOTSPOT) return WirelessCarPlay.hotspot(c);
+        if (i == Item.WIFI) return ((android.net.wifi.WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).isWifiEnabled();
+        android.bluetooth.BluetoothAdapter b = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+        return b != null && b.isEnabled();
     }
 
     /** WifiInfo xếp byte thấp trước; 0 là chưa nối. */
@@ -345,6 +394,8 @@ final class QuickBar {
             lifted[i] = false;
             if (bars[i] != null) windows.removeView(bars[i]);
             bars[i] = null;
+            if (handles[i] != null) windows.removeView(handles[i]);
+            handles[i] = null;
         }
     }
 }

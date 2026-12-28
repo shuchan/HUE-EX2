@@ -25,7 +25,7 @@ final class Look {
     static final String[] ACCENTS = {"Xám", "Be", "Hồng", "Ghi", "Đen", "Trắng", "Xanh lá", "Xanh dương"};
     /** Trước 0.22.0 lưu ở khóa "accent" theo thứ tự Xanh lá, Xanh dương, Hồng, Tím, Cam. */
     private static final int[] OLD = {6, 7, 2, 2, 1};
-    int accent() { return limit(p.getInt("mau", OLD[limit(p.getInt("accent", 0), OLD.length)]), ACCENTS.length); }
+    int accent() { return limit(p.getInt("mau", p.contains("accent") ? OLD[limit(p.getInt("accent", 0), OLD.length)] : 2), ACCENTS.length); }
     void nextAccent() { p.edit().putInt("mau", (accent() + 1) % ACCENTS.length).apply(); }
 
     /** Đổi khi và chỉ khi phần nhìn thấy của lớp nổi đổi: keys là đầu tên các khóa liên quan. */
@@ -44,20 +44,35 @@ final class Look {
     int y() { return p.getInt("y", 120); }
     void place(int x, int y) { p.edit().putInt("x", x).putInt("y", y).apply(); }
     /** which: QuickBar.BOTTOM hoặc QuickBar.TOP. */
-    boolean bar(int which) { return p.getBoolean("thanh-" + which, false); }
+    boolean bar(int which) { return p.getBoolean("thanh-" + which, true); }
     void bar(int which, boolean v) { p.edit().putBoolean("thanh-" + which, v).apply(); }
-    List<String> icons(int which) { return slots("icon-" + which, QuickBar.DEFAULTS[which]); }
+    List<String> icons(int which) { return ipLast(slots("icon-" + which, QuickBar.DEFAULTS[which])); }
     void icons(int which, List<String> v) { slots("icon-" + which, v); }
 
-    /** Bản 0.19.0 thêm IP Wi-Fi: chèn một lần vào thanh trên đã tự xếp từ trước, xóa đi thì không chèn lại. */
-    void addIp() {
-        if (p.getBoolean("co-ip", false)) return;
+    /** IP luôn ở cuối thanh, icon Wi-Fi ngay trước nó. */
+    static List<String> ipLast(List<String> v) {
+        for (String id : new String[]{"WIFI", "IP"}) if (v.remove(id)) v.add(id);
+        return v;
+    }
+
+    /** Icon mới: chèn một lần vào thanh trên đã tự xếp từ trước, xóa đi thì không chèn lại. */
+    void addNew() {
+        add("co-ip", "IP");
+        add("co-song", "BLUETOOTH", "HOTSPOT", "WIFI");
+        // Từ 0.22.3 chỗ của nút ngôi nhà ở thanh dưới là mũi tên ẩn thanh; nút HUE-EX2 đưa về màn hình chính.
+        if (p.getBoolean("bo-nha", false)) return;
+        List<String> bottom = icons(QuickBar.BOTTOM);
+        bottom.remove("HOME");
+        icons(QuickBar.BOTTOM, bottom);
+        p.edit().putBoolean("bo-nha", true).apply();
+    }
+
+    private void add(String done, String... ids) {
+        if (p.getBoolean(done, false)) return;
         List<String> now = icons(QuickBar.TOP);
-        if (!now.contains("IP") && now.size() < QuickBar.MAX) {
-            now.add(Math.min(1, now.size()), "IP");
-            icons(QuickBar.TOP, now);
-        }
-        p.edit().putBoolean("co-ip", true).apply();
+        for (String id : ids) if (!now.contains(id) && now.size() < QuickBar.MAX) now.add(id);
+        icons(QuickBar.TOP, ipLast(now));
+        p.edit().putBoolean(done, true).apply();
     }
 
     /** Thẻ điều khiển trên màn hình chính. */

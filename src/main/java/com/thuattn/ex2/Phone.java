@@ -59,10 +59,22 @@ final class Phone {
         } catch (RuntimeException e) {
             seen.add("không đọc được phiên nhạc: " + e);
         }
+        if (WirelessCarPlay.running()) {
+            yes = true;
+            seen.add("CarPlay không dây");
+        }
         return new State(yes, seen.toString());
     }
 
     static String name(String pkg) { return AUTO.equals(pkg) ? "Android Auto" : "CarPlay"; }
+
+    /** App chiếu không có biểu tượng trong danh sách app, chỉ mở được qua app nối của hãng. null nếu xe không có. */
+    static Intent open(Context c, String pkg) {
+        if (!isProjection(pkg)) return c.getPackageManager().getLaunchIntentForPackage(pkg);
+        Intent i = new Intent(Intent.ACTION_MAIN).setClassName("com.njda.adapter",
+            "com.njda.adapter.view." + (AUTO.equals(pkg) ? "AutoMainActivity" : "CarplayMainActivity"));
+        return c.getPackageManager().resolveActivity(i, 0) == null ? null : i;
+    }
 
     /**
      * Dừng hẳn app chiếu rồi mở lại, như rút cáp cắm lại. Cần chữ ký platform (FORCE_STOP_PACKAGES).
@@ -77,7 +89,7 @@ final class Phone {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
+        Intent i = open(c, pkg);
         if (i == null) return "Xe chưa cài " + name(pkg);
         c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         return "Đã khởi động lại " + name(pkg) + ". Nếu điện thoại chưa nối lại, rút cáp cắm lại";

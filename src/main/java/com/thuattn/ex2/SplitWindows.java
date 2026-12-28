@@ -97,6 +97,12 @@ final class SplitWindows {
         for (String k : KEYS) Settings.Global.putInt(c.getContentResolver(), k, 1);
     }
 
+    /** Lý do chưa mở được hai app, null nếu mở được. */
+    static String blocked(Context c, Memory m) {
+        if (m.left().length() == 0 || !enabled(c)) return "Chọn hai app trong HUE-EX2 trước";
+        return m.splitBoot() == bootCount(c) ? "Chưa mở được hai app: cần khởi động lại màn hình một lần" : null;
+    }
+
     static int bootCount(Context c) {
         return Settings.Global.getInt(c.getContentResolver(), "boot_count", 0);
     }
@@ -155,7 +161,7 @@ final class SplitWindows {
     }
 
     private static String launch(Context c, String pkg, Rect r) {
-        Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
+        Intent i = Phone.open(c, pkg);
         if (i == null) return "Không tìm thấy app " + pkg;
         ActivityOptions o = ActivityOptions.makeBasic();
         try {

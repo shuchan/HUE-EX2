@@ -68,6 +68,17 @@ final class WheelStore {
         return v < 0 || v >= ACTIONS.length ? NOTHING : v;
     }
 
+    /**
+     * Có nhường cho điện thoại không. Luôn HUE-EX2: không bao giờ. Luôn Siri: nút mic luôn nhường.
+     * Còn lại, khi có CarPlay: chỉ nhường bấm 1 lần (Siri) và việc nghe lệnh (micro đang thuộc điện thoại).
+     * mic: kiểu bấm nút mic, null nếu là 4 nút kia.
+     */
+    static boolean yields(int mode, WheelTap.Gesture mic, int action, boolean phone) {
+        if (mode == MIC_APP) return false;
+        if (mode == MIC_PHONE && mic != null) return true;
+        return phone && (mic == WheelTap.Gesture.ONE || action == LISTEN);
+    }
+
     /** Các việc che màn hình: không làm khi đang lùi. */
     static boolean covers(int action) {
         return action == OPEN || action == CAMERA || action == PAIR || action == HOME || action == LOCK || action == DARK;
