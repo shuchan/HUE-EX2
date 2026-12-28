@@ -110,7 +110,7 @@ public final class BackgroundService extends Service {
 
     private final Runnable watch = new Runnable() {
         @Override public void run() {
-            if (!memory.watching() && !look.widget()) return;
+            if (!memory.watching() && !look.widget() && !Recorder.get(BackgroundService.this).on()) return;
             try {
                 step();
             } catch (RuntimeException e) {
@@ -198,11 +198,17 @@ public final class BackgroundService extends Service {
 
     /** Khi đang dò, dịch vụ nhường âm thanh cho SoundTest. */
     static volatile boolean testing;
+    /** Xe đang ở số R: không vẽ gì đè lên camera lùi. */
+    static volatile boolean reversing;
 
     static void sync(Context c, Memory m) {
         Intent i = new Intent(c, BackgroundService.class);
         Look k = new Look(c);
-        if (!k.widget() && !k.bar() && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto()) {
+        if (Workshop.on(c)) {
+            c.stopService(i);
+            return;
+        }
+        if (!k.widget() && !k.bar() && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -325,12 +331,17 @@ public final class BackgroundService extends Service {
             });
         }
         boolean reverse = "R".equals(s.gear());
+        reversing = reverse;
+        Recorder.get(this).tick(reverse);
         if (reverse) {
             // Khi lùi, màn hình là của camera lùi: không trả lại app cũ đè lên.
             // Gỡ cả ô camera mở từ màn hình xem thử, không chỉ ô của dịch vụ.
             sideOpen = false;
             ui.post(new Runnable() {
-                @Override public void run() { side.hide(); }
+                @Override public void run() {
+                    side.hide();
+                    Orb.hideAll();
+                }
             });
             turn.reset();
             returnTo = -1;
@@ -560,7 +571,7 @@ public final class BackgroundService extends Service {
             @Override public void run() {
                 source.close();
                 engine.stop();
-                carEq.stop(!sounds.on());
+                carEq.stop(!sounds.on() || Workshop.on(BackgroundService.this));
                 carSound.close();
             }
         });

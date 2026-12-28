@@ -22,9 +22,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.VideoView;
+import android.widget.MediaController;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -44,11 +47,11 @@ public final class MainActivity extends Activity {
     private final TextView[] notes = new TextView[8];
     private TextView status;
     private TextView rawText;
-    private static final String[] TABS = {"Trang chủ", "Lái xe", "Điều hòa", "Cửa và cốp", "Âm thanh", "Giọng nói", "CarPlay", "Màn hình", "Cài đặt"};
+    private static final String[] TABS = {"Trang chủ", "Lái xe", "Âm thanh", "Giọng nói", "Ứng dụng", "Màn hình", "Cài đặt"};
     /** Trang đầu tiên của mỗi nhóm; vuốt ngang đi lần lượt qua mọi trang. */
-    private static final int[] FIRST = {0, 1, 4, 5, 6, 9, 11, 12, 16};
-    private static final int DRIVE = 1, CLIMATE = 4, DOORS = 5, EQ = 6, MUSIC = 7, CARPLAY = 11, RAW = 18;
-    private static final String[][] SUBS = {{}, {"Chế độ lái", "Camera", "An toàn"}, {}, {}, {"Bộ chỉnh âm", "Nhạc và âm lượng", "Sao lưu"}, {"Nút vô lăng", "Giọng đọc"}, {}, {"Hai app", "Giao diện", "Widget nổi", "Thanh dưới"}, {"Giới thiệu", "Người lái", "Tín hiệu"}};
+    private static final int[] FIRST = {0, 3, 7, 10, 12, 15, 18};
+    private static final int DRIVE = 3, CLIMATE = 1, DOORS = 2, EQ = 7, MUSIC = 8, CARPLAY = 12, APPS = 13, RAW = 24;
+    private static final String[][] SUBS = {{"Tổng quan", "Điều hòa", "Cửa và cốp"}, {"Chế độ lái", "Camera", "Ghi hình", "An toàn"}, {"Bộ chỉnh âm", "Nhạc và âm lượng", "Sao lưu"}, {"Nút vô lăng", "Giọng đọc"}, {"CarPlay", "Hai app", "Cài app"}, {"Giao diện", "Widget nổi", "Thanh dưới"}, {"Người lái", "Cập nhật", "Bảo trì", "Riêng tư", "Ủng hộ", "Giới thiệu", "Tín hiệu"}};
     private final Button[] tabs = new Button[TABS.length];
     private Pager pager;
     private SoundPage sound;
@@ -76,6 +79,12 @@ public final class MainActivity extends Activity {
     private volatile String volumeLevel = Snapshot.NONE;
     private String backupResult = "";
     private Voice voice;
+    private Orb orb;
+    /** Màn hình đang sống, để nút mic vô lăng điều khiển được cài đặt. Chỉ dùng trên luồng giao diện. */
+    static MainActivity live;
+    /** Câu nói từ vô lăng chờ app mở xong. Biến tĩnh trong app, không nhận từ Intent để app khác không gửi được. */
+    static String pendingSay;
+    static long pendingSayAt;
     private boolean speak;
     private Look look;
     private Profiles profiles;
@@ -111,7 +120,7 @@ public final class MainActivity extends Activity {
             log.record(stamp("HH:mm:ss"), data);
             final String state = source.status();
             final String table = shown == RAW ? log.table() : "";
-            if (shown == FIRST[7]) pairActive = SplitWindows.active(getApplicationContext(), memory);
+            if (shown == APPS) pairActive = SplitWindows.active(getApplicationContext(), memory);
             if (shown == CARPLAY) {
                 Phone.State p = Phone.look(getApplicationContext());
                 carplay = !p.connected ? "Chưa thấy CarPlay hay Android Auto đang dùng"
@@ -149,6 +158,17 @@ public final class MainActivity extends Activity {
         thread.start();
         worker = new Handler(thread.getLooper());
         setContentView(build());
+        registerReceiver(installed, new android.content.IntentFilter(Updater.DONE));
+        live = this;
+        EarlyEnd.extra = new EarlyEnd.Known() {
+            @Override public boolean knows(String s) { return live != null && live.sayable(s) >= 0; }
+            @Override public boolean grows(String s) { return live != null && VoiceMatch.grows(s, live.sayNames); }
+        };
+        // Mở được app khi đang ở chế độ xưởng tức là chủ xe (biểu tượng đã ẩn): tự thoát chế độ xưởng.
+        if (Workshop.on(this)) {
+            Workshop.exit(this);
+            set(result, "Đã tắt chế độ xưởng");
+        }
         take(getIntent());
         if (reopen > 0) {
             final int page = reopen;
@@ -159,7 +179,7 @@ public final class MainActivity extends Activity {
         }
         worker.post(new Runnable() {
             @Override public void run() {
-                String text = "HUE-EX2 0.13.3 " + stamp("yyyy-MM-dd HH:mm:ss") + "\n" + AudioProbe.run(getApplicationContext());
+                String text = "HUE-EX2 0.17.0 " + stamp("yyyy-MM-dd HH:mm:ss") + "\n" + AudioProbe.run(getApplicationContext());
                 try {
                     save(new File(logDir(), "am-thanh.txt"), text);
                 } catch (IOException e) {
@@ -173,6 +193,15 @@ public final class MainActivity extends Activity {
         super.onResume();
         active = true;
         visible = true;
+        if (pendingSay != null) {
+            String s = pendingSay;
+            pendingSay = null;
+            if (android.os.SystemClock.elapsedRealtime() - pendingSayAt < 10000) {
+                String a = voiceSetting(s);
+                if (a == null) answer("Chưa hiểu: " + s);
+                else if (a.length() > 0) answer(a);
+            }
+        }
         sound.visible(pager.page() == EQ);
         worker.removeCallbacks(tick);
         worker.post(tick);
@@ -180,7 +209,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
-        if (Ui.wantsLight(this) != Ui.isLight()) rebuild();
+        if (Ui.stale(this)) rebuild();
     }
 
     private void rebuild() {
@@ -202,6 +231,12 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        unregisterReceiver(installed);
+        if (live == this) {
+            live = null;
+            EarlyEnd.extra = null;
+        }
+        if (orb != null) orb.hide();
         sound.destroy();
         if (voice != null) voice.close();
         worker.post(new Runnable() {
@@ -234,6 +269,14 @@ public final class MainActivity extends Activity {
             p.rightMargin = dp(6);
             top.addView(tabs[i], p);
         }
+        Button find = button("Tìm");
+        paint(find, false, true);
+        find.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { search(); }
+        });
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-2, dp(72));
+        fp.rightMargin = dp(6);
+        top.addView(find, fp);
         Button mic = button("Nói");
         paint(mic, true, true);
         mic.setOnClickListener(new View.OnClickListener() {
@@ -266,11 +309,12 @@ public final class MainActivity extends Activity {
         View doorsPage = doorsPage();
         View appsPage = appsPage();
         pager.add(homePage());
-        pager.add(drivePage);
-        pager.add(cameraPage);
-        pager.add(safetyPage());
         pager.add(climatePage);
         pager.add(doorsPage);
+        pager.add(drivePage);
+        pager.add(cameraPage);
+        pager.add(recordPage());
+        pager.add(safetyPage());
         pager.add(sound.view);
         pager.add(musicPage());
         pager.add(backupPage());
@@ -278,11 +322,16 @@ public final class MainActivity extends Activity {
         pager.add(speechPage());
         pager.add(carPlayPage());
         pager.add(appsPage);
+        pager.add(installPage());
         pager.add(lookPage());
         pager.add(widgetPage());
         pager.add(barPage());
-        pager.add(aboutPage());
         pager.add(profilePage());
+        pager.add(updatePage());
+        pager.add(maintenancePage());
+        pager.add(privacyPage());
+        pager.add(donatePage());
+        pager.add(aboutPage());
         pager.add(rawPage());
         showTab(0);
         root.addView(pager, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -293,6 +342,7 @@ public final class MainActivity extends Activity {
         FormPage f = new FormPage(this, TABS[tab], SUBS[tab], sub, new FormPage.Menu() {
             @Override public void open(int n) { pager.open(FIRST[tab] + n); }
         });
+        f.page = FIRST[tab] + sub;
         forms.add(f);
         return f;
     }
@@ -320,9 +370,9 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Đổi tên thành HUE-EX2, icon mới, thêm mục Dev ở Giới thiệu. Tự cập nhật từ GitHub khi xe ở số P. Trang CarPlay có thêm Android Auto, nút khởi động lại từng app và tự mở khi bật xe. "
-        + "Camera bên gọi dịch vụ camera ở luồng riêng, đổi bên không nối lại, luôn tắt khi vào số R. "
-        + "Giao diện chỉ làm mới trang đang xem nên nhẹ hơn.";
+    private static final String NEWS = "Trang chủ có nút cốp trước và cốp sau. Điều hòa, Cửa và cốp chuyển vào Trang chủ (bấm ô trên Trang chủ để mở chi tiết). Cài đặt › Bảo trì: chế độ xưởng ẩn app trước khi đi bảo dưỡng, chạm 5 lần góc dưới trái để hiện lại. Lái xe › Ghi hình: ghi cả bốn camera vào bộ nhớ trong, thẻ nhớ hoặc USB, giới hạn 10 tới 40 GB, tự xóa đoạn cũ, giữ đoạn quan trọng, xem lại khi ở số P. Menu gọn lại: tab Ứng dụng gom CarPlay, Hai app, Cài app; Cài đặt thêm Riêng tư (cam kết không thu thập dữ liệu) và Ủng hộ (mã QR). Nút mic vô lăng chọn được Siri, HUE-EX2 hoặc tự động. Đổi màu nút ở Màn hình › Giao diện: xanh lá, xanh dương, hồng, tím, cam. Giọng nói: điều khiển được mọi cài đặt, trang và nút bằng tên của nó (vd. bật tự cập nhật, mở trang camera); vòng sáng giữa màn hình khi nghe; chốt câu và làm ngay nhanh hơn. Nút Tìm trên cùng: gõ tên chức năng không cần dấu để tới thẳng mục đó. "
+        + "Ứng dụng › Cài app: cài file APK từ USB hoặc thư mục Download. Cài đặt › Cập nhật: tự cập nhật từ GitHub khi xe ở số P. "
+        + "Trang CarPlay có Android Auto và nút khởi động lại.";
 
     private View homePage() {
         LinearLayout grid = column();
@@ -381,7 +431,7 @@ public final class MainActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         for (int i = 0; i < vents.length; i++) copy(c, VENT_NAMES[i], vents[i]).setTextSize(20);
         climate.addView(c);
-        middle.addView(climate, cell(0, -2));
+        middle.addView(to(climate, CLIMATE), cell(0, -2));
 
         LinearLayout right = panel();
         right.addView(copies("Chế độ lái", drive));
@@ -426,7 +476,7 @@ public final class MainActivity extends Activity {
         LinearLayout s1 = new LinearLayout(this);
         copy(s1, "Hạ 4 kính", openAll);
         copy(s1, "Đóng kính", closeAll);
-        copy(s1, "Cốp sau", trunk);
+        copy(s1, "Cốp trước", hood);
         copy(s1, "Rời xe", leave);
         shortcuts.addView(s1);
         LinearLayout s2 = new LinearLayout(this);
@@ -434,9 +484,7 @@ public final class MainActivity extends Activity {
         shortcut(s2, "Camera 360", new Runnable() {
             @Override public void run() { BackgroundService.camera(MainActivity.this); }
         });
-        shortcut(s2, "Khóa trẻ em", new Runnable() {
-            @Override public void run() { lockScreen(); }
-        });
+        copy(s2, "Cốp sau", trunk);
         copy(s2, "Mở 2 app", pairOpen);
         shortcuts.addView(s2);
         bottom.addView(shortcuts, weight(3));
@@ -567,6 +615,158 @@ public final class MainActivity extends Activity {
             }).custom(extras).view;
     }
 
+    private View recordPage() {
+        final Recorder rec = Recorder.get(this);
+        return form(1, 2)
+            .toggle("Ghi hình", "Ghi liên tục cả bốn camera khi xe bật, đoạn 3 phút. Tạm dừng khi vào số R để không giành camera lùi.", new Setting() {
+                @Override public boolean get() { return rec.on(); }
+                @Override void save(boolean v) { rec.on(v); }
+            })
+            .action("Lưu vào", "Thẻ nhớ hoặc USB phải cắm sẵn. Rút ra thì dừng ghi, không tự ghi sang chỗ khác.", new FormPage.Label() {
+                @Override public String get() { return rec.storeName(); }
+            }, new Runnable() {
+                @Override public void run() { rec.nextStore(); }
+            })
+            .action("Giới hạn dung lượng", "Đầy thì tự xóa đoạn cũ nhất. Đoạn đã giữ không bị xóa nhưng vẫn tính vào giới hạn.", new FormPage.Label() {
+                @Override public String get() { return Recorder.LIMITS_GB[rec.limit()] + " GB"; }
+            }, new Runnable() {
+                @Override public void run() { rec.nextLimit(); }
+            })
+            .action("Giữ đoạn vừa ghi", "Giữ đoạn vừa xong và đoạn đang ghi, ví dụ sau một va chạm.", label("Giữ"), new Runnable() {
+                @Override public void run() { set(result, rec.keep()); }
+            })
+            .action("Xem lại video", "Sắp theo giờ, mới nhất trước. Chỉ xem khi xe ở số P.", label("Mở"), new Runnable() {
+                @Override public void run() { videos(); }
+            })
+            .note(new FormPage.Label() {
+                @Override public String get() {
+                    String u = rec.usage();
+                    return rec.state() + (u.length() > 0 ? " · " + u : "");
+                }
+            }).view;
+    }
+
+    private void videos() {
+        final Recorder rec = Recorder.get(this);
+        List<File> all = rec.all();
+        if (all.isEmpty()) {
+            dialog("Chưa có video", "Bật Ghi hình rồi chạy xe, mỗi đoạn dài 3 phút.", null, null);
+            return;
+        }
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout c = panel();
+        c.setPadding(dp(32), dp(24), dp(32), dp(24));
+        c.addView(text("Video đã ghi · " + rec.usage(), 32, Ui.TEXT, true));
+        LinearLayout list = column();
+        SimpleDateFormat in = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US);
+        SimpleDateFormat out = new SimpleDateFormat("dd/MM/yyyy  HH:mm:ss", Locale.US);
+        for (final File f : all) {
+            String when = f.getName();
+            try { when = out.format(in.parse(f.getName().replace(".mp4", ""))); } catch (java.text.ParseException ignored) { }
+            String tag = rec.isCurrent(f) ? "  · đang ghi" : Recorder.kept(f) ? "  · đã giữ" : "";
+            LinearLayout line = new LinearLayout(this);
+            Button b = control(line, when + "  ·  " + f.length() / (1024 * 1024) + " MB" + tag);
+            b.setSingleLine();
+            paint(b, Recorder.kept(f), true);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    d.dismiss();
+                    video(f);
+                }
+            });
+            list.addView(line);
+        }
+        ScrollView sc = new ScrollView(this);
+        sc.addView(list);
+        c.addView(sc, new LinearLayout.LayoutParams(-1, 0, 1));
+        d.setContentView(c);
+        d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        d.show();
+        d.getWindow().setLayout(dp(1300), dp(820));
+    }
+
+    /** Một đoạn: xem, giữ hoặc bỏ giữ, xóa. */
+    private void video(final File f) {
+        final Recorder rec = Recorder.get(this);
+        if (rec.isCurrent(f)) {
+            dialog("Đoạn đang ghi", "Chờ đoạn này xong (tối đa 3 phút) rồi mở lại.", null, null);
+            return;
+        }
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout c = panel();
+        c.setPadding(dp(40), dp(32), dp(40), dp(32));
+        c.addView(text(f.getName(), 32, Ui.TEXT, true));
+        LinearLayout line = new LinearLayout(this);
+        line.setPadding(0, dp(24), 0, 0);
+        Button watch = control(line, "Xem");
+        paint(watch, true, true);
+        watch.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                d.dismiss();
+                if (last == null || !last.parked()) set(result, "Chỉ xem video khi xe ở số P");
+                else play(f);
+            }
+        });
+        Button keep = control(line, Recorder.kept(f) ? "Bỏ giữ" : "Giữ");
+        paint(keep, false, true);
+        keep.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                d.dismiss();
+                boolean was = Recorder.kept(f);
+                set(result, Recorder.toggleKeep(f) ? (was ? "Đã bỏ giữ" : "Đã giữ") + " đoạn này" : "Không đổi được");
+            }
+        });
+        Button del = control(line, "Xóa");
+        paint(del, false, true);
+        del.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                d.dismiss();
+                dialog("Xóa đoạn này?", f.getName(), "Xóa", new Runnable() {
+                    @Override public void run() { set(result, f.delete() ? "Đã xóa" : "Không xóa được"); }
+                });
+            }
+        });
+        Button close = control(line, "Đóng");
+        paint(close, false, true);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        c.addView(line, new LinearLayout.LayoutParams(-1, -2));
+        d.setContentView(c, new ViewGroup.LayoutParams(dp(1000), -2));
+        d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        d.show();
+    }
+
+    private void play(File f) {
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        final VideoView v = new VideoView(this);
+        MediaController mc = new MediaController(this);
+        mc.setAnchorView(v);
+        v.setMediaController(mc);
+        v.setVideoPath(f.getPath());
+        v.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(android.media.MediaPlayer m, int what, int extra) {
+                d.dismiss();
+                set(result, "Không phát được video này");
+                return true;
+            }
+        });
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setBackgroundColor(Color.BLACK);
+        box.addView(v, new android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        d.setContentView(box);
+        d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(android.content.DialogInterface x) { v.stopPlayback(); }
+        });
+        d.show();
+        // Khung 1920x800 thu theo chiều ngang màn hình.
+        d.getWindow().setLayout(dp(1800), dp(750));
+        v.start();
+    }
+
     private View cameraPage() {
         return form(1, 1)
             .toggle("Camera khi vào số D", "Tự trả lại app trước khi xe chạy trên 15 km/h.", new Setting() {
@@ -603,7 +803,7 @@ public final class MainActivity extends Activity {
     private static final int WARN = Color.rgb(224, 96, 80);
 
     private View safetyPage() {
-        return form(1, 2)
+        return form(1, 3)
             .note(new FormPage.Label() {
                 @Override public String get() { return "Chỉ đổi được khi xe ở số P. Hãy bật lại ngay sau khi hết cần."; }
             })
@@ -663,19 +863,27 @@ public final class MainActivity extends Activity {
     }
 
     private View lookPage() {
-        return form(7, 1)
+        return form(5, 0)
             .action("Giao diện", "Theo xe: sáng ban ngày, tối ban đêm nếu xe tự đổi.", new FormPage.Label() {
                 @Override public String get() { return Look.THEMES[look.theme()]; }
             }, new Runnable() {
                 @Override public void run() {
                     look.nextTheme();
-                    if (Ui.wantsLight(MainActivity.this) != Ui.isLight()) rebuild();
+                    if (Ui.stale(MainActivity.this)) rebuild();
+                }
+            })
+            .action("Màu nút", "Màu của nút đang chọn, công tắc và chữ nổi bật. Bấm để đổi.", new FormPage.Label() {
+                @Override public String get() { return Look.ACCENTS[look.accent()]; }
+            }, new Runnable() {
+                @Override public void run() {
+                    look.nextAccent();
+                    rebuild();
                 }
             }).view;
     }
 
     private View widgetPage() {
-        return form(7, 2)
+        return form(5, 1)
             .toggle("Widget nổi", "Hiện số, tốc độ, pin và quãng đường trên mọi app. Kéo để dời, chạm để mở HUE-EX2.", new Setting() {
                 @Override public boolean get() { return look.widget(); }
                 @Override void save(boolean v) { look.widget(v); }
@@ -692,7 +900,7 @@ public final class MainActivity extends Activity {
     }
 
     private View barPage() {
-        FormPage f = form(7, 3).toggle("Thanh dưới", "Một tay nắm nằm ngay trên thanh gốc của xe. Chạm để mở phím tắt, tự thu sau 8 giây.", new Setting() {
+        FormPage f = form(5, 2).toggle("Thanh dưới", "Một tay nắm nằm ngay trên thanh gốc của xe. Chạm để mở phím tắt, tự thu sau 8 giây.", new Setting() {
             @Override public boolean get() { return look.bar(); }
             @Override void save(boolean v) { look.bar(v); }
         });
@@ -706,7 +914,7 @@ public final class MainActivity extends Activity {
     }
 
     private View profilePage() {
-        FormPage f = form(8, 1).note(new FormPage.Label() {
+        FormPage f = form(6, 0).note(new FormPage.Label() {
             @Override public String get() { return "Đang dùng: " + profiles.name(profiles.current()); }
         });
         for (int n = 0; n < Profiles.COUNT; n++) {
@@ -847,7 +1055,7 @@ public final class MainActivity extends Activity {
         defrostRear = control(e, "Sấy kính sau");
         flip(defrostFront, Commands.Kind.FRONT_DEFROST);
         flip(defrostRear, Commands.Kind.REAR_DEFROST);
-        return form(2, 0).custom(a).custom(b).custom(c).custom(d).custom(e)
+        return form(0, 1).custom(a).custom(b).custom(c).custom(d).custom(e)
             .toggle("Lấy gió ngoài khi mở kính", "Đóng hết kính thì trả lại gió trong.", new Setting() {
                 @Override public boolean get() { return memory.fresh(); }
                 @Override void save(boolean v) { memory.fresh(v); }
@@ -892,7 +1100,7 @@ public final class MainActivity extends Activity {
             + " Không để người hay thú nuôi lại trong xe. Nút này không khóa cửa.", "Rời xe", new Runnable() {
                 @Override public void run() { leaveCar(); }
             });
-        return form(3, 0).note(new FormPage.Label() {
+        return form(0, 2).note(new FormPage.Label() {
             @Override public String get() {
                 return last == null ? "" : "Cửa: " + last.doors() + " · Kính: " + last.windows() + " · " + last.trunks();
             }
@@ -913,7 +1121,7 @@ public final class MainActivity extends Activity {
     }
 
     private View musicPage() {
-        return form(4, 1)
+        return form(2, 1)
             .toggle("Dừng nhạc khi mở cửa", "Chỉ khi xe đứng yên. " + SAPO, new Setting() {
                 @Override public boolean get() { return memory.doorPause(); }
                 @Override void save(boolean v) { memory.doorPause(v); }
@@ -933,7 +1141,7 @@ public final class MainActivity extends Activity {
     }
 
     private View backupPage() {
-        return form(4, 2)
+        return form(2, 2)
             .action("Sao lưu ngay", "Bản sao cũng tự tạo mỗi khi bạn đổi EQ, và máy tính chép về cùng nhật ký.", label("Sao lưu"), new Runnable() {
                 @Override public void run() {
                     backupResult = SoundBackup.save(MainActivity.this, sounds) ? "Đã sao lưu" : "Không ghi được bản sao";
@@ -964,10 +1172,16 @@ public final class MainActivity extends Activity {
     }
 
     private View wheelPage() {
-        FormPage f = form(5, 0).toggle("Nút vô lăng điều khiển HUE-EX2", "Nút mic tự nhường cho điện thoại khi dùng CarPlay hoặc Android Auto.", new Setting() {
+        FormPage f = form(3, 0).toggle("Nút vô lăng điều khiển HUE-EX2", "Bấm, giữ các nút trên vô lăng để gọi việc bên dưới.", new Setting() {
             @Override public boolean get() { return wheel.on(); }
             @Override void save(boolean v) { wheel.on(v); }
         });
+        f.action("Nút mic dùng cho", "Tự động: Siri khi có CarPlay hoặc Android Auto, HUE-EX2 khi không có. "
+            + "Luôn Siri: app bỏ qua mọi kiểu bấm nút mic. Luôn HUE-EX2: kể cả khi có CarPlay; xe vẫn có thể gọi Siri cùng lúc vì app không chặn được chức năng gốc.", new FormPage.Label() {
+                @Override public String get() { return WheelStore.MIC_MODES[wheel.micMode()]; }
+            }, new Runnable() {
+                @Override public void run() { wheel.micMode((wheel.micMode() + 1) % WheelStore.MIC_MODES.length); }
+            });
         WheelTap.Gesture[] kinds = {WheelTap.Gesture.ONE, WheelTap.Gesture.TWO, WheelTap.Gesture.HOLD};
         final String[] names = {"Nút mic: bấm 1 lần", "Nút mic: bấm 2 lần", "Nút mic: giữ 2 giây"};
         String shared = "SapoDrive có thể đang dùng kiểu bấm này; chỉ để một app dùng.";
@@ -1036,7 +1250,7 @@ public final class MainActivity extends Activity {
 
     private View speechPage() {
         final Speaker speaker = Speaker.get(this);
-        return form(5, 1)
+        return form(3, 1)
             .toggle("Đọc trả lời", "Đọc kết quả bằng giọng tiếng Việt sau mỗi câu lệnh.", new FormPage.Flag() {
                 @Override public boolean get() { return speaker.on(); }
                 @Override public void set(boolean v) { speaker.on(v); }
@@ -1068,7 +1282,7 @@ public final class MainActivity extends Activity {
     private Updater updater;
 
     private View carPlayPage() {
-        FormPage f = form(6, 0).note(new FormPage.Label() {
+        FormPage f = form(4, 0).note(new FormPage.Label() {
             @Override public String get() { return carplay; }
         });
         for (final String pkg : new String[]{Phone.CARPLAY, Phone.AUTO}) {
@@ -1092,12 +1306,196 @@ public final class MainActivity extends Activity {
             .action("Bộ chỉnh âm cho nhạc CarPlay", "EQ chỉ chỉnh được nhạc phát qua app chiếu điện thoại, không chỉnh được Bluetooth.", label("Mở"), new Runnable() {
                 @Override public void run() { pager.open(EQ); }
             })
-            .action("Nút mic trên vô lăng", "Khi CarPlay hoặc Android Auto đang dùng, nút mic tự nhường cho điện thoại.", label("Cài đặt"), new Runnable() {
-                @Override public void run() { pager.open(FIRST[5]); }
+            .action("Nút mic trên vô lăng", "Chọn nút mic dùng cho Siri, cho HUE-EX2, hay tự động theo CarPlay.", label("Cài đặt"), new Runnable() {
+                @Override public void run() { pager.open(FIRST[3]); }
             })
             .action("Chạy cạnh app khác", "Chọn CarPlay hoặc Android Auto là một trong hai app.", label("Hai app"), new Runnable() {
-                @Override public void run() { pager.open(FIRST[7]); }
+                @Override public void run() { pager.open(APPS); }
             }).view;
+    }
+
+    private View updatePage() {
+        return form(6, 1)
+            .action("Phiên bản đang dùng", "Bấm để xem có gì mới.", label(updater.current()), new Runnable() {
+                @Override public void run() { dialog("Có gì mới trong " + updater.current(), NEWS, null, null); }
+            })
+            .toggle("Tự cập nhật", "Tải bản mới từ GitHub, chỉ cài khi xe ở số P và đứng yên.", new Setting() {
+                @Override public boolean get() { return updater.auto(); }
+                @Override void save(boolean v) { updater.auto(v); }
+            })
+            .action("Kiểm tra bản mới", "github.com/" + Updater.REPO, label("Kiểm tra"), new Runnable() {
+                @Override public void run() { checkUpdate(); }
+            }).view;
+    }
+
+    private View installPage() {
+        return form(4, 2)
+            .action("Cài app từ file APK", "Chép file .apk vào USB hoặc thư mục Download của xe rồi bấm Tìm.", label("Tìm"), new Runnable() {
+                @Override public void run() { findApks(); }
+            })
+            .note(label("Chỉ cài app bạn tin tưởng. App cài thêm có thể làm xe chậm hoặc mất ổn định.")).view;
+    }
+
+    private void findApks() {
+        if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 3);
+            return;
+        }
+        set(result, "Đang tìm file APK");
+        worker.post(new Runnable() {
+            @Override public void run() {
+                final List<File> found = Find.apks(android.os.Environment.getExternalStorageDirectory());
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (found.isEmpty()) set(result, "Không thấy file .apk trong USB hoặc Download");
+                        else pickApk(found);
+                    }
+                });
+            }
+        });
+    }
+
+    private void pickApk(List<File> files) {
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout c = panel();
+        c.setPadding(dp(32), dp(24), dp(32), dp(24));
+        c.addView(text("Chọn file để cài", 32, Ui.TEXT, true));
+        LinearLayout list = column();
+        for (final File f : files) {
+            LinearLayout line = new LinearLayout(this);
+            Button b = control(line, f.getName() + "  ·  " + f.getParent());
+            b.setSingleLine();
+            b.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            paint(b, false, true);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    d.dismiss();
+                    askInstall(f);
+                }
+            });
+            list.addView(line);
+        }
+        ScrollView s = new ScrollView(this);
+        s.addView(list);
+        c.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
+        d.setContentView(c);
+        d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        d.show();
+        d.getWindow().setLayout(dp(1300), dp(820));
+    }
+
+    private void askInstall(final File f) {
+        android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+        if (info == null) {
+            set(result, "File không phải APK hợp lệ");
+            return;
+        }
+        info.applicationInfo.sourceDir = f.getPath();
+        info.applicationInfo.publicSourceDir = f.getPath();
+        String name = info.applicationInfo.loadLabel(getPackageManager()) + (info.versionName == null ? "" : " " + info.versionName);
+        dialog("Cài " + name + "?", "Gói: " + info.packageName + "\nFile: " + f.getPath(), "Cài", new Runnable() {
+            @Override public void run() {
+                perform("CÀI APP " + f.getName(), "Đang cài " + f.getName(), new Job() {
+                    @Override public String run() {
+                        try {
+                            Updater.installFile(getApplicationContext(), f);
+                            return "Đã gửi " + f.getName() + " cho hệ thống cài";
+                        } catch (IOException e) {
+                            return "Không cài được: " + e.getMessage();
+                        } catch (RuntimeException e) {
+                            return "Không cài được: " + e;
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    /** Kết quả cài từ PackageInstaller. */
+    private final android.content.BroadcastReceiver installed = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            int status = i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -999);
+            String msg = i.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE);
+            set(result, status == android.content.pm.PackageInstaller.STATUS_SUCCESS ? "Cài xong" : "Cài không thành công: " + msg);
+        }
+    };
+
+    private void search() {
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout c = panel();
+        c.setPadding(dp(32), dp(24), dp(32), dp(24));
+        final android.widget.EditText box = new android.widget.EditText(this);
+        box.setHint("Gõ tên chức năng, không cần dấu: camera, eq, kinh, carplay...");
+        box.setTextSize(26);
+        box.setTextColor(Ui.TEXT);
+        box.setHintTextColor(Ui.MUTED);
+        box.setSingleLine();
+        c.addView(box, new LinearLayout.LayoutParams(-1, dp(88)));
+        final LinearLayout list = column();
+        ScrollView s = new ScrollView(this);
+        s.addView(list);
+        c.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
+        box.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int b, int n) { }
+            @Override public void onTextChanged(CharSequence t, int a, int b, int n) { }
+            @Override public void afterTextChanged(android.text.Editable e) { results(list, e.toString(), d); }
+        });
+        d.setContentView(c);
+        d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        d.getWindow().setLayout(dp(1300), dp(820));
+        box.requestFocus();
+    }
+
+    private void results(LinearLayout list, String q, final Dialog d) {
+        list.removeAllViews();
+        int n = 0;
+        for (int t = 0; t < TABS.length; t++) {
+            int count = Math.max(1, SUBS[t].length);
+            for (int k = 0; k < count; k++) {
+                String name = SUBS[t].length == 0 ? TABS[t] : TABS[t] + " › " + SUBS[t][k];
+                if (!Find.matches(q, name)) continue;
+                n++;
+                final int page = FIRST[t] + k;
+                TextView v = text("Trang " + name, 24, Ui.ACCENT, false);
+                v.setPadding(dp(20), dp(14), dp(20), dp(14));
+                v.setBackground(Ui.shape(this, Ui.BUTTON, 12));
+                v.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View x) {
+                        d.dismiss();
+                        pager.open(page);
+                    }
+                });
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+                p.topMargin = dp(8);
+                list.addView(v, p);
+            }
+        }
+        for (final FormPage f : forms) {
+            for (int i = 0; i < f.items.size() && n < 30; i++) {
+                String[] it = f.items.get(i);
+                if (!Find.matches(q, it[0] + " " + it[1] + " " + f.section)) continue;
+                n++;
+                final int row = i;
+                TextView t = text(it[0] + "\n" + f.section, 24, Ui.TEXT, false);
+                t.setPadding(dp(20), dp(14), dp(20), dp(14));
+                t.setBackground(Ui.shape(this, Ui.BUTTON, 12));
+                t.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        d.dismiss();
+                        pager.open(f.page);
+                        f.reveal(row);
+                    }
+                });
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+                p.topMargin = dp(8);
+                list.addView(t, p);
+            }
+        }
+        if (n == 0 && q.trim().length() > 0) list.addView(text("Không thấy chức năng nào", 24, Ui.MUTED, false));
     }
 
     private void checkUpdate() {
@@ -1174,7 +1572,7 @@ public final class MainActivity extends Activity {
                 });
             }
         });
-        return form(7, 0).custom(text("Chạy hai app cạnh nhau", 26, Ui.TEXT, false)).custom(a).note(new FormPage.Label() {
+        return form(4, 1).custom(text("Chạy hai app cạnh nhau", 26, Ui.TEXT, false)).custom(a).note(new FormPage.Label() {
             @Override public String get() {
                 return memory.left().length() == 0 ? "Chưa chọn app" : "Trái: " + appName(memory.left()) + " · Phải: " + appName(memory.right());
             }
@@ -1192,10 +1590,47 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private View privacyPage() {
+        return form(6, 3)
+            .info("Không thu thập dữ liệu", "HUE-EX2 không thu thập, không bán và không gửi dữ liệu xe hay thông tin của bạn cho bất kỳ ai, kể cả tác giả. Không quảng cáo, không theo dõi, không cần tài khoản.")
+            .info("Mọi thứ nằm trên xe", "Cài đặt, hồ sơ người lái, sao lưu EQ và nhật ký chỉ lưu trong bộ nhớ đầu xe. Gỡ app là xóa hết.")
+            .info("Kết nối mạng duy nhất", "App chỉ hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Cập nhật). Không gửi đi dữ liệu xe hay dữ liệu người dùng.")
+            .info("Giọng nói", "Câu bạn nói do dịch vụ nhận giọng nói có sẵn trên đầu xe chuyển thành chữ, theo chính sách của nhà cung cấp dịch vụ đó. HUE-EX2 không ghi âm, chỉ ghi chữ của lệnh vào nhật ký trên xe.")
+            .info("Mã nguồn công khai", "Ai cũng kiểm tra được tại github.com/shuchan/HUE-EX2.").view;
+    }
+
+    private View donatePage() {
+        ImageView qr = new ImageView(this);
+        qr.setImageResource(getResources().getIdentifier("donate_qr", "drawable", getPackageName()));
+        qr.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        qr.setAdjustViewBounds(true);
+        qr.setMaxHeight(dp(560));
+        return form(6, 4)
+            .info("Ủng hộ tác giả", "App miễn phí. Nếu thấy hữu ích, bạn có thể mời tác giả ly cà phê bằng cách quét mã QR dưới đây.")
+            .info("MB Bank · Tran Ngoc Thuat", "Số tài khoản: 9699666666")
+            .custom(qr).view;
+    }
+
+    private View maintenancePage() {
+        return form(6, 2)
+            .action("Chế độ xưởng", "Trước khi đưa xe đi bảo dưỡng: ẩn biểu tượng HUE-EX2, dừng mọi việc chạy nền, lớp nổi, ghi hình và trả EQ gốc cho xe. Cài đặt của bạn vẫn được giữ.", label("Kích hoạt"), new Runnable() {
+                @Override public void run() {
+                    dialog("Bật chế độ xưởng?", "App sẽ ẩn và đóng lại. Để thoát: chạm nhanh 5 lần vào góc dưới bên trái màn hình, ngay trên vòng tròn về màn hình chính. Mọi cài đặt sẽ chạy lại như cũ.", "Kích hoạt", new Runnable() {
+                        @Override public void run() {
+                            Workshop.enter(MainActivity.this);
+                            finish();
+                        }
+                    });
+                }
+            })
+            .info("Cách thoát chế độ xưởng", "Chạm nhanh 5 lần trong 3 giây vào góc dưới bên trái màn hình, ngay trên vòng tròn về màn hình chính. Hoặc từ máy tính: adb shell am start -n com.thuattn.ex2/.MainActivity")
+            .info("Những gì không đổi", "App không đổi phần mềm gốc nên không có gì cần khôi phục thêm. Chế độ lái, AEB, AVAS mà bạn đã chỉnh vẫn giữ nguyên như trong cài đặt gốc của xe.").view;
+    }
+
     private View aboutPage() {
-        return form(8, 0)
-            .action("Phiên bản", "Máy tính tự cài bản mới khi xe ở số P và cùng Wi-Fi.", label("0.13.3"), new Runnable() {
-                @Override public void run() { dialog("Có gì mới trong 0.13.3", NEWS, null, null); }
+        return form(6, 5)
+            .action("Phiên bản", "Bấm để xem có gì mới.", label("0.17.0"), new Runnable() {
+                @Override public void run() { dialog("Có gì mới trong 0.17.0", NEWS, null, null); }
             })
             .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
                 @Override public void run() { saveLog(); }
@@ -1203,19 +1638,17 @@ public final class MainActivity extends Activity {
             .action("Tín hiệu xe", "Giá trị thô đọc từ xe.", label("Xem"), new Runnable() {
                 @Override public void run() { pager.open(RAW); }
             })
-            .toggle("Tự cập nhật", "Tải bản mới từ GitHub, chỉ cài khi xe ở số P và đứng yên.", new Setting() {
-                @Override public boolean get() { return updater.auto(); }
-                @Override void save(boolean v) { updater.auto(v); }
-            })
-            .action("Kiểm tra bản mới", "github.com/" + Updater.REPO, label("Kiểm tra"), new Runnable() {
-                @Override public void run() { checkUpdate(); }
-            })
             .action("Dev", "App miễn phí, viết cho xe của vợ, không thương mại hóa.", label("Thuat IT"), new Runnable() {
                 @Override public void run() { }
-            }).view;
+            })
+            .info("Xe đã thử", "App được viết và thử nghiệm trên Geely EX2 Max, đầu xe IHU629G, phần mềm 1121. Xe đời khác hoặc phần mềm khác có thể dùng tín hiệu khác, nên một số mục có thể không chạy hoặc chạy chưa đúng.")
+            .info("Trách nhiệm khi dùng", "Đây là app miễn phí, không chính thức, không liên quan tới Geely hay đại lý. Bạn tự quyết định và tự chịu trách nhiệm với mọi cài đặt, mọi lệnh gửi tới xe. Khi xe đang chạy, hãy tập trung lái và hạn chế thao tác trên màn hình.")
+            .info("Giới hạn an toàn có sẵn", "Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh chỉ gửi khi xe ở số P và đứng yên. Cốp, kính và rời xe luôn hỏi xác nhận. Khi vào số R, app không che camera lùi.")
+            .info("Nếu không tương thích với xe của bạn", "App không sửa phần mềm gốc của xe. Gặp lỗi: tắt mục đó trong app, hoặc gỡ app là xe trở lại như cũ. Những gì app đã đổi trên xe (chế độ lái, AEB, AVAS, EQ…) vẫn chỉnh lại được trong cài đặt gốc của xe. Cách cuối cùng: khôi phục cài đặt gốc của đầu xe.")
+            .info("Báo lỗi, góp ý", "Bấm Lưu nhật ký ở trên rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 30;
+    static final int VERSION = 34;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -1278,7 +1711,10 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
-        if (code != 2) sound.permission(r);
+        if (code == 3) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) findApks();
+            else set(result, "Chưa có quyền đọc bộ nhớ");
+        } else if (code != 2) sound.permission(r);
         else if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) listen();
         else set(result, "Chưa có quyền micro");
     }
@@ -1292,12 +1728,25 @@ public final class MainActivity extends Activity {
             return;
         }
         if (voice == null) voice = new Voice(getApplicationContext());
-        set(result, "Đang nghe");
+        if (orb == null) orb = new Orb(this);
+        if (voice.listening()) {
+            // Bấm lần nữa khi đang nghe thì hủy.
+            voice.stop();
+            orb.hide();
+            return;
+        }
+        collectSayable();
+        orb.show(Orb.LISTEN, "Đang nghe...", 0);
         voice.listen(new Voice.Listener() {
-            @Override public void partial(String s) { set(result, s); }
-            @Override public void failed(String why) { set(result, why); }
+            @Override public void partial(String s) { orb.show(Orb.LISTEN, s, 0); }
+            @Override public void level(float rms) { orb.level(rms); }
+            @Override public void failed(String why) {
+                set(result, why);
+                orb.show(Orb.FAIL, why, 2500);
+            }
             @Override public void heard(String s) {
                 set(result, s);
+                orb.show(Orb.THINK, s, 0);
                 log.add(stamp("HH:mm:ss") + " NÓI: " + s + " [" + voice.timing() + "]");
                 obey(s, VoiceIntent.parse(s));
             }
@@ -1305,6 +1754,13 @@ public final class MainActivity extends Activity {
     }
 
     private void obey(String heard, VoiceIntent v) {
+        if (v.type == VoiceIntent.Type.UNKNOWN || strongSetting(heard)) {
+            String a = voiceSetting(heard);
+            if (a != null) {
+                if (a.length() > 0) answer(a);
+                return;
+            }
+        }
         Talk.obey(heard, v, last, new Talk.Host() {
             @Override public void send(Commands.Kind k, int value) {
                 speak = true;
@@ -1367,7 +1823,128 @@ public final class MainActivity extends Activity {
 
     private void answer(String s) {
         set(result, s);
-        if (voice != null) voice.say(s);
+        if (orb == null) orb = new Orb(this);
+        orb.show(s.startsWith("Chưa") || s.startsWith("Không") || s.startsWith("Lỗi") ? Orb.FAIL : Orb.DONE, s, 2500);
+        if (voice == null) voice = new Voice(getApplicationContext());
+        voice.say(s);
+    }
+
+    /** Một thứ điều khiển được bằng giọng nói: dòng cài đặt, trang, hoặc nút. */
+    private static final class Said {
+        final String name;
+        final int page;
+        final FormPage form;
+        final int row;
+        final Button button;
+
+        Said(String name, int page, FormPage form, int row, Button button) {
+            this.name = name;
+            this.page = page;
+            this.form = form;
+            this.row = row;
+            this.button = button;
+        }
+    }
+
+    private final List<Said> said = new ArrayList<Said>();
+    private final List<String> sayNames = new ArrayList<String>();
+
+    /** Dựng lại mỗi lần bắt đầu nghe, vì chữ trên nút có thể đổi. Dòng cài đặt đứng trước nên thắng khi bằng điểm. */
+    private void collectSayable() {
+        said.clear();
+        for (FormPage f : forms) {
+            for (int i = 0; i < f.items.size(); i++) said.add(new Said(f.items.get(i)[0], f.page, f, i, null));
+        }
+        for (int t = 0; t < TABS.length; t++) {
+            said.add(new Said(TABS[t], FIRST[t], null, 0, null));
+            for (int k = 0; k < SUBS[t].length; k++) said.add(new Said(SUBS[t][k], FIRST[t] + k, null, 0, null));
+        }
+        for (int p = 0; p < pager.getChildCount(); p++) buttons(pager.getChildAt(p), p);
+        sayNames.clear();
+        for (Said w : said) sayNames.add(w.name);
+    }
+
+    private void buttons(View v, int page) {
+        if (v instanceof Button) {
+            String t = ((Button) v).getText().toString().trim();
+            if (t.length() >= 2 && t.length() <= 40) said.add(new Said(t, page, null, 0, (Button) v));
+        } else if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) buttons(g.getChildAt(i), page);
+        }
+    }
+
+    int sayable(String heard) {
+        if (sayNames.isEmpty()) collectSayable();
+        return VoiceMatch.best(heard, sayNames);
+    }
+
+    boolean strongSetting(String heard) {
+        int i = sayable(heard);
+        return i >= 0 && said.get(i).form != null && VoiceMatch.strong(heard, said.get(i).name);
+    }
+
+    private static String lower(String s) {
+        return s.length() > 1 && Character.isUpperCase(s.charAt(1)) ? s : s.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + s.substring(1);
+    }
+
+    private void front() {
+        // Khi lùi không đưa gì đè lên camera lùi.
+        if (!visible && !BackgroundService.reversing) startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /**
+     * Làm theo câu nói nếu nó là tên một cài đặt, trang hay nút. null nếu không khớp gì;
+     * chuỗi rỗng nếu câu trả lời đến sau (lệnh gửi xe). Nút đi qua đúng đường bấm tay nên vẫn có xác nhận và kiểm tra số P.
+     */
+    String voiceSetting(String heard) {
+        int i = sayable(heard);
+        if (i < 0) return null;
+        Said w = said.get(i);
+        int verb = VoiceMatch.verb(heard);
+        Object h = w.form == null ? null : w.form.handles.get(w.row);
+        if (h instanceof FormPage.Flag) {
+            FormPage.Flag f = (FormPage.Flag) h;
+            if (verb == VoiceMatch.NONE) {
+                front();
+                pager.open(w.page);
+                w.form.reveal(w.row);
+                return w.name + (f.get() ? " đang bật" : " đang tắt");
+            }
+            boolean on = verb == VoiceMatch.ON;
+            if (f.get() == on) return w.name + (on ? " đã bật sẵn" : " đã tắt sẵn");
+            String before = result.getText().toString();
+            speak = true;
+            f.set(on);
+            refreshForms();
+            if (f.get() == on) {
+                speak = false;
+                return (on ? "Đã bật " : "Đã tắt ") + lower(w.name);
+            }
+            if (busy) return "";
+            speak = false;
+            // Có hộp thoại xác nhận hoặc lý do không làm được: đưa màn hình lên cho người lái thấy.
+            front();
+            pager.open(w.page);
+            String now = result.getText().toString();
+            return now.length() > 0 && !now.equals(before) ? now : "Bạn xác nhận trên màn hình";
+        }
+        front();
+        pager.open(w.page);
+        if (w.form != null) w.form.reveal(w.row);
+        if (h instanceof Runnable) {
+            ((Runnable) h).run();
+            return "Đã chọn " + lower(w.name);
+        }
+        if (w.button != null) {
+            if (!w.button.isEnabled()) return w.name + " chưa dùng được lúc này";
+            speak = true;
+            w.button.performClick();
+            if (busy) return "";
+            speak = false;
+            return "Đã bấm " + lower(w.name);
+        }
+        return "Đã mở " + w.name;
     }
 
     private LinearLayout panel() {
@@ -1609,7 +2186,7 @@ public final class MainActivity extends Activity {
                 final String answer = commands.send(kind, value);
                 // Trả lời ngay, không chờ đọc lại toàn bộ tín hiệu và ghi nhật ký.
                 if (aloud) runOnUiThread(new Runnable() {
-                    @Override public void run() { if (voice != null) voice.say(Talk.reply(kind, value, answer)); }
+                    @Override public void run() { answer(Talk.reply(kind, value, answer)); }
                 });
                 if (answer.equals(Commands.DONE)) {
                     if (kind == Commands.Kind.DRIVE) memory.drive(value);
@@ -1625,6 +2202,8 @@ public final class MainActivity extends Activity {
             speak = false;
             return;
         }
+        // Lệnh xe tự trả lời ngay trong send(); việc khác trả lời khi xong.
+        final boolean aloud = speak && !name.startsWith("LỆNH ");
         busy = true;
         set(result, waiting);
         refreshControls();
@@ -1648,6 +2227,7 @@ public final class MainActivity extends Activity {
                         busy = false;
                         set(result, answer);
                         speak = false;
+                        if (aloud) answer(answer);
                         if (active) show(new Snapshot(data), state, table);
                     }
                 });
@@ -1820,7 +2400,7 @@ public final class MainActivity extends Activity {
     }
 
     private void write(File f) throws IOException {
-        String head = "HUE-EX2 0.13.3\n" + stamp("yyyy-MM-dd HH:mm:ss")
+        String head = "HUE-EX2 0.17.0\n" + stamp("yyyy-MM-dd HH:mm:ss")
             + "\nModel: " + Build.MODEL + "\nBản phần mềm: " + Build.DISPLAY
             + "\nFingerprint: " + Build.FINGERPRINT + "\nAndroid: " + Build.VERSION.RELEASE
             + "\nKết nối: " + source.status();

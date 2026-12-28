@@ -44,6 +44,7 @@ final class WheelMic {
     private final WheelTap tap = new WheelTap();
     private final Voice voice;
     private final Bubble bubble;
+    private final Orb orb;
     private final SignalLog seen = new SignalLog(150);
     private boolean running;
     private boolean fromCar;
@@ -74,6 +75,7 @@ final class WheelMic {
         sounds = new SoundStore(context);
         voice = new Voice(context);
         bubble = new Bubble(context);
+        orb = new Orb(context);
     }
 
     private final CarSource.Listener onKey = new CarSource.Listener() {
@@ -128,7 +130,9 @@ final class WheelMic {
                 fourError = now;
             }
             Phone.State p = Phone.look(context);
-            status = p.connected ? "CarPlay hoặc Android Auto đang dùng: nút mic nhường cho điện thoại"
+            int mode = store.micMode();
+            status = mode == WheelStore.MIC_PHONE ? "Nút mic dành cho Siri" : mode == WheelStore.MIC_APP && listening ? "Nút mic luôn gọi HUE-EX2"
+                : p.connected ? "CarPlay hoặc Android Auto đang dùng: nút mic nhường cho điện thoại"
                 : listening ? "Không có CarPlay: nút mic gọi HUE-EX2" : "Chưa nghe được nút trên vô lăng";
             if (!p.detail.equals(lastPhone)) {
                 lastPhone = p.detail;
@@ -190,6 +194,7 @@ final class WheelMic {
         fromCar = false;
         voice.close();
         bubble.hide();
+        orb.hide();
         worker.removeCallbacks(check);
         worker.post(new Runnable() {
             @Override public void run() {
@@ -278,8 +283,11 @@ final class WheelMic {
     /** Nút mic nhường hẳn cho điện thoại; 4 nút kia chỉ nhường việc nghe lệnh, vì micro đang thuộc điện thoại. */
     private void act(String from, final int action, boolean mic) {
         if (action == WheelStore.NOTHING) return;
-        if ((mic || action == WheelStore.LISTEN) && Phone.look(context).connected) {
-            seen(from + ": nhường cho điện thoại");
+        int mode = store.micMode();
+        boolean asks = mic || action == WheelStore.LISTEN;
+        // Luôn Siri: nút mic luôn nhường. Luôn HUE-EX2: không bao giờ nhường. Tự động: nhường khi có CarPlay.
+        if (asks && mode != WheelStore.MIC_APP && (mic && mode == WheelStore.MIC_PHONE || Phone.look(context).connected)) {
+            seen(from + ": nhường cho điện thoại (" + WheelStore.MIC_MODES[mode] + ")");
             return;
         }
         seen(from + ": " + WheelStore.ACTIONS[action]);
@@ -380,19 +388,20 @@ final class WheelMic {
     void listen() {
         if (voice.listening()) {
             voice.stop();
-            bubble.hide();
+            orb.hide();
             return;
         }
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             bubble.show("Mở HUE-EX2, bấm Nói và cho phép dùng micro trước", 5000);
             return;
         }
-        bubble.show("Đang nghe", 0);
+        orb.show(Orb.LISTEN, "Đang nghe...", 0);
         voice.listen(new Voice.Listener() {
-            @Override public void partial(String s) { bubble.show(s, 0); }
-            @Override public void failed(String why) { bubble.show(why, 3000); }
+            @Override public void partial(String s) { orb.show(Orb.LISTEN, s, 0); }
+            @Override public void level(float rms) { orb.level(rms); }
+            @Override public void failed(String why) { orb.show(Orb.FAIL, why, 3000); }
             @Override public void heard(final String s) {
-                bubble.show(s, 0);
+                orb.show(Orb.THINK, s, 0);
                 worker.post(new Runnable() {
                     @Override public void run() { obey(s); }
                 });
@@ -402,7 +411,19 @@ final class WheelMic {
 
     private void obey(final String heard) {
         logger.note("NÓI (vô lăng): " + heard + " [" + voice.timing() + "]");
-        VoiceIntent intent = VoiceIntent.parse(heard);
+        final VoiceIntent intent = VoiceIntent.parse(heard);
+        if (intent.type == VoiceIntent.Type.UNKNOWN || intent.type == VoiceIntent.Type.CAMERA || intent.type == VoiceIntent.Type.COMMAND) {
+            // Tên cài đặt, trang hay nút của app: màn hình chính làm, vì chỉ nó giữ các công tắc.
+            ui.post(new Runnable() {
+                @Override public void run() { setting(heard, intent); }
+            });
+            return;
+        }
+        talk(heard, intent);
+    }
+
+    /** Gọi trên worker. */
+    private void talk(final String heard, final VoiceIntent intent) {
         // Lệnh trực tiếp không cần đọc hết tín hiệu xe trước.
         boolean direct = intent.type == VoiceIntent.Type.COMMAND && !Talk.needsConfirm(intent);
         final Snapshot car = new Snapshot(direct ? new EnumMap<Signals, Reading>(Signals.class) : source.readAll());
@@ -415,7 +436,7 @@ final class WheelMic {
                 }
                 ui.post(new Runnable() {
                     @Override public void run() {
-                        bubble.hide();
+                        orb.hide();
                         open(heard);
                     }
                 });
@@ -448,6 +469,31 @@ final class WheelMic {
         });
     }
 
+    /** Trên luồng giao diện. Không khớp cài đặt nào thì quay lại đường lệnh xe như cũ. */
+    private void setting(final String heard, final VoiceIntent intent) {
+        MainActivity a = MainActivity.live;
+        boolean mine = intent.type == VoiceIntent.Type.UNKNOWN;
+        if (a != null && (mine || a.strongSetting(heard))) {
+            String r = a.voiceSetting(heard);
+            if (r != null) {
+                if (r.length() > 0) say(r);
+                else orb.hide();
+                return;
+            }
+        }
+        if (mine && a == null && !BackgroundService.reversing) {
+            // Màn hình chính chưa chạy: mở nó rồi để nó làm theo câu nói.
+            MainActivity.pendingSay = heard;
+            MainActivity.pendingSayAt = android.os.SystemClock.elapsedRealtime();
+            orb.hide();
+            context.startActivity(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
+        worker.post(new Runnable() {
+            @Override public void run() { talk(heard, intent); }
+        });
+    }
+
     /** Gọi trên worker. */
     private void command(Commands.Kind k, int v) {
         String answer = commands.send(k, v);
@@ -463,7 +509,7 @@ final class WheelMic {
         ui.post(new Runnable() {
             @Override public void run() {
                 if (!running) return;
-                bubble.show(s, 4000);
+                orb.show(s.startsWith("Chưa") || s.startsWith("Không") || s.startsWith("Lỗi") ? Orb.FAIL : Orb.DONE, s, 3000);
                 voice.say(s);
             }
         });

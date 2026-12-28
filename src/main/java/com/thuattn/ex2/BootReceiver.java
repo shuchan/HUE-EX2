@@ -8,7 +8,8 @@ public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         // Sau khi tự cập nhật, hệ thống đóng app; chạy lại dịch vụ nền.
         if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) {
-            BackgroundService.sync(c, new Memory(c));
+            if (Workshop.on(c)) Workshop.start(c);
+            else BackgroundService.sync(c, new Memory(c));
         }
     }
 }

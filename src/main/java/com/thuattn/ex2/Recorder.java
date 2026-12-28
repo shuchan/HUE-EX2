@@ -1,0 +1,345 @@
+package com.thuattn.ex2;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.media.MediaCodec;
+import android.media.MediaCodecInfo;
+import android.media.MediaFormat;
+import android.media.MediaMuxer;
+import android.os.Environment;
+import android.view.Surface;
+
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Ghi hình kiểu camera hành trình: khung "dvr" 1920x800 của dịch vụ camera (đủ bốn camera trong một hình)
+ * đi thẳng vào bộ mã hóa H.264, cắt thành đoạn 3 phút. Hết giới hạn dung lượng thì xóa đoạn cũ nhất,
+ * trừ các đoạn đã giữ. Tạm dừng khi vào số R để không giành bộ xử lý camera với camera lùi.
+ */
+final class Recorder {
+    static final String DIR = "ghi-hinh";
+    static final String KEEP = "giu";
+    static final int[] LIMITS_GB = {10, 20, 30, 40};
+    private static final long GB = 1024L * 1024 * 1024;
+    private static final int WIDTH = 1920, HEIGHT = 800, FPS = 25, BITRATE = 6000000;
+    private static final long SEGMENT_MS = 3 * 60 * 1000;
+    /** Ước lượng một đoạn, cộng dư 20% vì bộ mã hóa không giữ đúng tốc độ bit. */
+    static final long SEGMENT_BYTES = (long) BITRATE / 8 * (SEGMENT_MS / 1000) * 6 / 5;
+    /** Chừa lại cho đầu xe dù giới hạn còn chỗ. */
+    private static final long SPARE = 500L * 1024 * 1024;
+    private static final long NO_PICTURE_MS = 8000, RETRY_MS = 60000, AFTER_REVERSE_MS = 3000;
+
+    private static Recorder one;
+
+    private final Context context;
+    private final SharedPreferences p;
+    private volatile Thread thread;
+    private volatile boolean running;
+    private volatile boolean keepCurrent;
+    private volatile Surface input;
+    private volatile String state = "Đang tắt";
+    private volatile File current;
+    private long lastTry = -1;
+    private long leftReverse;
+    private volatile long lastTick;
+
+    private Recorder(Context c) {
+        context = c.getApplicationContext();
+        p = context.getSharedPreferences(DIR, Context.MODE_PRIVATE);
+    }
+
+    static synchronized Recorder get(Context c) {
+        if (one == null) one = new Recorder(c);
+        return one;
+    }
+
+    boolean on() { return p.getBoolean("on", false); }
+
+    void on(boolean v) {
+        p.edit().putBoolean("on", v).apply();
+        lastTry = -1;
+        if (!v) stop("Đang tắt");
+        else if (!running) state = "Chờ xe bật để ghi";
+    }
+
+    int store() { return p.getInt("store", 0); }
+
+    void nextStore() {
+        p.edit().putInt("store", (store() + 1) % Math.max(1, stores(context).size())).apply();
+        if (running) stop("Đổi chỗ lưu");
+        lastTry = -1;
+    }
+
+    int limit() { int i = p.getInt("limit", 0); return i < 0 || i >= LIMITS_GB.length ? 0 : i; }
+    void nextLimit() { p.edit().putInt("limit", (limit() + 1) % LIMITS_GB.length).apply(); }
+    boolean running() { return running; }
+    String state() { return state; }
+
+    /** Chỗ lưu ghi được: [0] là bộ nhớ trong, sau đó là thẻ nhớ và USB đang cắm. */
+    static List<File> stores(Context c) {
+        List<File> out = new ArrayList<File>();
+        File[] dirs = c.getExternalFilesDirs(null);
+        for (int i = 0; dirs != null && i < dirs.length; i++) {
+            if (dirs[i] == null) continue;
+            if (i > 0 && !Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(dirs[i]))) continue;
+            out.add(dirs[i]);
+        }
+        return out;
+    }
+
+    String storeName() {
+        int n = stores(context).size();
+        int i = store();
+        if (i == 0) return "Bộ nhớ trong";
+        if (i >= n) return "Thẻ nhớ / USB (chưa cắm)";
+        return n > 2 ? "Thẻ nhớ / USB " + i : "Thẻ nhớ / USB";
+    }
+
+    /** null khi chỗ lưu đã chọn không còn (rút thẻ, rút USB): khi đó không ghi chứ không tự ghi sang chỗ khác. */
+    File folder() {
+        List<File> s = stores(context);
+        return store() < s.size() ? new File(s.get(store()), DIR) : null;
+    }
+
+    /** Gọi mỗi vòng đọc xe của dịch vụ nền. */
+    synchronized void tick(boolean reverse) {
+        long now = System.currentTimeMillis();
+        lastTick = now;
+        if (reverse) {
+            leftReverse = now;
+            if (running) stop("Tạm dừng khi lùi");
+            return;
+        }
+        if (!on() || running || now - leftReverse < AFTER_REVERSE_MS) return;
+        // Lần trước hỏng thì chờ 1 phút mới thử lại, trừ khi vừa lùi xong hoặc vừa đổi cài đặt.
+        if (lastTry > 0 && now - lastTry < RETRY_MS && leftReverse < lastTry) return;
+        lastTry = now;
+        start();
+    }
+
+    private void start() {
+        final File dir = folder();
+        if (dir == null) { state = "Chưa thấy thẻ nhớ hoặc USB đã chọn"; return; }
+        if (!dir.isDirectory() && !dir.mkdirs()) { state = "Không ghi được vào " + storeName(); return; }
+        new File(dir, KEEP).mkdirs();
+        final MediaCodec codec;
+        try {
+            codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
+            MediaFormat f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, WIDTH, HEIGHT);
+            f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+            f.setInteger(MediaFormat.KEY_BIT_RATE, BITRATE);
+            f.setInteger(MediaFormat.KEY_FRAME_RATE, FPS);
+            f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+            codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            input = codec.createInputSurface();
+            codec.start();
+        } catch (Exception e) {
+            state = "Đầu xe không mã hóa được video: " + e.getMessage();
+            return;
+        }
+        running = true;
+        state = "Đang nối camera";
+        attachAgain();
+        Thread t = new Thread(new Runnable() {
+            @Override public void run() { drain(codec, dir); }
+        }, "ghi-hinh");
+        thread = t;
+        t.start();
+    }
+
+    /** Nối lại khung nhận hình, ví dụ sau khi ô camera bên (dùng chung khung "dvr") vừa đóng. */
+    void attachAgain() {
+        final Surface s = input;
+        if (!running || s == null) return;
+        SideCamera.get(context).post(new Runnable() {
+            @Override public void run() {
+                String error = SideCamera.attach(s);
+                if (error != null) stop("Không nối được camera: " + error);
+            }
+        });
+    }
+
+    synchronized void stop(String why) {
+        state = why;
+        if (!running) return;
+        running = false;
+        Thread t = thread;
+        thread = null;
+        if (t != null && t != Thread.currentThread()) {
+            try { t.join(3000); } catch (InterruptedException ignored) { }
+        }
+        state = why;
+    }
+
+    /** Giữ đoạn vừa xong và đoạn đang ghi: không bị xóa khi hết chỗ. */
+    String keep() {
+        File dir = folder();
+        if (dir == null) return "Chưa thấy chỗ lưu";
+        File cur = current;
+        File last = null;
+        for (File f : files(dir)) if (!f.equals(cur)) last = f;
+        boolean moved = last != null && last.renameTo(new File(new File(dir, KEEP), last.getName()));
+        if (running) keepCurrent = true;
+        if (!moved && !running) return "Chưa có đoạn nào để giữ";
+        return "Đã giữ " + (moved ? "đoạn vừa ghi" : "") + (moved && running ? " và " : "") + (running ? "đoạn đang ghi" : "");
+    }
+
+    private void drain(MediaCodec codec, File dir) {
+        MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+        MediaFormat format = null;
+        MediaMuxer muxer = null;
+        int track = -1;
+        long started = System.currentTimeMillis(), segment = 0, frame = 0;
+        String error = null;
+        try {
+            while (running) {
+                long now = System.currentTimeMillis();
+                if (now - lastTick > 15000) { error = "Tạm dừng: xe đang nghỉ"; break; }
+                // Ô camera bên dùng chung khung "dvr" nên lúc nó mở, bộ ghi không có hình: không tính là mất hình.
+                if (now - (frame > 0 ? frame : started) > NO_PICTURE_MS && !SideCamera.showing) {
+                    error = frame > 0 ? "Mất hình từ camera" : "Không nhận được hình từ camera";
+                    break;
+                }
+                int i = codec.dequeueOutputBuffer(info, 100000);
+                if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { format = codec.getOutputFormat(); continue; }
+                if (i < 0) continue;
+                ByteBuffer b = codec.getOutputBuffer(i);
+                boolean config = (info.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0;
+                if (!config && b != null && info.size > 0 && format != null) {
+                    frame = now;
+                    boolean key = (info.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0;
+                    if (key && (muxer == null || now - segment >= SEGMENT_MS)) {
+                        close(muxer, dir);
+                        muxer = null;
+                        String room = makeRoom(dir);
+                        if (room != null) {
+                            error = room;
+                            codec.releaseOutputBuffer(i, false);
+                            break;
+                        }
+                        File f = new File(dir, new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".mp4");
+                        muxer = new MediaMuxer(f.getPath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                        track = muxer.addTrack(format);
+                        muxer.start();
+                        current = f;
+                        segment = now;
+                        state = "Đang ghi vào " + storeName();
+                    }
+                    if (muxer != null) {
+                        b.position(info.offset);
+                        b.limit(info.offset + info.size);
+                        muxer.writeSampleData(track, b, info);
+                    }
+                }
+                codec.releaseOutputBuffer(i, false);
+            }
+        } catch (Exception e) {
+            error = "Lỗi ghi: " + e.getMessage();
+        } finally {
+            close(muxer, dir);
+            try { codec.stop(); } catch (RuntimeException ignored) { }
+            codec.release();
+            final Surface s = input;
+            input = null;
+            // Nhả trên luồng camera, sau lần nối đang chạy nếu có.
+            if (s != null) SideCamera.get(context).post(new Runnable() {
+                @Override public void run() { s.release(); }
+            });
+            running = false;
+            if (error != null) state = error;
+        }
+    }
+
+    private void close(MediaMuxer m, File dir) {
+        File f = current;
+        current = null;
+        if (m == null) return;
+        boolean ok = true;
+        try { m.stop(); } catch (RuntimeException e) { ok = false; }
+        m.release();
+        if (f == null) return;
+        if (!ok || f.length() < 1024) {
+            f.delete();
+            return;
+        }
+        if (keepCurrent) {
+            keepCurrent = false;
+            f.renameTo(new File(new File(dir, KEEP), f.getName()));
+        }
+    }
+
+    /** Xóa đoạn cũ nhất (không đụng đoạn đã giữ) tới khi đủ chỗ cho một đoạn nữa. null nếu đủ chỗ. */
+    String makeRoom(File dir) {
+        return makeRoom(dir, LIMITS_GB[limit()] * GB, SEGMENT_BYTES, SPARE);
+    }
+
+    static String makeRoom(File dir, long limit, long next, long spare) {
+        List<File> loose = files(dir);
+        long used = size(loose) + size(files(new File(dir, KEEP)));
+        while (used + next > limit || dir.getUsableSpace() < next + spare) {
+            if (loose.isEmpty()) return used + next > limit ? "Đầy: đoạn đã giữ chiếm hết giới hạn, hãy xóa bớt" : "Chỗ lưu đã đầy";
+            File old = loose.remove(0);
+            used -= old.length();
+            old.delete();
+        }
+        return null;
+    }
+
+    /** Các file .mp4 trong thư mục, cũ nhất trước (tên là ngày giờ). */
+    static List<File> files(File dir) {
+        File[] all = dir.listFiles();
+        List<File> out = new ArrayList<File>();
+        if (all == null) return out;
+        for (File f : all) if (f.isFile() && f.getName().endsWith(".mp4")) out.add(f);
+        Collections.sort(out, new Comparator<File>() {
+            @Override public int compare(File a, File b) { return a.getName().compareTo(b.getName()); }
+        });
+        return out;
+    }
+
+    static long size(List<File> files) {
+        long n = 0;
+        for (File f : files) n += f.length();
+        return n;
+    }
+
+    /** Mọi đoạn, mới nhất trước, cả đoạn đã giữ. */
+    List<File> all() {
+        File dir = folder();
+        List<File> out = new ArrayList<File>();
+        if (dir == null) return out;
+        out.addAll(files(dir));
+        out.addAll(files(new File(dir, KEEP)));
+        Collections.sort(out, new Comparator<File>() {
+            @Override public int compare(File x, File y) { return y.getName().compareTo(x.getName()); }
+        });
+        return out;
+    }
+
+    String usage() {
+        File dir = folder();
+        if (dir == null) return "";
+        long loose = size(files(dir)), kept = size(files(new File(dir, KEEP)));
+        return String.format(Locale.US, "%.1f/%d GB, đã giữ %.1f GB", (loose + kept) / (double) GB, LIMITS_GB[limit()], kept / (double) GB)
+            .replace('.', ',');
+    }
+
+    static boolean kept(File f) { return KEEP.equals(f.getParentFile().getName()); }
+
+    /** Đổi giữa giữ và không giữ. */
+    static boolean toggleKeep(File f) {
+        File to = kept(f) ? new File(f.getParentFile().getParentFile(), f.getName()) : new File(new File(f.getParentFile(), KEEP), f.getName());
+        to.getParentFile().mkdirs();
+        return f.renameTo(to);
+    }
+
+    boolean isCurrent(File f) { return f.equals(current); }
+}

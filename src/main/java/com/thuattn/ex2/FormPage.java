@@ -26,9 +26,19 @@ final class FormPage {
     private final LinearLayout body;
     private final List<Runnable> updates = new ArrayList<Runnable>();
     private boolean first = true;
+    /** Trang của form trong Pager, để Tìm chức năng mở đúng chỗ. */
+    int page;
+    final String section;
+    /** Tên và mô tả từng dòng, cùng thứ tự với rows. */
+    final List<String[]> items = new ArrayList<String[]>();
+    private final List<View> rows = new ArrayList<View>();
+    /** Cùng thứ tự với items: Flag của công tắc, Runnable của nút, để điều khiển bằng giọng nói. */
+    final List<Object> handles = new ArrayList<Object>();
+    private ScrollView scroll;
 
     FormPage(Context c, String section, String[] subs, int current, final Menu menu) {
         context = c;
+        this.section = section0(section, subs, current);
         view = new LinearLayout(c);
         LinearLayout left = new LinearLayout(c);
         left.setOrientation(LinearLayout.VERTICAL);
@@ -53,7 +63,7 @@ final class FormPage {
         body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(36), dp(12), dp(36), dp(12));
-        ScrollView scroll = new ScrollView(c);
+        scroll = new ScrollView(c);
         scroll.setBackground(Ui.shape(c, Ui.CARD, 16));
         scroll.addView(body);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
@@ -62,6 +72,25 @@ final class FormPage {
     }
 
     private int dp(int v) { return Ui.dp(context, v); }
+
+    private static String section0(String section, String[] subs, int current) {
+        return subs.length > current ? section + " › " + subs[current] : section;
+    }
+
+    /** Cuộn tới dòng thứ i và nháy nền để người dùng thấy. Gọi sau khi trang đã mở. */
+    void reveal(int i) {
+        if (i < 0 || i >= rows.size()) return;
+        final View v = rows.get(i);
+        scroll.post(new Runnable() {
+            @Override public void run() {
+                scroll.smoothScrollTo(0, Math.max(0, v.getTop() - dp(24)));
+                v.setBackground(Ui.shape(context, Ui.BUTTON, 12));
+                v.postDelayed(new Runnable() {
+                    @Override public void run() { v.setBackground(null); }
+                }, 1500);
+            }
+        });
+    }
 
     private void divider() {
         if (!first) {
@@ -86,11 +115,21 @@ final class FormPage {
         p.rightMargin = dp(32);
         line.addView(words, p);
         body.addView(line);
+        items.add(new String[]{title, about});
+        rows.add(line);
+        handles.add(null);
         return line;
+    }
+
+    /** Dòng chỉ để đọc, vẫn tìm được bằng nút Tìm và giọng nói. */
+    FormPage info(String title, String about) {
+        row(title, about);
+        return this;
     }
 
     FormPage toggle(String title, String about, final Flag f) {
         LinearLayout line = row(title, about);
+        handles.set(handles.size() - 1, f);
         final Ui.Toggle t = new Ui.Toggle(context);
         line.addView(t, new LinearLayout.LayoutParams(dp(100), dp(54)));
         line.setOnClickListener(new View.OnClickListener() {
@@ -114,6 +153,9 @@ final class FormPage {
             }
         });
         row(title, about).addView(b, new LinearLayout.LayoutParams(-2, dp(76)));
+        handles.set(handles.size() - 1, new Runnable() {
+            @Override public void run() { b.performClick(); }
+        });
         updates.add(new Runnable() {
             @Override public void run() { set(b, label.get()); }
         });

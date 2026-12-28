@@ -12,15 +12,14 @@ Vào **Cài đặt xe → Xe của tôi** (mục cuối cùng) để xem phiên 
 |---|---|
 | 1111 | [3C6025_SW0E22H0128H111100000_user_995.zip](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/3C6025_SW0E22H0128H111100000_user_995.zip) |
 | 1114, 1121 | [3C6025_SW0E22H0306H111400000_user_995.zip](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/3C6025_SW0E22H0306H111400000_user_995.zip) |
-| 1136 đến 1141 | Cách khác, xem thư mục "Xe 1136-1141" trong [thư mục chia sẻ](https://drive.google.com/drive/folders/1C-RY92MNmg7f-H0b-pO4vWh-dzMkq9nu). Hướng dẫn này không áp dụng. |
 
 Chỉ áp dụng cho màn hình IHU629G chạy Flyme Auto (EX2 đời đầu).
 
 **Gói này làm gì:** gói kiểm tra đúng màn hình IHU629G, ghi một dòng `persist.adb.tcp.port=5555` để bật ADB qua Wi-Fi, rồi cố ý dừng lại. Gói không xóa và không thay file hệ thống nào. Hai gói có cùng một `update.zip`, chỉ khác tên thư mục. Gói miễn phí: ai bán file này cho bạn là lừa.
 
-Mã SHA-256 để kiểm tra file tải về:
-- 1111: `768372f061a6e902d81ce2cf5fcf7fb35256219802bfa58813ce0516a25e54d1`
-- 1114/1121: `a0279aa7e107f06aa09cf200a66929e90529d2fc8afe03183623e1fe70db5b64`
+Tải về và mã SHA-256 để kiểm tra:
+- **[Tải gói cho xe 1111](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/3C6025_SW0E22H0128H111100000_user_995.zip)**: `768372f061a6e902d81ce2cf5fcf7fb35256219802bfa58813ce0516a25e54d1`
+- **[Tải gói cho xe 1114, 1121](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/3C6025_SW0E22H0306H111400000_user_995.zip)**: `a0279aa7e107f06aa09cf200a66929e90529d2fc8afe03183623e1fe70db5b64`
 
 ## 2. Chuẩn bị
 
@@ -91,4 +90,4 @@ Không quen gõ lệnh thì dùng [ADB AppControl](https://adbappcontrol.com/en/
 | Muốn trả xe về như cũ | **Cài đặt xe → Xe của tôi → Khôi phục cài đặt gốc**. Thao tác này xóa hết app đã cài và khóa ADB lại. |
 
 ---
-Viết lại ngắn gọn từ [hướng dẫn của ngochoangimsat trên xethongminh.net](https://xethongminh.net/threads/huong-dan-mo-khoa-va-cai-dat-phan-mem-cho-man-hinh-xe-geely-ex2.5527/) và [thư mục chia sẻ "Cài Màn hình Ex2"](https://drive.google.com/drive/folders/1C-RY92MNmg7f-H0b-pO4vWh-dzMkq9nu). Gói mở khóa do cộng đồng EX2 làm (lời nhắn trong gói bằng tiếng Nga và tiếng Bồ Đào Nha), không phải của HUE-EX2. Ở đây chép lại nguyên vẹn, không sửa gì, để tải nhanh hơn.
+Viết lại ngắn gọn từ [hướng dẫn của ngochoangimsat trên xethongminh.net](https://xethongminh.net/threads/huong-dan-mo-khoa-va-cai-dat-phan-mem-cho-man-hinh-xe-geely-ex2.5527/). Gói mở khóa do cộng đồng EX2 làm (lời nhắn trong gói bằng tiếng Nga và tiếng Bồ Đào Nha), không phải của HUE-EX2. Ở đây chép lại nguyên vẹn, không sửa gì, để tải nhanh hơn.

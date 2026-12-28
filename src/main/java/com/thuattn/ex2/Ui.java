@@ -15,22 +15,38 @@ import android.widget.TextView;
 final class Ui {
     static int BG, CARD, TEXT, MUTED, ACCENT, BUTTON;
 
-    static {
-        paint(false);
-    }
+    // Màu nhấn theo Look.ACCENTS: {tối, sáng}. Bản sáng đậm hơn để chữ trên nền sáng vẫn rõ.
+    private static final int[][] ACCENTS = {
+        {Color.rgb(76, 194, 160), Color.rgb(16, 122, 92)},
+        {Color.rgb(96, 168, 250), Color.rgb(25, 100, 200)},
+        {Color.rgb(245, 125, 175), Color.rgb(195, 45, 115)},
+        {Color.rgb(172, 144, 250), Color.rgb(108, 70, 200)},
+        {Color.rgb(250, 166, 82), Color.rgb(185, 92, 15)},
+    };
 
     private static void paint(boolean light) {
         BG = light ? Color.rgb(236, 240, 243) : Color.rgb(14, 17, 20);
         CARD = light ? Color.WHITE : Color.rgb(24, 30, 36);
         TEXT = light ? Color.rgb(22, 28, 34) : Color.rgb(240, 243, 245);
         MUTED = light ? Color.rgb(88, 98, 108) : Color.rgb(160, 170, 180);
-        ACCENT = light ? Color.rgb(16, 122, 92) : Color.rgb(76, 194, 160);
+        ACCENT = ACCENTS[accent][light ? 1 : 0];
         BUTTON = light ? Color.rgb(219, 226, 232) : Color.rgb(48, 58, 68);
     }
 
     private static boolean light;
+    private static int accent;
+
+    // Phải nằm sau ACCENTS: khối static chạy theo thứ tự trong file.
+    static {
+        paint(false);
+    }
 
     static boolean isLight() { return light; }
+
+    /** true nếu sáng tối hoặc màu nhấn đã chọn khác màu đang vẽ. */
+    static boolean stale(Context c) {
+        return wantsLight(c) != light || new Look(c).accent() != accent;
+    }
 
     static boolean wantsLight(Context c) {
         int t = new Look(c).theme();
@@ -40,10 +56,10 @@ final class Ui {
 
     /** true nếu màu vừa đổi, khi đó phải dựng lại giao diện. */
     static boolean theme(Context c) {
-        boolean v = wantsLight(c);
-        if (v == light) return false;
-        light = v;
-        paint(v);
+        if (!stale(c)) return false;
+        light = wantsLight(c);
+        accent = new Look(c).accent();
+        paint(light);
         return true;
     }
 

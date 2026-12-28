@@ -55,7 +55,7 @@ final class EqView extends View {
     private float y(double db) { return (float) (bottom() / 2 - Math.max(-RANGE, Math.min(RANGE, db)) / RANGE * (bottom() / 2 - 12 * d)); }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        fill.setShader(new LinearGradient(0, 0, 0, bottom(), 0x664CC2A0, 0x004CC2A0, Shader.TileMode.CLAMP));
+        fill.setShader(new LinearGradient(0, 0, 0, bottom(), Ui.ACCENT & 0x00FFFFFF | 0x66000000, Ui.ACCENT & 0x00FFFFFF, Shader.TileMode.CLAMP));
     }
 
     @Override protected void onDraw(Canvas c) {

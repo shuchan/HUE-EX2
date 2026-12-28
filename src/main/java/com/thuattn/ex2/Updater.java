@@ -91,32 +91,40 @@ final class Updater {
             download(r.url, f);
             String bad = verify(f);
             if (bad != null) return bad;
-            PackageInstaller pi = context.getPackageManager().getPackageInstaller();
-            PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-            sp.setAppPackageName(context.getPackageName());
-            int id = pi.createSession(sp);
-            PackageInstaller.Session s = pi.openSession(id);
-            try {
-                OutputStream o = s.openWrite("hue-ex2", 0, f.length());
-                InputStream in = new FileInputStream(f);
-                try {
-                    copy(in, o, MAX_BYTES);
-                    s.fsync(o);
-                } finally {
-                    in.close();
-                    o.close();
-                }
-                Intent done = new Intent("com.thuattn.ex2.DA_CAP_NHAT").setPackage(context.getPackageName());
-                s.commit(PendingIntent.getBroadcast(context, id, done, 0).getIntentSender());
-            } finally {
-                s.close();
-            }
+            installFile(context, f);
             return "Đang cài bản " + r.version;
         } catch (IOException e) {
             return "Không cập nhật được: " + e.getMessage();
         } catch (RuntimeException e) {
             // Ví dụ thiếu quyền INSTALL_PACKAGES khi đầu xe không nhận khóa platform.
             return "Không cập nhật được: " + e;
+        }
+    }
+
+    static final String DONE = "com.thuattn.ex2.DA_CAI";
+
+    /**
+     * Giao file APK cho hệ thống cài, không hỏi lại (cần quyền INSTALL_PACKAGES của app ký platform).
+     * Kết quả gửi về broadcast DONE. Chạy trên luồng nền.
+     */
+    static void installFile(Context c, File f) throws IOException {
+        PackageInstaller pi = c.getPackageManager().getPackageInstaller();
+        int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
+        PackageInstaller.Session s = pi.openSession(id);
+        try {
+            OutputStream o = s.openWrite("apk", 0, f.length());
+            InputStream in = new FileInputStream(f);
+            try {
+                copy(in, o, MAX_BYTES);
+                s.fsync(o);
+            } finally {
+                in.close();
+                o.close();
+            }
+            Intent done = new Intent(DONE).setPackage(c.getPackageName());
+            s.commit(PendingIntent.getBroadcast(c, id, done, 0).getIntentSender());
+        } finally {
+            s.close();
         }
     }
 

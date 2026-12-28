@@ -32,6 +32,8 @@ final class SideCamera {
     private static final long WAIT_MS = 3500;
     static final String[] CELLS = {"trên trái", "trên phải", "dưới trái", "dưới phải"};
     private static SideCamera one;
+    /** Ô camera đang mở: bộ ghi hình dùng chung khung "dvr" nên lúc này không có hình. */
+    static volatile boolean showing;
 
     private final Context context;
     private final WindowManager windows;
@@ -69,6 +71,9 @@ final class SideCamera {
     }
 
     boolean on() { return view != null; }
+
+    /** Mọi lần gọi dịch vụ camera đi chung một luồng để không chồng nhau. */
+    void post(Runnable r) { cam.post(r); }
 
     /** Cả bốn ô nằm trong một khung nên đổi bên chỉ dời hình và cửa sổ, không nối lại dịch vụ camera. */
     void show(final boolean left, final Result out) {
@@ -127,10 +132,12 @@ final class SideCamera {
         });
         texture = t;
         view = f;
+        showing = true;
         try {
             windows.addView(f, params(left));
         } catch (RuntimeException e) {
             view = null;
+            showing = false;
             out.done(false, "không hiện được cửa sổ: " + e);
             return;
         }
@@ -173,6 +180,7 @@ final class SideCamera {
         if (view == null) return;
         View v = view;
         view = null;
+        showing = false;
         texture = null;
         try {
             windows.removeView(v);
@@ -185,10 +193,12 @@ final class SideCamera {
         if (s != null) cam.post(new Runnable() {
             @Override public void run() { s.release(); }
         });
+        // Trả khung "dvr" lại cho bộ ghi hình nếu đang ghi.
+        Recorder.get(context).attachAgain();
     }
 
     /** null nếu dịch vụ nhận khung hình. */
-    private static String attach(Surface s) {
+    static String attach(Surface s) {
         try {
             IBinder service = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, SERVICE);
             if (service == null) return "đầu xe không cho app dùng camera trực tiếp";

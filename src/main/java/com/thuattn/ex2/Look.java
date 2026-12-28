@@ -15,6 +15,9 @@ final class Look {
 
     int theme() { return limit(p.getInt("theme", 0), THEMES.length); }
     void nextTheme() { p.edit().putInt("theme", (theme() + 1) % THEMES.length).apply(); }
+    static final String[] ACCENTS = {"Xanh lá", "Xanh dương", "Hồng", "Tím", "Cam"};
+    int accent() { return limit(p.getInt("accent", 0), ACCENTS.length); }
+    void nextAccent() { p.edit().putInt("accent", (accent() + 1) % ACCENTS.length).apply(); }
     boolean widget() { return p.getBoolean("widget", false); }
     void widget(boolean v) { p.edit().putBoolean("widget", v).apply(); }
     int size() { return limit(p.getInt("size", 1), SIZES.length); }

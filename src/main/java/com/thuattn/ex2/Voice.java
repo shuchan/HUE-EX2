@@ -21,6 +21,8 @@ final class Voice {
         void partial(String s);
         void heard(String s);
         void failed(String why);
+        /** Độ to giọng nói, để vẽ hiệu ứng. */
+        void level(float rms);
     }
 
     private static final String GOOGLE = "com.google.android.googlequicksearchbox";
@@ -85,7 +87,7 @@ final class Voice {
             private void mark(String s) { timing += s + " " + (SystemClock.elapsedRealtime() - began) + ", "; }
             @Override public void onReadyForSpeech(Bundle b) { mark("sẵn sàng"); }
             @Override public void onBeginningOfSpeech() { mark("bắt đầu nói"); }
-            @Override public void onRmsChanged(float v) { }
+            @Override public void onRmsChanged(float v) { if (!late()) out.level(v); }
             @Override public void onBufferReceived(byte[] b) { }
             @Override public void onEndOfSpeech() {
                 mark("hết tiếng");

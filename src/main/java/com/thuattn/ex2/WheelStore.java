@@ -49,6 +49,12 @@ final class WheelStore {
     boolean on() { return p.getBoolean("on", true); }
     void on(boolean v) { p.edit().putBoolean("on", v).apply(); }
 
+    /** Nút mic khi có CarPlay hoặc Android Auto. */
+    static final int MIC_AUTO = 0, MIC_PHONE = 1, MIC_APP = 2;
+    static final String[] MIC_MODES = {"Tự động", "Luôn Siri", "Luôn HUE-EX2"};
+    int micMode() { return p.getInt("micMode", MIC_AUTO); }
+    void micMode(int v) { p.edit().putInt("micMode", v).apply(); }
+
     int action(WheelTap.Gesture g) {
         return read(g.name(), g == WheelTap.Gesture.ONE ? LISTEN : g == WheelTap.Gesture.TWO ? CAMERA : NOTHING);
     }
