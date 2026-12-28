@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.Button;
@@ -72,6 +73,13 @@ final class Ui {
         g.setColor(color);
         g.setCornerRadius(dp(c, radius));
         return g;
+    }
+
+    /** Biểu tượng res/drawable/ic_*.xml (Material Symbols, Apache-2.0), tô một màu. */
+    static Drawable icon(Context c, String name, int color) {
+        Drawable d = c.getDrawable(c.getResources().getIdentifier("ic_" + name, "drawable", c.getPackageName())).mutate();
+        d.setTint(color);
+        return d;
     }
 
     static TextView text(Context c, String s, int sp, int color, boolean bold) {

@@ -59,12 +59,13 @@ final class FormPage {
             p.bottomMargin = dp(8);
             left.addView(t, p);
         }
-        view.addView(left, new LinearLayout.LayoutParams(dp(340), -1));
+        if (subs.length > 0) view.addView(left, new LinearLayout.LayoutParams(dp(340), -1));
         body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(36), dp(12), dp(36), dp(12));
+        boolean bare = subs.length == 0;
+        body.setPadding(bare ? 0 : dp(36), dp(12), bare ? 0 : dp(36), dp(12));
         scroll = new ScrollView(c);
-        scroll.setBackground(Ui.shape(c, Ui.CARD, 16));
+        if (!bare) scroll.setBackground(Ui.shape(c, Ui.CARD, 16));
         scroll.addView(body);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
         p.setMargins(0, dp(6), dp(6), dp(6));

@@ -220,6 +220,12 @@ public final class Snapshot {
 
     public String trunks() { return "Cốp trước " + openWord(Signals.HOOD) + " · Cốp sau " + openWord(Signals.TRUNK); }
 
+    /** Xe báo 1 = mở, 2 = đóng. null nếu không đọc được. */
+    public Boolean doorOpen(Signals s) {
+        Double v = num(s, 1, 2);
+        return v == null ? null : Boolean.valueOf(v == 1);
+    }
+
     public Boolean isOpen(Signals s) {
         Double v = num(s, 0, 100);
         return v == null ? null : Boolean.valueOf(v > 0);

@@ -158,6 +158,42 @@ public class Ex2Test {
         assertEquals(0, Recorder.files(dir).size());
         assertEquals(1, Recorder.files(keep).size());
     }
+    @Test public void doorVentOpensThenCloses() {
+        DoorVent v = new DoorVent();
+        Boolean[] shut = {false, false, false, false};
+        Boolean[] fl = {true, false, false, false};
+        Double[] down = {0.0, 0.0, 0.0, 0.0};
+        Double[] vent = {10.0, 0.0, 0.0, 0.0};
+        assertEquals(DoorVent.NONE, v.step(true, shut, down, 0)[0]);
+        assertEquals(DoorVent.VENT, v.step(true, fl, down, 100)[0]);
+        assertEquals(DoorVent.NONE, v.step(true, shut, vent, 200)[0]);
+        assertEquals(DoorVent.NONE, v.step(true, shut, vent, 1000)[0]);
+        assertEquals(DoorVent.CLOSE, v.step(true, shut, vent, 2300)[0]);
+        assertEquals(DoorVent.NONE, v.step(true, shut, down, 5000)[0]);
+        // Không ở P: không hé.
+        assertEquals(DoorVent.NONE, v.step(false, fl, down, 6000)[0]);
+        // Người dùng đã hạ kính thêm thì không kéo lên.
+        DoorVent w = new DoorVent();
+        w.step(true, shut, down, 0);
+        w.step(true, fl, down, 100);
+        w.step(true, shut, new Double[]{60.0, 0.0, 0.0, 0.0}, 200);
+        assertEquals(DoorVent.NONE, w.step(true, shut, new Double[]{60.0, 0.0, 0.0, 0.0}, 3000)[0]);
+    }
+
+    @Test public void barSlotsAndScale() {
+        assertEquals(java.util.Arrays.asList("HOME", "app:a.b"), Look.lines("HOME"+(char)10+(char)10+"app:a.b"+(char)10+"HOME"));
+        assertTrue(Look.lines("").isEmpty());
+        for (String d : QuickBar.DEFAULTS) {
+            assertTrue(Look.lines(d).size() <= QuickBar.MAX);
+            for (String id : Look.lines(d)) assertNotNull(id, QuickBar.Item.of(id));
+        }
+        assertEquals(17, Scale.at(-5, 300, 17, 32, false));
+        assertEquals(32, Scale.at(999, 300, 17, 32, false));
+        assertEquals(20, Scale.at(60, 300, 17, 32, false));
+        assertEquals(1, Scale.at(30, 800, 1, 8, true));
+        assertEquals(8, Scale.at(800, 800, 1, 8, true));
+    }
+
     @Test public void workshopFiveTaps() {
         long[] t = new long[Workshop.TAPS];
         for (int i = 0; i < 4; i++) assertFalse(Workshop.tapped(t, 1000 + i * 300));

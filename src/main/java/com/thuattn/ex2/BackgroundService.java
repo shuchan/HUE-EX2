@@ -1,5 +1,6 @@
 package com.thuattn.ex2;
 
+import android.app.Instrumentation;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.Service;
@@ -12,6 +13,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.KeyEvent;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.text.SimpleDateFormat;
@@ -52,6 +54,7 @@ public final class BackgroundService extends Service {
     private QuickBar bar;
     private Look look;
     private SideCamera side;
+    private final DoorVent doorVent = new DoorVent();
     private int turns;
     private final Map<Signals, Reading> slow = new EnumMap<Signals, Reading>(Signals.class);
     private String gear;
@@ -110,13 +113,34 @@ public final class BackgroundService extends Service {
 
     private final Runnable watch = new Runnable() {
         @Override public void run() {
-            if (!memory.watching() && !look.widget() && !Recorder.get(BackgroundService.this).on()) return;
+            if (!memory.watching() && !look.widget() && !barred() && !Recorder.get(BackgroundService.this).on()) return;
             try {
                 step();
             } catch (RuntimeException e) {
                 note("Lỗi theo dõi xe: " + e);
             }
             worker.postDelayed(this, memory.turn() ? 350 : 700);
+        }
+    };
+
+    private static final Signals[] BAR_SIGNALS = {Signals.HVAC_POWER, Signals.HVAC_TEMP_C, Signals.HVAC_FAN, Signals.HVAC_RECIRC,
+        Signals.HVAC_VENT, Signals.DEFROST_FRONT, Signals.DEFROST_REAR, Signals.TEMP_OUT, Signals.AUX_BATTERY, Signals.SOC, Signals.RANGE};
+
+    private boolean barred() { return look.bar(QuickBar.BOTTOM) || look.bar(QuickBar.TOP); }
+
+    /** Số trên thanh trên và thanh dưới. */
+    private final Runnable barData = new Runnable() {
+        @Override public void run() {
+            worker.removeCallbacks(this);
+            if (!barred()) return;
+            Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
+            for (Signals s : BAR_SIGNALS) m.put(s, source.read(s));
+            final Snapshot s = new Snapshot(m);
+            final int[] volume = carSound.volume();
+            ui.post(new Runnable() {
+                @Override public void run() { bar.update(s, volume); }
+            });
+            worker.postDelayed(this, 1500);
         }
     };
 
@@ -208,7 +232,7 @@ public final class BackgroundService extends Service {
             c.stopService(i);
             return;
         }
-        if (!k.widget() && !k.bar() && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
+        if (!k.widget() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -249,7 +273,7 @@ public final class BackgroundService extends Service {
         widget = new FloatWidget(getApplicationContext());
         side = SideCamera.get(this);
         bar = new QuickBar(getApplicationContext(), new QuickBar.Listener() {
-            @Override public void tap(QuickBar.Item i) { quick(i); }
+            @Override public void tap(QuickBar.Item i, int delta) { quick(i, delta); }
         });
         gearBubble = new Bubble(getApplicationContext()).size(96);
         quickBubble = new Bubble(getApplicationContext());
@@ -257,7 +281,7 @@ public final class BackgroundService extends Service {
         wheel = new WheelMic(getApplicationContext(), worker, source, commands, new WheelMic.Logger() {
             @Override public void note(String s) { BackgroundService.this.note(s); }
             @Override public void write(String f, String s) { BackgroundService.this.write(f, s); }
-            @Override public String quick(QuickBar.Item i) { return quickWork(i); }
+            @Override public String quick(QuickBar.Item i) { return quickWork(i, 0); }
             @Override public void camera() {
                 worker.post(new Runnable() {
                     @Override public void run() { wheelCamera(); }
@@ -278,6 +302,7 @@ public final class BackgroundService extends Service {
         wheel.sync();
         widget.sync();
         bar.sync();
+        worker.post(barData);
         return START_STICKY;
     }
 
@@ -291,6 +316,7 @@ public final class BackgroundService extends Service {
                 turn.reset();
                 sideFails = 0;
                 habits.reset();
+                doorVent.reset();
                 capTries = 0;
                 carplayTries = 0;
                 wheel.wake();
@@ -318,6 +344,7 @@ public final class BackgroundService extends Service {
         if (memory.recirc() || memory.fresh()) for (Signals s : new Signals[]{Signals.HVAC_POWER, Signals.HVAC_RECIRC}) m.put(s, source.read(s));
         if (memory.doorPause()) for (Signals s : new Signals[]{Signals.DOOR_FL, Signals.DOOR_FR, Signals.DOOR_RL, Signals.DOOR_RR}) m.put(s, source.read(s));
         if (memory.fresh()) for (Signals s : new Signals[]{Signals.WIN_FL, Signals.WIN_FR, Signals.WIN_RL, Signals.WIN_RR}) m.put(s, source.read(s));
+        if (memory.doorVent()) for (Signals s : DoorVent.signals()) m.put(s, source.read(s));
         Snapshot s = new Snapshot(m);
         if (memory.gear()) showGear(s.gear());
         if (look.widget()) {
@@ -330,7 +357,10 @@ public final class BackgroundService extends Service {
                 @Override public void run() { widget.update(shown, MainActivity.visible); }
             });
         }
-        boolean reverse = "R".equals(s.gear());
+        final boolean reverse = "R".equals(s.gear());
+        if (reverse != reversing) ui.post(new Runnable() {
+            @Override public void run() { bar.reversing(reverse); }
+        });
         reversing = reverse;
         Recorder.get(this).tick(reverse);
         if (reverse) {
@@ -380,6 +410,9 @@ public final class BackgroundService extends Service {
             }
         }
         habits.step(s, now);
+        if (memory.doorVent()) doorVent.run(s, commands, new DoorVent.Logger() {
+            @Override public void note(String x) { BackgroundService.this.note(x); }
+        }, now);
     }
 
     /** Không hiện ở lần đọc đầu tiên, chỉ khi số thật sự đổi. */
@@ -437,39 +470,58 @@ public final class BackgroundService extends Service {
         });
     }
 
-    /** Phím trên thanh dưới. Gọi trên luồng giao diện. */
-    private void quick(final QuickBar.Item i) {
+    /** Phím trên thanh trên và thanh dưới. Gọi trên luồng giao diện. */
+    private void quick(final QuickBar.Item i, final int delta) {
         switch (i) {
             case CAMERA: camera(this); return;
             case OPEN: startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
+            case HOME: startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
             case LOCK: ChildLock.lock(this); return;
             case TALK: wheel.listen(); return;
             default: break;
         }
-        (i == QuickBar.Item.PAIR ? network : worker).post(new Runnable() {
+        // Mở app và phím quay lại có thể chờ lâu nên không chạy trên luồng theo dõi số R.
+        (i == QuickBar.Item.PAIR || i == QuickBar.Item.BACK ? network : worker).post(new Runnable() {
             @Override public void run() {
-                final String answer = quickWork(i);
-                note("Thanh dưới " + i.label + ": " + answer);
-                ui.post(new Runnable() {
+                final String answer = quickWork(i, delta);
+                note("Thanh nhanh " + i.label + ": " + answer);
+                worker.post(barData);
+                if (answer.length() > 0) ui.post(new Runnable() {
                     @Override public void run() { quickBubble.show(answer, 2500); }
                 });
             }
         });
     }
 
-    private String quickWork(QuickBar.Item i) {
-        if (i == QuickBar.Item.QUIETER || i == QuickBar.Item.LOUDER) return carSound.step(i == QuickBar.Item.LOUDER ? 2 : -2);
+    private String quickWork(QuickBar.Item i, int delta) {
+        if (i == QuickBar.Item.VOLUME) return carSound.step(delta);
+        if (i == QuickBar.Item.BACK) {
+            try {
+                new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+                return "";
+            } catch (RuntimeException e) {
+                return "Xe không cho gửi phím quay lại";
+            }
+        }
         if (i == QuickBar.Item.PAIR) {
             return memory.left().length() == 0 || !SplitWindows.enabled(this) ? "Chọn hai app trong HUE-EX2 trước"
                 : SplitWindows.open(getApplicationContext(), memory.left(), memory.right());
         }
-        Snapshot s = new Snapshot(source.readAll());
-        if (i == QuickBar.Item.COOLER || i == QuickBar.Item.WARMER) {
-            if (!Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER)) || s.tempValue() == null) return "Điều hòa đang tắt";
-            int t = (int) Math.round(s.tempValue()) + (i == QuickBar.Item.WARMER ? 1 : -1);
-            return Commands.valid(Commands.Kind.TEMP, t) ? Talk.reply(Commands.Kind.TEMP, t, commands.send(Commands.Kind.TEMP, t)) : "Không chỉnh thêm được";
+        Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
+        for (Signals x : BAR_SIGNALS) m.put(x, source.read(x));
+        Snapshot s = new Snapshot(m);
+        int vent = QuickBar.vent(i);
+        if (vent != 0 || i.stepper() && delta != 0) {
+            if (!Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER))) return "Điều hòa đang tắt";
+            if (vent != 0) return commands.send(Commands.Kind.VENT, vent).equals(Commands.DONE) ? i.label : "Xe không đổi hướng gió";
+            Commands.Kind k = i == QuickBar.Item.TEMP ? Commands.Kind.TEMP : Commands.Kind.FAN;
+            Double now = i == QuickBar.Item.TEMP ? s.tempValue() : s.fanValue();
+            if (now == null) return "Chưa đọc được điều hòa";
+            int to = (int) Math.round(now) + delta;
+            return Commands.valid(k, to) ? Talk.reply(k, to, commands.send(k, to)) : "Không chỉnh thêm được";
         }
-        Commands.Kind k = i == QuickBar.Item.CLIMATE ? Commands.Kind.POWER : Commands.Kind.RECIRC;
+        Commands.Kind k = i == QuickBar.Item.RECIRC ? Commands.Kind.RECIRC : i == QuickBar.Item.GLASS ? Commands.Kind.FRONT_DEFROST
+            : i == QuickBar.Item.REAR ? Commands.Kind.REAR_DEFROST : Commands.Kind.POWER;
         Boolean on = s.flag(k.check);
         if (on == null) return "Chưa đọc được điều hòa";
         return Talk.reply(k, on ? 0 : 1, commands.send(k, on ? 0 : 1));

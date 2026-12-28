@@ -44,6 +44,9 @@ final class Memory {
     void avasBefore(int v) { p.edit().putInt("avas", v).apply(); }
     boolean gear() { return p.getBoolean("gear", false); }
     void gear(boolean v) { p.edit().putBoolean("gear", v).apply(); }
+    /** Mở cửa tự hé kính, đóng cửa tự kéo lên. */
+    boolean doorVent() { return p.getBoolean("doorVent", false); }
+    void doorVent(boolean v) { p.edit().putBoolean("doorVent", v).apply(); }
     boolean fresh() { return p.getBoolean("fresh", false); }
     void fresh(boolean v) { p.edit().putBoolean("fresh", v).apply(); }
     /** 20 tới 60, mỗi lần 5. */
@@ -52,7 +55,7 @@ final class Memory {
     int shot() { return p.getInt("shot", 0); }
     void shot(int v) { p.edit().putInt("shot", v).apply(); }
     /** Có việc nào cần theo dõi tín hiệu xe liên tục không. */
-    boolean watching() { return camera() || turn() || recirc() || doorPause() || gear() || fresh(); }
+    boolean watching() { return camera() || turn() || recirc() || doorPause() || gear() || fresh() || doorVent(); }
     String left() { return p.getString("left", ""); }
     String right() { return p.getString("right", ""); }
     void pair(String left, String right) { p.edit().putString("left", left).putString("right", right).apply(); }

@@ -21,7 +21,7 @@ import java.util.Locale;
 
 /**
  * Ghi hình kiểu camera hành trình: khung "dvr" 1920x800 của dịch vụ camera (đủ bốn camera trong một hình)
- * đi thẳng vào bộ mã hóa H.264, cắt thành đoạn 3 phút. Hết giới hạn dung lượng thì xóa đoạn cũ nhất,
+ * đi thẳng vào bộ mã hóa H.264, cắt thành đoạn 1, 2, 3 hoặc 5 phút. Hết giới hạn dung lượng thì xóa đoạn cũ nhất,
  * trừ các đoạn đã giữ. Tạm dừng khi vào số R để không giành bộ xử lý camera với camera lùi.
  */
 final class Recorder {
@@ -30,9 +30,9 @@ final class Recorder {
     static final int[] LIMITS_GB = {10, 20, 30, 40};
     private static final long GB = 1024L * 1024 * 1024;
     private static final int WIDTH = 1920, HEIGHT = 800, FPS = 25, BITRATE = 6000000;
-    private static final long SEGMENT_MS = 3 * 60 * 1000;
+    static final int[] MINUTES = {1, 2, 3, 5};
     /** Ước lượng một đoạn, cộng dư 20% vì bộ mã hóa không giữ đúng tốc độ bit. */
-    static final long SEGMENT_BYTES = (long) BITRATE / 8 * (SEGMENT_MS / 1000) * 6 / 5;
+    static long segmentBytes(int minutes) { return (long) BITRATE / 8 * minutes * 60 * 6 / 5; }
     /** Chừa lại cho đầu xe dù giới hạn còn chỗ. */
     private static final long SPARE = 500L * 1024 * 1024;
     private static final long NO_PICTURE_MS = 8000, RETRY_MS = 60000, AFTER_REVERSE_MS = 3000;
@@ -80,6 +80,13 @@ final class Recorder {
 
     int limit() { int i = p.getInt("limit", 0); return i < 0 || i >= LIMITS_GB.length ? 0 : i; }
     void nextLimit() { p.edit().putInt("limit", (limit() + 1) % LIMITS_GB.length).apply(); }
+    /** Mặc định 3 phút như trước. */
+    int minutes() { int i = p.getInt("minutes", 2); return MINUTES[i < 0 || i >= MINUTES.length ? 2 : i]; }
+    void nextMinutes() {
+        int i = 0;
+        while (i < MINUTES.length - 1 && MINUTES[i] != minutes()) i++;
+        p.edit().putInt("minutes", (i + 1) % MINUTES.length).apply();
+    }
     boolean running() { return running; }
     String state() { return state; }
 
@@ -198,6 +205,8 @@ final class Recorder {
         MediaMuxer muxer = null;
         int track = -1;
         long started = System.currentTimeMillis(), segment = 0, frame = 0;
+        // Đọc một lần mỗi lượt ghi; đổi giữa chừng thì áp dụng từ lần ghi sau.
+        final long segmentMs = minutes() * 60000L;
         String error = null;
         try {
             while (running) {
@@ -216,7 +225,7 @@ final class Recorder {
                 if (!config && b != null && info.size > 0 && format != null) {
                     frame = now;
                     boolean key = (info.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0;
-                    if (key && (muxer == null || now - segment >= SEGMENT_MS)) {
+                    if (key && (muxer == null || now - segment >= segmentMs)) {
                         close(muxer, dir);
                         muxer = null;
                         String room = makeRoom(dir);
@@ -278,7 +287,7 @@ final class Recorder {
 
     /** Xóa đoạn cũ nhất (không đụng đoạn đã giữ) tới khi đủ chỗ cho một đoạn nữa. null nếu đủ chỗ. */
     String makeRoom(File dir) {
-        return makeRoom(dir, LIMITS_GB[limit()] * GB, SEGMENT_BYTES, SPARE);
+        return makeRoom(dir, LIMITS_GB[limit()] * GB, segmentBytes(minutes()), SPARE);
     }
 
     static String makeRoom(File dir, long limit, long next, long spare) {

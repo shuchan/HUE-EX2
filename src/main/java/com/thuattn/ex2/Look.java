@@ -2,8 +2,10 @@ package com.thuattn.ex2;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Lựa chọn về hình thức: giao diện sáng tối, widget nổi và thanh dưới. */
+/** Lựa chọn về hình thức: giao diện sáng tối, widget nổi, thanh trên và thanh dưới. */
 final class Look {
     static final String FILE = "giao-dien";
     static final String[] THEMES = {"Tối", "Sáng", "Theo xe"};
@@ -25,10 +27,25 @@ final class Look {
     int x() { return p.getInt("x", 60); }
     int y() { return p.getInt("y", 120); }
     void place(int x, int y) { p.edit().putInt("x", x).putInt("y", y).apply(); }
-    boolean bar() { return p.getBoolean("bar", false); }
-    void bar(boolean v) { p.edit().putBoolean("bar", v).apply(); }
-    boolean item(QuickBar.Item i) { return p.getBoolean("nut-" + i.name(), i.first); }
-    void item(QuickBar.Item i, boolean v) { p.edit().putBoolean("nut-" + i.name(), v).apply(); }
+    /** which: QuickBar.BOTTOM hoặc QuickBar.TOP. */
+    boolean bar(int which) { return p.getBoolean("thanh-" + which, false); }
+    void bar(int which, boolean v) { p.edit().putBoolean("thanh-" + which, v).apply(); }
+    List<String> icons(int which) { return slots("icon-" + which, QuickBar.DEFAULTS[which]); }
+    void icons(int which, List<String> v) { slots("icon-" + which, v); }
+
+    /** Danh sách nút người dùng tự xếp, mỗi dòng một mã. */
+    List<String> slots(String key, String first) { return lines(p.getString(key, first)); }
+    void slots(String key, List<String> v) {
+        StringBuilder b = new StringBuilder();
+        for (String s : v) b.append(b.length() == 0 ? "" : "\n").append(s);
+        p.edit().putString(key, b.toString()).apply();
+    }
+
+    static List<String> lines(String s) {
+        List<String> out = new ArrayList<String>();
+        for (String x : s.split("\n")) if (x.length() > 0 && !out.contains(x)) out.add(x);
+        return out;
+    }
 
     private static int limit(int v, int count) { return v < 0 || v >= count ? 0 : v; }
 }
