@@ -32,7 +32,7 @@ final class FloatWidget {
     private void show() {
         final TextView t = Ui.text(context, "Đang đọc dữ liệu xe", Look.SIZES[look.size()], Ui.TEXT, true);
         t.setPadding(Ui.dp(context, 24), Ui.dp(context, 12), Ui.dp(context, 24), Ui.dp(context, 12));
-        t.setBackground(Ui.shape(context, Ui.CARD, 18));
+        t.setBackground(Ui.shape(context, Ui.CARD, Ui.CARD_RADIUS));
         t.setAlpha(0.92f);
         place = new WindowManager.LayoutParams(-2, -2, OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
@@ -56,7 +56,7 @@ final class FloatWidget {
                     case MotionEvent.ACTION_MOVE:
                         float dx = e.getRawX() - x;
                         float dy = e.getRawY() - y;
-                        if (!moved && Math.hypot(dx, dy) < Ui.dp(context, 16)) break;
+                        if (look.locked() || !moved && Math.hypot(dx, dy) < Ui.dp(context, 16)) break;
                         moved = true;
                         place.x = Math.max(0, startX + Math.round(dx));
                         place.y = Math.max(0, startY + Math.round(dy));

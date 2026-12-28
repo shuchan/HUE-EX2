@@ -126,8 +126,8 @@ public class Ex2Test {
         assertEquals(1,VoiceMatch.best("bật camera khi lùi",n)); assertEquals(0,VoiceMatch.best("mở camera",n)); assertEquals(2,VoiceMatch.best("tắt tự cập nhật đi",n)); assertEquals(3,VoiceMatch.best("bật giữ gió trong",n)); assertEquals(-1,VoiceMatch.best("camera đẹp quá",n)); assertEquals(-1,VoiceMatch.best("hôm nay ăn gì",n));
         assertEquals(VoiceMatch.OFF,VoiceMatch.verb("Tắt thanh dưới")); assertEquals(VoiceMatch.ON,VoiceMatch.verb("mở camera")); assertEquals(VoiceMatch.NONE,VoiceMatch.verb("camera khi lùi")); assertTrue(VoiceMatch.strong("bật camera khi lùi","Camera khi lùi")); assertFalse(VoiceMatch.strong("bật camera","Camera")); }
     @Test public void spokenReplies(){ assertEquals("Đã bật điều hòa",Talk.reply(Commands.Kind.POWER,1,Commands.DONE)); assertEquals("Đã chuyển sang Eco",Talk.reply(Commands.Kind.DRIVE,1,Commands.DONE)); assertEquals("Phanh tái sinh vừa",Talk.reply(Commands.Kind.REGEN,2,Commands.DONE)); assertEquals("lỗi",Talk.reply(Commands.Kind.TEMP,24,"lỗi")); }
-    @Test public void newCommands(){ Real r=new Real(); r.put(Signals.HVAC_VENT,1,0); r.put(Signals.DEFROST_REAR,false,0); r.put(Signals.AUTO_HOLD,2,0); r.put(Signals.WIRELESS,0,0); Commands c=cmd(r);
-        assertEquals(Commands.DONE,c.send(Commands.Kind.VENT,3)); assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.VENT,5)); assertEquals(Commands.DONE,c.send(Commands.Kind.REAR_DEFROST,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.AUTO_HOLD,0));
+    @Test public void newCommands(){ Real r=new Real(); r.put(Signals.HVAC_VENT,1,0); r.put(Signals.DEFROST_REAR,false,0); r.put(Signals.AUTO_HOLD,2,0); r.put(Signals.WIRELESS,0,0); Commands c=cmd(r); assertFalse(new Snapshot(new CarSource(null).readAll()).wireless());
+        assertEquals(Commands.DONE,c.send(Commands.Kind.VENT,3)); assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.VENT,5)); assertEquals(Commands.DONE,c.send(Commands.Kind.REAR_DEFROST,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.AUTO_HOLD,0)); c.send(Commands.Kind.WIRELESS,1); assertEquals(1,((Number)r.getProperty(Signals.WIRELESS.id,5).getValue()).intValue()); r.put(Signals.WIRELESS,1,0);
         assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOW_FL,100)); Snapshot s=new Snapshot(new CarSource(null).readAll()); assertEquals(100,s.windowValue(Signals.WIN_FL),0); assertEquals(0,s.windowValue(Signals.WIN_RL),0); assertTrue(s.wireless()); assertFalse(s.autoHold());
         r.put(Signals.GEAR,8,0); assertTrue(c.send(Commands.Kind.WINDOW_FL,0).startsWith("Chưa gửi")); assertTrue(c.send(Commands.Kind.AUTO_HOLD,1).startsWith("Chưa gửi")); assertEquals(Commands.DONE,c.send(Commands.Kind.VENT,1)); }
     @Test public void heldKey(){ WheelTap t=new WheelTap(); assertEquals(WheelTap.Gesture.NONE,t.held()); t.press(0); assertEquals(WheelTap.Gesture.HOLD,t.held()); assertEquals(WheelTap.Gesture.NONE,t.release(3000)); assertEquals(WheelTap.Gesture.NONE,t.settle(4000)); }
@@ -140,7 +140,7 @@ public class Ex2Test {
     @Test public void listensToFourKeys(){ Bus b=new Bus(); Car.manager=b; CarSource c=new CarSource(null); final List<String> got=new ArrayList<>();
         assertNull(c.listen(WheelStore.Key.ids(),new CarSource.Keys(){ public void changed(int id,Object v){ got.add(WheelStore.Key.of(id)+"="+v); } }));
         b.cb.onChangeEvent(new Ev(0x41020100,1)); b.cb.onChangeEvent(new Ev(0x41020500,1)); b.cb.onChangeEvent(new Ev(0x41020400,2)); assertEquals(Arrays.asList("LOUDER=1","PREVIOUS=2"),got); }
-    @Test public void wheelActionsThatCoverScreen(){ assertTrue(WheelStore.covers(WheelStore.CAMERA)); assertTrue(WheelStore.covers(WheelStore.HOME)); assertFalse(WheelStore.covers(WheelStore.CLIMATE)); assertEquals(WheelStore.LOCK+1,WheelStore.ACTIONS.length); }
+    @Test public void wheelActionsThatCoverScreen(){ assertTrue(WheelStore.covers(WheelStore.CAMERA)); assertTrue(WheelStore.covers(WheelStore.HOME)); assertFalse(WheelStore.covers(WheelStore.CLIMATE)); assertTrue(WheelStore.covers(WheelStore.DARK)); assertEquals(WheelStore.KEEP+1,WheelStore.ACTIONS.length); }
     @Test public void turnTakesOverCamera(){ TurnTrigger t=new TurnTrigger(); t.adopt(); assertEquals(DriveTrigger.Action.NONE,t.update(true,40.0,false,false,0)); assertEquals(DriveTrigger.Action.NONE,t.update(false,40.0,false,false,100)); assertEquals(DriveTrigger.Action.CLOSE,t.update(false,40.0,false,false,800)); }
     @Test public void cameraLogLines(){ assertTrue(CameraLog.about("I/EvsEngine( 1): x")); assertTrue(CameraLog.about("E/BufferQueueProducer: abandoned")); assertFalse(CameraLog.about("I/WifiHAL: scan")); }
     @Test public void updateVersions(){ assertTrue(Updater.newer("v0.13.3","0.13.2")); assertTrue(Updater.newer("v0.14.0","0.13.9")); assertTrue(Updater.newer("1.0","0.99.99")); assertFalse(Updater.newer("v0.13.2","0.13.2")); assertFalse(Updater.newer("v0.13.1","0.13.2")); assertFalse(Updater.newer("v0.13","0.13.0")); assertTrue(Updater.newer("v0.13.10","0.13.9")); }
@@ -180,18 +180,64 @@ public class Ex2Test {
         assertEquals(DoorVent.NONE, w.step(true, shut, new Double[]{60.0, 0.0, 0.0, 0.0}, 3000)[0]);
     }
 
-    @Test public void barSlotsAndScale() {
+    @Test public void barSlotsAndIp() {
         assertEquals(java.util.Arrays.asList("HOME", "app:a.b"), Look.lines("HOME"+(char)10+(char)10+"app:a.b"+(char)10+"HOME"));
         assertTrue(Look.lines("").isEmpty());
         for (String d : QuickBar.DEFAULTS) {
             assertTrue(Look.lines(d).size() <= QuickBar.MAX);
             for (String id : Look.lines(d)) assertNotNull(id, QuickBar.Item.of(id));
         }
-        assertEquals(17, Scale.at(-5, 300, 17, 32, false));
-        assertEquals(32, Scale.at(999, 300, 17, 32, false));
-        assertEquals(20, Scale.at(60, 300, 17, 32, false));
-        assertEquals(1, Scale.at(30, 800, 1, 8, true));
-        assertEquals(8, Scale.at(800, 800, 1, 8, true));
+        assertEquals("192.168.1.50", QuickBar.ip(0x3201A8C0));
+        assertEquals("10.0.0.200", QuickBar.ip(0xC800000A));
+        assertEquals("", QuickBar.ip(0));
+        assertTrue(BackgroundService.arrived(0,60000)); assertFalse(BackgroundService.arrived(0,3600000)); assertFalse(BackgroundService.arrived(1000,300000)); assertTrue(BackgroundService.arrived(1000,601000));
+    }
+
+    @Test public void english() throws Exception {
+        Lang.use(Lang.read(new java.io.ByteArrayInputStream("Cài = Install\nĐoạn đang ghi = Current clip\nĐang = Now\nphút = min\nMở CarPlay = Open CarPlay\nMở = Open".getBytes("UTF-8"))));
+        assertEquals("Install Waze?", Lang.translate("Cài Waze?"));
+        assertEquals("3 min · current clip", Lang.translate("3 phút · đoạn đang ghi"));
+        assertEquals("Open CarPlay", Lang.translate("Mở CarPlay"));
+        assertEquals("Cài đặtx", Lang.translate("Cài đặtx").replace("Install", "Cài"));
+        assertEquals("Mởx", Lang.translate("Mởx"));
+        java.io.File f = new java.io.File("res/raw/en.txt");
+        java.util.Map<String, String> all = Lang.read(new java.io.FileInputStream(f));
+        assertTrue(all.size() > 300);
+        for (java.util.Map.Entry<String, String> e : all.entrySet()) {
+            assertFalse(e.toString(), e.getValue().trim().isEmpty() || java.util.regex.Pattern.compile("[ạ-ỹđĐơƠưƯ]").matcher(e.getValue()).find());
+        }
+    }
+
+    @Test public void settingsBackup() {
+        java.util.Map<String, java.util.Map<String, ?>> all = new java.util.LinkedHashMap<String, java.util.Map<String, ?>>();
+        java.util.Map<String, Object> nho = new java.util.LinkedHashMap<String, Object>();
+        nho.put("on", true); nho.put("capPercent", 35); nho.put("left", "a b\nc|đ"); nho.put("shot", 39);
+        java.util.Map<String, Object> am = new java.util.LinkedHashMap<String, Object>();
+        am.put("before", "gốc"); am.put("rong", "");
+        all.put("nho", nho); all.put("am", am);
+        String text = Keep.write("ma", all);
+        java.util.Map<String, java.util.Map<String, Object>> back = Keep.read(text);
+        nho.remove("shot"); am.remove("before");
+        assertEquals(all, back);
+        assertNull(Keep.read(text.substring(0, text.length() - 5)));
+        assertNull(Keep.read(text.replace("nho b", "ha b")));
+        assertNull(Keep.read("linh tinh"));
+    }
+
+    @Test public void clipWords() throws Exception {
+        String s = Recorder.cue(0, "A") + Recorder.cue(61, "B");
+        assertTrue(s.contains("00:01:01,000 --> 00:01:02,000"));
+        assertEquals("A", Recorder.cues(s).get(0)); assertEquals("B", Recorder.cues(s).get(61)); assertNull(Recorder.cues(s).get(5));
+        java.io.File dir = java.nio.file.Files.createTempDirectory("clip").toFile();
+        java.io.File v = new java.io.File(dir, "1.mp4");
+        assertTrue(v.createNewFile() && Recorder.words(v).createNewFile());
+        assertTrue(Recorder.move(v, new java.io.File(dir, "2.mp4"))); assertTrue(new java.io.File(dir, "2.srt").exists());
+        assertTrue(Recorder.erase(new java.io.File(dir, "2.mp4"))); assertEquals(0, dir.list().length);
+    }
+
+    @Test public void airByWeather() {
+        assertEquals(Memory.HOT, Memory.airFor(30.0)); assertEquals(Memory.COLD, Memory.airFor(18.0));
+        assertEquals(Memory.ANY, Memory.airFor(25.0)); assertEquals(Memory.ANY, Memory.airFor(null));
     }
 
     @Test public void workshopFiveTaps() {

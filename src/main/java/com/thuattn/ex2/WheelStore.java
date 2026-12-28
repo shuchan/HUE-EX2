@@ -6,10 +6,10 @@ import android.content.SharedPreferences;
 /** Lựa chọn cho các nút trên vô lăng. */
 final class WheelStore {
     static final int NOTHING = 0, LISTEN = 1, CLIMATE = 2, OPEN = 3, CAMERA = 4, PAIR = 5,
-        RECIRC = 6, DEFROST = 7, PLAY = 8, EQ = 9, HOME = 10, LOCK = 11;
+        RECIRC = 6, DEFROST = 7, PLAY = 8, EQ = 9, HOME = 10, LOCK = 11, DARK = 12, KEEP = 13;
     /** Số thứ tự được lưu trên xe: chỉ thêm vào cuối. */
     static final String[] ACTIONS = {"Không làm gì", "Nghe lệnh", "Bật tắt điều hòa", "Mở HUE-EX2", "Camera 360", "Mở 2 app",
-        "Đổi gió trong, gió ngoài", "Bật tắt sấy kính trước", "Dừng hoặc phát nhạc", "Bật tắt EQ", "Màn hình chính", "Khóa trẻ em"};
+        "Đổi gió trong, gió ngoài", "Bật tắt sấy kính trước", "Dừng hoặc phát nhạc", "Bật tắt EQ", "Màn hình chính", "Khóa trẻ em", "Tắt màn hình", "Giữ đoạn đang ghi"};
 
     /** Mã tín hiệu 4 nút theo EX2ToolsIV (MIT): 1 = nhấn, 4 = đang giữ, 2 = thả. */
     enum Key {
@@ -70,6 +70,6 @@ final class WheelStore {
 
     /** Các việc che màn hình: không làm khi đang lùi. */
     static boolean covers(int action) {
-        return action == OPEN || action == CAMERA || action == PAIR || action == HOME || action == LOCK;
+        return action == OPEN || action == CAMERA || action == PAIR || action == HOME || action == LOCK || action == DARK;
     }
 }

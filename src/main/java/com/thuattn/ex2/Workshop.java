@@ -133,6 +133,6 @@ public final class Workshop extends Service {
         } catch (Throwable t) {
             Log.w("HueEx2", "Không tạo được kênh thông báo", t);
         }
-        return b.setSmallIcon(android.R.drawable.ic_menu_save).setContentTitle("Chế độ xưởng").build();
+        return b.setSmallIcon(android.R.drawable.ic_menu_save).setContentTitle(Lang.t("Chế độ xưởng")).build();
     }
 }

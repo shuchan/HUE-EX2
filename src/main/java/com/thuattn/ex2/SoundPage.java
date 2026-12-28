@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.audiofx.Visualizer;
@@ -504,36 +503,18 @@ final class SoundPage {
     private LinearLayout panel() {
         LinearLayout l = column();
         l.setPadding(dp(16), dp(12), dp(16), dp(12));
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(Ui.CARD);
-        g.setCornerRadius(dp(16));
-        l.setBackground(g);
+        l.setBackground(Ui.shape(host, Ui.CARD, Ui.CARD_RADIUS));
         return l;
     }
 
-    private TextView text(String s, int sp, int color, boolean bold) {
-        TextView t = new TextView(host);
-        t.setText(s);
-        t.setTextSize(sp);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        return t;
-    }
+    private TextView text(String s, int sp, int color, boolean bold) { return Ui.text(host, s, sp, color, bold); }
 
     /** width 0 = chia đều trong hàng. */
     private Button add(LinearLayout line, String s, int width, View.OnClickListener go) {
-        Button b = new Button(host);
-        b.setText(s);
-        b.setAllCaps(false);
-        b.setTextSize(22);
-        b.setTextColor(Ui.TEXT);
+        Button b = Ui.button(host, s);
         b.setPadding(dp(4), 0, dp(4), 0);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(Ui.BUTTON);
-        g.setCornerRadius(dp(12));
-        b.setBackground(g);
         b.setOnClickListener(go);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(width), dp(76), width == 0 ? 1 : 0);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(width), dp(72), width == 0 ? 1 : 0);
         p.setMargins(dp(5), dp(6), dp(5), dp(6));
         line.addView(b, p);
         return b;

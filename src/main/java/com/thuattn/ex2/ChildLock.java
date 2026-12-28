@@ -21,6 +21,39 @@ final class ChildLock {
 
     static boolean on() { return view != null; }
 
+    /** Màn hình đang tắt tạm: lớp đen che hết, đèn nền xuống thấp nhất. */
+    private static View night;
+
+    static boolean isDark() { return night != null; }
+
+    /** Dùng loại cửa sổ của QuickBar để che được cả hai thanh. Chạm để sáng lại. Dịch vụ nền tự gỡ khi vào số R để thấy camera lùi. */
+    static void dark(Context any) {
+        if (night != null || BackgroundService.reversing) return;
+        final Context c = any.getApplicationContext();
+        View v = new View(c);
+        v.setBackgroundColor(0xFF000000);
+        v.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View x, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_UP) light(c);
+                return true;
+            }
+        });
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, QuickBar.PANEL,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.OPAQUE);
+        p.screenBrightness = 0;
+        ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).addView(v, p);
+        night = v;
+        BackgroundService.sync(c, new Memory(c));
+    }
+
+    static void light(Context c) {
+        if (night == null) return;
+        ((WindowManager) c.getApplicationContext().getSystemService(Context.WINDOW_SERVICE)).removeView(night);
+        night = null;
+        BackgroundService.sync(c, new Memory(c));
+    }
+
     static void lock(Context any) {
         if (view != null) return;
         final Context c = any.getApplicationContext();

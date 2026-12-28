@@ -36,7 +36,16 @@ final class Pager extends ViewGroup {
 
     int page() { return page; }
 
+    /** Bấm menu: hiện trang ngay, không trượt qua các trang ở giữa. */
     void open(int index) {
+        scroller.abortAnimation();
+        page = Math.max(0, Math.min(getChildCount() - 1, index));
+        scrollTo(page * getWidth(), 0);
+        listener.page(page);
+    }
+
+    /** Vuốt: trượt tiếp từ chỗ ngón tay thả ra. */
+    private void slide(int index) {
         page = Math.max(0, Math.min(getChildCount() - 1, index));
         int target = page * getWidth();
         scroller.startScroll(getScrollX(), 0, target - getScrollX(), 0, 280);
@@ -121,12 +130,12 @@ final class Pager extends ViewGroup {
             case MotionEvent.ACTION_UP:
                 if (dragging) {
                     velocity.computeCurrentVelocity(1000);
-                    open(settle(page, getChildCount(), e.getX() - downX, getWidth(), velocity.getXVelocity(), FLING_DP * density));
+                    slide(settle(page, getChildCount(), e.getX() - downX, getWidth(), velocity.getXVelocity(), FLING_DP * density));
                 }
                 end();
                 break;
             case MotionEvent.ACTION_CANCEL:
-                if (dragging) open(page);
+                if (dragging) slide(page);
                 end();
                 break;
             default:

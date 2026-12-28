@@ -326,6 +326,8 @@ final class WheelMic {
                 context.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return;
             case WheelStore.LOCK: ChildLock.lock(context); return;
+            case WheelStore.DARK: ChildLock.dark(context); return;
+            case WheelStore.KEEP: say(Recorder.get(context).keep()); return;
             default: return;
         }
     }
@@ -342,7 +344,7 @@ final class WheelMic {
             return;
         }
         worker.post(new Runnable() {
-            @Override public void run() { logger.note("Hai app (vô lăng): " + SplitWindows.open(context, memory.left(), memory.right())); }
+            @Override public void run() { logger.note("Hai app (vô lăng): " + SplitWindows.open(context, memory.left(), memory.right(), memory.split())); }
         });
     }
 

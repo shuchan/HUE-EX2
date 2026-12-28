@@ -34,9 +34,9 @@ final class QuickBar {
         CLIMATE("Bật tắt điều hòa", "ac"), FACE("Gió mặt", "face"), FACE_FEET("Gió mặt và chân", "face_feet"),
         FEET("Gió chân", "feet"), FEET_GLASS("Gió chân và kính", "feet_glass"),
         RECIRC("Gió trong", "recirc"), GLASS("Sấy kính trước", "glass"), REAR("Sấy kính sau", "rear"),
-        PAIR("Mở 2 app", "pair"), CAMERA("Camera 360", "camera"), TALK("Nói", "mic"), LOCK("Khóa trẻ em", "lock"),
+        PAIR("Mở 2 app", "pair"), CAMERA("Camera 360", "camera"), TALK("Nói", "mic"), LOCK("Khóa trẻ em", "lock"), DARK("Tắt màn hình", "dark"),
         CLOCK("Giờ", "clock"), OUTSIDE("Nhiệt độ ngoài trời", "temp"), AUX("Ắc quy 12V", "battery"),
-        SOC("Pin", "battery"), RANGE("Quãng đường còn lại", "route");
+        SOC("Pin", "battery"), RANGE("Quãng đường còn lại", "route"), IP("IP Wi-Fi", "wifi");
 
         final String label;
         final String icon;
@@ -66,9 +66,9 @@ final class QuickBar {
     static final String APP = "app:";
     static final String[] DEFAULTS = {
         "HOME\nOPEN\nTEMP\nFAN\nVOLUME\nFACE\nFACE_FEET\nRECIRC\nGLASS\nPAIR\nCAMERA\nTALK",
-        "CLOCK\nOUTSIDE\nAUX\nSOC\nRANGE\nBACK\nTALK"};
+        "CLOCK\nIP\nOUTSIDE\nAUX\nSOC\nRANGE\nBACK\nTALK"};
     /** WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL, bị ẩn trong SDK. */
-    private static final int PANEL = 2024;
+    static final int PANEL = 2024;
     private static final int OVERLAY = 2038;
     /** Chiều cao thanh gốc đo từ ảnh chụp trên xe 1121, dùng khi hệ thống không trả lời. */
     private static final int[] HEIGHTS = {112, 72};
@@ -120,7 +120,7 @@ final class QuickBar {
 
     private void apply() {
         for (int i = 0; i < 2; i++) {
-            if (bars[i] != null) bars[i].setVisibility(reversing || lifted[i] || immersive[i] ? View.GONE : View.VISIBLE);
+            if (bars[i] != null) bars[i].setVisibility(reversing || ChildLock.isDark() || lifted[i] || immersive[i] ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -149,7 +149,7 @@ final class QuickBar {
         }
         // Luôn có, không xóa được: đường lui về thanh gốc để dùng các nút HUE-EX2 không có.
         View stock = icon(line, Ui.icon(context, "down", Ui.MUTED), height, 0.6f);
-        stock.setContentDescription("Hiện thanh gốc");
+        stock.setContentDescription(Lang.t("Hiện thanh gốc"));
         stock.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 lifted[which] = true;
@@ -190,7 +190,8 @@ final class QuickBar {
     private void add(LinearLayout line, Item i, int height) {
         if (!i.stepper() && !i.info()) {
             ImageView v = icon(line, Ui.icon(context, i.icon, Ui.TEXT), height, 1);
-            v.setContentDescription(i.label);
+            v.setContentDescription(Lang.t(i.label));
+            Ui.press(context, v, 28);
             v.setOnClickListener(tap(i, 0));
             cells.add(new Cell(i, v, null));
             return;
@@ -212,7 +213,7 @@ final class QuickBar {
         if (i == Item.TEMP) middle.setOnClickListener(tap(i, 0));
         group.addView(middle, new LinearLayout.LayoutParams(0, -1, 1));
         if (i.stepper()) arrow(group, "right", i, 1, height);
-        line.addView(group, new LinearLayout.LayoutParams(0, -1, i.stepper() ? 2.3f : 1.5f));
+        line.addView(group, new LinearLayout.LayoutParams(0, -1, i.stepper() ? 2.3f : i == Item.IP ? 2f : 1.5f));
         cells.add(new Cell(i, v, t));
     }
 
@@ -220,7 +221,8 @@ final class QuickBar {
         ImageView v = new ImageView(context);
         v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         v.setImageDrawable(Ui.icon(context, name, Ui.TEXT));
-        v.setContentDescription(i.label + (delta < 0 ? " giảm" : " tăng"));
+        v.setContentDescription(Lang.t(i.label + (delta < 0 ? " giảm" : " tăng")));
+        Ui.press(context, v, 28);
         v.setOnClickListener(tap(i, delta));
         group.addView(v, new LinearLayout.LayoutParams(Math.max(Ui.dp(context, 56), height / 2), -1));
     }
@@ -260,7 +262,9 @@ final class QuickBar {
         boolean on = Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER));
         for (Cell c : cells) {
             if (c.text != null) {
-                String v = value(c.item, s, on, volume);
+                String v = c.item == Item.IP ? ip() : value(c.item, s, on, volume);
+                // Chưa nối Wi-Fi thì nhường chỗ cho các ô khác.
+                if (c.item == Item.IP) ((View) c.text.getParent().getParent()).setVisibility(v.length() == 0 ? View.GONE : View.VISIBLE);
                 if (!v.contentEquals(c.text.getText())) c.text.setText(v);
                 continue;
             }
@@ -285,7 +289,22 @@ final class QuickBar {
         }
     }
 
-    private static boolean lit(Item i, Snapshot s, boolean on) {
+    @SuppressWarnings("deprecation")
+    private String ip() {
+        try {
+            android.net.wifi.WifiInfo w = ((android.net.wifi.WifiManager) context.getSystemService(Context.WIFI_SERVICE)).getConnectionInfo();
+            return w == null ? "" : ip(w.getIpAddress());
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    /** WifiInfo xếp byte thấp trước; 0 là chưa nối. */
+    static String ip(int v) {
+        return v == 0 ? "" : (v & 255) + "." + (v >> 8 & 255) + "." + (v >> 16 & 255) + "." + (v >>> 24);
+    }
+
+    static boolean lit(Item i, Snapshot s, boolean on) {
         switch (i) {
             case CLIMATE: return on;
             case RECIRC: return Boolean.TRUE.equals(s.flag(Signals.HVAC_RECIRC));

@@ -51,6 +51,7 @@ public final class BackgroundService extends Service {
     private final Handler ui = new Handler(android.os.Looper.getMainLooper());
     private Bubble gearBubble;
     private FloatWidget widget;
+    private HomeCards cards;
     private QuickBar bar;
     private Look look;
     private SideCamera side;
@@ -113,7 +114,7 @@ public final class BackgroundService extends Service {
 
     private final Runnable watch = new Runnable() {
         @Override public void run() {
-            if (!memory.watching() && !look.widget() && !barred() && !Recorder.get(BackgroundService.this).on()) return;
+            if (!memory.watching() && !ChildLock.isDark() && !look.widget() && !look.cards() && !barred() && !Recorder.get(BackgroundService.this).on()) return;
             try {
                 step();
             } catch (RuntimeException e) {
@@ -132,13 +133,16 @@ public final class BackgroundService extends Service {
     private final Runnable barData = new Runnable() {
         @Override public void run() {
             worker.removeCallbacks(this);
-            if (!barred()) return;
+            if (!barred() && !look.cards()) return;
             Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
             for (Signals s : BAR_SIGNALS) m.put(s, source.read(s));
             final Snapshot s = new Snapshot(m);
             final int[] volume = carSound.volume();
             ui.post(new Runnable() {
-                @Override public void run() { bar.update(s, volume); }
+                @Override public void run() {
+                    bar.update(s, volume);
+                    if (look.cards()) cards.update(s, volume, Player.now(BackgroundService.this));
+                }
             });
             worker.postDelayed(this, 1500);
         }
@@ -178,7 +182,7 @@ public final class BackgroundService extends Service {
         }
     };
 
-    /** Mở CarPlay hoặc Android Auto một lần sau khi bật xe; chờ tới khi đọc được số và không ở R, không đè camera. */
+    /** Mở app đã chọn một lần sau khi bật xe; chờ tới khi đọc được số và không ở R, không đè camera. */
     private final Runnable carplayStart = new Runnable() {
         @Override public void run() {
             String pkg = memory.startApp();
@@ -194,10 +198,17 @@ public final class BackgroundService extends Service {
             List<Tasks.Task> t = Tasks.list(BackgroundService.this);
             String top = t.isEmpty() ? "" : t.get(0).pkg;
             if (top.equals(CAMERA) || Phone.isProjection(top)) return;
+            if (pkg.equals(Memory.PAIR)) {
+                // Mở hai app mất vài giây, không để chặn việc theo dõi số R.
+                network.post(new Runnable() {
+                    @Override public void run() { note("Bật xe, mở hai app: " + quickWork(QuickBar.Item.PAIR, 0)); }
+                });
+                return;
+            }
             Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
             if (i == null) return;
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            note("Bật xe, mở " + Phone.name(pkg));
+            note("Bật xe, mở " + pkg);
         }
     };
 
@@ -217,7 +228,10 @@ public final class BackgroundService extends Service {
     };
 
     private final BroadcastReceiver wake = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { schedule(); }
+        @Override public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) offAt = SystemClock.elapsedRealtime();
+            else schedule();
+        }
     };
 
     /** Khi đang dò, dịch vụ nhường âm thanh cho SoundTest. */
@@ -232,7 +246,7 @@ public final class BackgroundService extends Service {
             c.stopService(i);
             return;
         }
-        if (!k.widget() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
+        if (!ChildLock.isDark() && !m.wifi() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -271,6 +285,17 @@ public final class BackgroundService extends Service {
         Ui.theme(this);
         look = new Look(this);
         widget = new FloatWidget(getApplicationContext());
+        look.addIp();
+        cards = new HomeCards(getApplicationContext(), new HomeCards.Listener() {
+            @Override public void tap(QuickBar.Item i, int delta) { quick(i, delta); }
+            @Override public void music(int which) {
+                Player now = Player.now(BackgroundService.this);
+                if (which < 0) now.previous();
+                else if (which > 0) now.next();
+                else now.toggle();
+                worker.postDelayed(barData, 600);
+            }
+        });
         side = SideCamera.get(this);
         bar = new QuickBar(getApplicationContext(), new QuickBar.Listener() {
             @Override public void tap(QuickBar.Item i, int delta) { quick(i, delta); }
@@ -288,7 +313,9 @@ public final class BackgroundService extends Service {
                 });
             }
         });
-        registerReceiver(wake, new IntentFilter(Intent.ACTION_SCREEN_ON));
+        IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        screen.addAction(Intent.ACTION_SCREEN_OFF);
+        registerReceiver(wake, screen);
         schedule();
     }
 
@@ -301,12 +328,49 @@ public final class BackgroundService extends Service {
         network.post(report);
         wheel.sync();
         widget.sync();
+        cards.sync();
         bar.sync();
         worker.post(barData);
         return START_STICKY;
     }
 
+    /** Lúc màn hình tắt gần nhất; 0 là chưa tắt lần nào từ khi dịch vụ chạy. */
+    private long offAt;
+
+    /** Vừa lên xe: máy mới khởi động dưới 3 phút, hoặc màn hình đã tắt ít nhất 10 phút. Dịch vụ tự chạy lại giữa chừng thì không tính. */
+    static boolean arrived(long offAt, long now) { return offAt == 0 ? now < 180000 : now - offAt >= 600000; }
+
+    private final Runnable airStart = new Runnable() {
+        @Override public void run() {
+            Boolean on = new Snapshot(java.util.Collections.singletonMap(Signals.HVAC_POWER, source.read(Signals.HVAC_POWER))).flag(Signals.HVAC_POWER);
+            if (on == null) {
+                if (SystemClock.elapsedRealtime() <= deadline) worker.postDelayed(this, 3000);
+                return;
+            }
+            // Người lái đã tự bật thì không đổi mức của họ.
+            if (on) return;
+            String told = commands.send(Commands.Kind.POWER, 1);
+            if (Commands.DONE.equals(told)) {
+                String level = Memory.airFor(new Snapshot(java.util.Collections.singletonMap(Signals.TEMP_OUT, source.read(Signals.TEMP_OUT))).outsideValue());
+                if (!memory.air(level)) level = Memory.ANY;
+                commands.send(Commands.Kind.TEMP, memory.airTemp(level));
+                commands.send(Commands.Kind.FAN, memory.airFan(level));
+                if (memory.airVent(level) != 0) commands.send(Commands.Kind.VENT, memory.airVent(level));
+            }
+            note("Tự bật điều hòa khi lên xe: " + told);
+        }
+    };
+
+    @SuppressWarnings("deprecation")
+    private void wifiOn() {
+        android.net.wifi.WifiManager w = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+        if (!w.isWifiEnabled()) note("Tự bật Wi-Fi: " + (w.setWifiEnabled(true) ? "đã bật" : "xe không cho"));
+    }
+
     private void schedule() {
+        if (memory.wifi()) wifiOn();
+        worker.removeCallbacks(airStart);
+        if (memory.airStart() && arrived(offAt, SystemClock.elapsedRealtime())) worker.postDelayed(airStart, 5000);
         deadline = SystemClock.elapsedRealtime() + WINDOW_MS;
         worker.post(new Runnable() {
             @Override public void run() {
@@ -317,6 +381,7 @@ public final class BackgroundService extends Service {
                 sideFails = 0;
                 habits.reset();
                 doorVent.reset();
+                lights = null;
                 capTries = 0;
                 carplayTries = 0;
                 wheel.wake();
@@ -337,6 +402,26 @@ public final class BackgroundService extends Service {
         network.postDelayed(update, 60000);
     }
 
+    /** Đèn pha ở lần đọc trước; null thì đặt lại độ sáng ở lần đọc tới. */
+    private Boolean lights;
+    private int lightTurns;
+
+    /** Chỉ đổi khi đèn pha bật hoặc tắt, nên người lái vẫn chỉnh tay được ở giữa. */
+    private void brightness() {
+        if (lightTurns++ % 3 != 0) return;
+        Reading r = source.read(Signals.HEADLIGHTS);
+        if (!r.ok) return;
+        boolean on = r.value == 1;
+        if (lights != null && lights == on) return;
+        lights = on;
+        bright(this, memory, on);
+        note("Đèn pha " + (on ? "bật" : "tắt") + ", độ sáng " + memory.brightness(on) + "%");
+    }
+
+    static void bright(Context c, Memory m, boolean night) {
+        android.provider.Settings.System.putInt(c.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 255 * m.brightness(night) / 100);
+    }
+
     private void step() {
         Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
         for (Signals s : new Signals[]{Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL}) m.put(s, source.read(s));
@@ -347,6 +432,8 @@ public final class BackgroundService extends Service {
         if (memory.doorVent()) for (Signals s : DoorVent.signals()) m.put(s, source.read(s));
         Snapshot s = new Snapshot(m);
         if (memory.gear()) showGear(s.gear());
+        if (memory.bright()) brightness();
+        final boolean reverse = "R".equals(s.gear());
         if (look.widget()) {
             // Pin đổi chậm nên không cần đọc mỗi vòng.
             if (turns++ % 10 == 0) for (Signals x : new Signals[]{Signals.SOC, Signals.RANGE}) slow.put(x, source.read(x));
@@ -354,15 +441,20 @@ public final class BackgroundService extends Service {
             w.putAll(slow);
             final Snapshot shown = new Snapshot(w);
             ui.post(new Runnable() {
-                @Override public void run() { widget.update(shown, MainActivity.visible); }
+                @Override public void run() { widget.update(shown, MainActivity.visible || reverse); }
             });
         }
-        final boolean reverse = "R".equals(s.gear());
+        if (look.cards()) {
+            final boolean show = !reverse && !MainActivity.visible && (look.everywhere() || Tasks.home(this));
+            ui.post(new Runnable() {
+                @Override public void run() { cards.visible(show); }
+            });
+        }
         if (reverse != reversing) ui.post(new Runnable() {
             @Override public void run() { bar.reversing(reverse); }
         });
         reversing = reverse;
-        Recorder.get(this).tick(reverse);
+        Recorder.get(this).tick(reverse, s.kmh());
         if (reverse) {
             // Khi lùi, màn hình là của camera lùi: không trả lại app cũ đè lên.
             // Gỡ cả ô camera mở từ màn hình xem thử, không chỉ ô của dịch vụ.
@@ -371,6 +463,7 @@ public final class BackgroundService extends Service {
                 @Override public void run() {
                     side.hide();
                     Orb.hideAll();
+                    ChildLock.light(BackgroundService.this);
                 }
             });
             turn.reset();
@@ -477,6 +570,7 @@ public final class BackgroundService extends Service {
             case OPEN: startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
             case HOME: startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
             case LOCK: ChildLock.lock(this); return;
+            case DARK: ChildLock.dark(this); return;
             case TALK: wheel.listen(); return;
             default: break;
         }
@@ -505,7 +599,7 @@ public final class BackgroundService extends Service {
         }
         if (i == QuickBar.Item.PAIR) {
             return memory.left().length() == 0 || !SplitWindows.enabled(this) ? "Chọn hai app trong HUE-EX2 trước"
-                : SplitWindows.open(getApplicationContext(), memory.left(), memory.right());
+                : SplitWindows.open(getApplicationContext(), memory.left(), memory.right(), memory.split());
         }
         Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
         for (Signals x : BAR_SIGNALS) m.put(x, source.read(x));
@@ -580,7 +674,7 @@ public final class BackgroundService extends Service {
         } catch (Throwable t) {
             Log.w("HueEx2", "Không tạo được kênh thông báo", t);
         }
-        return b.setSmallIcon(android.R.drawable.ic_menu_save).setContentTitle("HUE-EX2 đang chạy nền").build();
+        return b.setSmallIcon(android.R.drawable.ic_menu_save).setContentTitle(Lang.t("HUE-EX2 đang chạy nền")).build();
     }
 
     static String now() { return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()); }
@@ -612,6 +706,7 @@ public final class BackgroundService extends Service {
         wheel.close();
         gearBubble.hide();
         widget.hide();
+        cards.hide();
         bar.hide();
         side.hide();
         network.removeCallbacksAndMessages(null);

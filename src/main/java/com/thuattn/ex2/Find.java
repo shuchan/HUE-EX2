@@ -24,8 +24,10 @@ final class Find {
         return true;
     }
 
-    /** File .apk trong Download, thư mục gốc của bộ nhớ và các ổ USB (/storage/*). Chạy trên luồng nền. */
-    static List<File> apks(File internal) {
+    /** File trong Download, thư mục gốc của bộ nhớ và các ổ USB (/storage/*). Chạy trên luồng nền. */
+    static List<File> apks(File internal) { return files(internal, ".apk"); }
+
+    static List<File> files(File internal, String... ends) {
         List<File> roots = new ArrayList<File>();
         roots.add(internal);
         roots.add(new File(internal, "Download"));
@@ -39,7 +41,7 @@ final class Find {
         for (File r : roots) {
             File[] fs = r.listFiles();
             if (fs == null) continue;
-            for (File f : fs) if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".apk")) out.add(f);
+            for (File f : fs) for (String e : ends) if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(e)) out.add(f);
         }
         return out;
     }

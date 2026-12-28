@@ -9,6 +9,7 @@ import java.io.FileOutputStream;
 public final class App extends Application {
     @Override public void onCreate() {
         super.onCreate();
+        Lang.load(this);
         final Thread.UncaughtExceptionHandler system = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
             @Override public void uncaughtException(Thread t, Throwable e) {

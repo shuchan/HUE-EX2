@@ -1,6 +1,5 @@
 package com.thuattn.ex2;
 
-import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.Context;
@@ -70,12 +69,8 @@ final class Phone {
      * reverse: đang ở số R thì chỉ dừng, không mở đè lên camera lùi. Chạy trên luồng nền.
      */
     static String restart(Context c, String pkg, boolean reverse) {
-        try {
-            ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
-            ActivityManager.class.getMethod("forceStopPackage", String.class).invoke(am, pkg);
-        } catch (Exception e) {
-            return "Không dừng được " + name(pkg) + ": " + (e.getCause() != null ? e.getCause() : e);
-        }
+        String error = Apps.stop(c, pkg);
+        if (error != null) return "Không dừng được " + name(pkg) + ": " + error;
         if (reverse) return "Đã dừng " + name(pkg) + ", chưa mở lại vì đang ở số R";
         try {
             Thread.sleep(1500);

@@ -38,7 +38,7 @@ final class Bubble {
         ui.removeCallbacks(hide);
         if (view == null) {
             float d = context.getResources().getDisplayMetrics().density;
-            TextView t = new TextView(context);
+            TextView t = new Ui.Words(context);
             t.setTextSize(size);
             t.setTextColor(Ui.TEXT);
             t.setMaxLines(2);

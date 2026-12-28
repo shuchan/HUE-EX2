@@ -60,6 +60,8 @@ public enum Signals {
     GRID_AMP("Dòng lưới (thô)", 0x2160B055, 0),
     GRID_VOLT("Điện áp lưới (thô)", 0x2160B056, 0),
     CHARGE_LIMIT("Giới hạn sạc", 0x2140A6E2, 0),
+    /** Mã chuẩn của Android: 0 tắt, 1 bật, 2 đèn ban ngày. */
+    HEADLIGHTS("Đèn pha", 0x11400E00, 0, true),
     TURN_LEVER("Cần xi nhan", 0x2140A205, 0, true),
     AVM_SWITCH("Lệnh camera 360 (thô)", 0x2140A654, 0),
     AVM_SHOW("Camera 360 đang hiện (thô)", 0x2140A668, 0),

@@ -50,6 +50,9 @@ final class Recorder {
     private long lastTry = -1;
     private long leftReverse;
     private volatile long lastTick;
+    private volatile Double kmh;
+    /** Phụ đề của đoạn đang ghi, chỉ dùng trên luồng ghi hình. */
+    private StringBuilder words = new StringBuilder();
 
     private Recorder(Context c) {
         context = c.getApplicationContext();
@@ -87,6 +90,42 @@ final class Recorder {
         while (i < MINUTES.length - 1 && MINUTES[i] != minutes()) i++;
         p.edit().putInt("minutes", (i + 1) % MINUTES.length).apply();
     }
+    /** Ghi ngày giờ và tốc độ thành phụ đề .srt cạnh video, nhẹ hơn nhiều so với vẽ lên từng khung hình. */
+    boolean subtitles() { return p.getBoolean("phu-de", true); }
+    void subtitles(boolean v) { p.edit().putBoolean("phu-de", v).apply(); }
+
+    static File words(File video) { return new File(video.getParentFile(), video.getName().replace(".mp4", ".srt")); }
+
+    /** Một dòng phụ đề cho giây thứ n của đoạn. */
+    static String cue(int n, String text) {
+        return (n + 1) + "\n" + clock(n) + ",000 --> " + clock(n + 1) + ",000\n" + text + "\n\n";
+    }
+
+    private static String clock(int s) { return String.format(Locale.US, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60); }
+
+    /** Chữ theo từng giây; giây không có chữ thì null. */
+    static java.util.Map<Integer, String> cues(String srt) {
+        java.util.Map<Integer, String> m = new java.util.HashMap<Integer, String>();
+        for (String block : srt.split("\n\n")) {
+            String[] l = block.trim().split("\n");
+            if (l.length < 3) continue;
+            try { m.put(Integer.parseInt(l[0].trim()) - 1, l[2]); } catch (NumberFormatException ignored) { }
+        }
+        return m;
+    }
+
+    /** Dời và xóa luôn phụ đề đi kèm. */
+    static boolean move(File f, File to) {
+        if (!f.renameTo(to)) return false;
+        words(f).renameTo(words(to));
+        return true;
+    }
+
+    static boolean erase(File f) {
+        words(f).delete();
+        return f.delete();
+    }
+
     boolean running() { return running; }
     String state() { return state; }
 
@@ -117,7 +156,8 @@ final class Recorder {
     }
 
     /** Gọi mỗi vòng đọc xe của dịch vụ nền. */
-    synchronized void tick(boolean reverse) {
+    synchronized void tick(boolean reverse, Double speed) {
+        kmh = speed;
         long now = System.currentTimeMillis();
         lastTick = now;
         if (reverse) {
@@ -193,7 +233,7 @@ final class Recorder {
         File cur = current;
         File last = null;
         for (File f : files(dir)) if (!f.equals(cur)) last = f;
-        boolean moved = last != null && last.renameTo(new File(new File(dir, KEEP), last.getName()));
+        boolean moved = last != null && move(last, new File(new File(dir, KEEP), last.getName()));
         if (running) keepCurrent = true;
         if (!moved && !running) return "Chưa có đoạn nào để giữ";
         return "Đã giữ " + (moved ? "đoạn vừa ghi" : "") + (moved && running ? " và " : "") + (running ? "đoạn đang ghi" : "");
@@ -205,6 +245,9 @@ final class Recorder {
         MediaMuxer muxer = null;
         int track = -1;
         long started = System.currentTimeMillis(), segment = 0, frame = 0;
+        int second = -1;
+        final boolean subtitles = subtitles();
+        final SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US);
         // Đọc một lần mỗi lượt ghi; đổi giữa chừng thì áp dụng từ lần ghi sau.
         final long segmentMs = minutes() * 60000L;
         String error = null;
@@ -236,16 +279,25 @@ final class Recorder {
                         }
                         File f = new File(dir, new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".mp4");
                         muxer = new MediaMuxer(f.getPath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                        // Khung gửi vào bộ mã hóa bị lộn ngược cả bốn ô. Ô camera bên (TextureView) đã xuôi sẵn, đừng xoay.
+                        muxer.setOrientationHint(180);
                         track = muxer.addTrack(format);
                         muxer.start();
                         current = f;
                         segment = now;
+                        second = -1;
                         state = "Đang ghi vào " + storeName();
                     }
                     if (muxer != null) {
                         b.position(info.offset);
                         b.limit(info.offset + info.size);
                         muxer.writeSampleData(track, b, info);
+                        int s = (int) ((now - segment) / 1000);
+                        if (subtitles && s > second) {
+                            second = s;
+                            Double v = kmh;
+                            words.append(cue(s, day.format(new Date(now)) + (v == null ? "" : "   " + Math.round(v) + " km/h")));
+                        }
                     }
                 }
                 codec.releaseOutputBuffer(i, false);
@@ -270,6 +322,8 @@ final class Recorder {
     private void close(MediaMuxer m, File dir) {
         File f = current;
         current = null;
+        String said = words.toString();
+        words = new StringBuilder();
         if (m == null) return;
         boolean ok = true;
         try { m.stop(); } catch (RuntimeException e) { ok = false; }
@@ -279,9 +333,12 @@ final class Recorder {
             f.delete();
             return;
         }
+        if (said.length() > 0) {
+            try { Files.write(words(f), said); } catch (java.io.IOException ignored) { }
+        }
         if (keepCurrent) {
             keepCurrent = false;
-            f.renameTo(new File(new File(dir, KEEP), f.getName()));
+            move(f, new File(new File(dir, KEEP), f.getName()));
         }
     }
 
@@ -297,7 +354,7 @@ final class Recorder {
             if (loose.isEmpty()) return used + next > limit ? "Đầy: đoạn đã giữ chiếm hết giới hạn, hãy xóa bớt" : "Chỗ lưu đã đầy";
             File old = loose.remove(0);
             used -= old.length();
-            old.delete();
+            erase(old);
         }
         return null;
     }
@@ -347,7 +404,7 @@ final class Recorder {
     static boolean toggleKeep(File f) {
         File to = kept(f) ? new File(f.getParentFile().getParentFile(), f.getName()) : new File(new File(f.getParentFile(), KEEP), f.getName());
         to.getParentFile().mkdirs();
-        return f.renameTo(to);
+        return move(f, to);
     }
 
     boolean isCurrent(File f) { return f.equals(current); }

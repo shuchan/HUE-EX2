@@ -53,6 +53,8 @@ final class Orb {
         if (root == null && !create()) return;
         shown = this;
         glow.state(state);
+        // Câu người dùng nói thì để nguyên.
+        s = state == DONE || state == FAIL ? Lang.t(s) : Lang.exact(s);
         if (!s.contentEquals(text.getText())) text.setText(s);
         text.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
         if (ms > 0) ui.postDelayed(hide, ms);

@@ -1,7 +1,9 @@
 package com.thuattn.ex2;
 
 import android.app.ActivityManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Rect;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -35,6 +37,14 @@ final class Tasks {
             if (t.baseActivity != null) out.add(new Task(t.id, t.baseActivity.getPackageName(), mode(t)));
         }
         return out;
+    }
+
+    /** true khi màn hình chính của xe đang ở trên cùng, không tính danh sách ứng dụng của cùng launcher. */
+    @SuppressWarnings("deprecation")
+    static boolean home(Context c) {
+        List<ActivityManager.RunningTaskInfo> t = ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getRunningTasks(1);
+        ComponentName home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(c.getPackageManager());
+        return !t.isEmpty() && home != null && home.equals(t.get(0).topActivity);
     }
 
     static Task find(Context c, String pkg) {

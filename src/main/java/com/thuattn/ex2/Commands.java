@@ -141,8 +141,7 @@ public final class Commands {
     private static Object payload(Kind k, int v) {
         switch (k) {
             case FAN: case TRUNK: case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR:
-            case VENT: case AUTO_HOLD: return Integer.valueOf(v);
-            case WIRELESS: return Integer.valueOf(1 - v);
+            case VENT: case AUTO_HOLD: case WIRELESS: return Integer.valueOf(v);
             case AEB: return Integer.valueOf(v == 1 ? 1 : 2);
             case TEMP: return Float.valueOf(v);
             case DRIVE: case REGEN: return Integer.valueOf(k.id + v);

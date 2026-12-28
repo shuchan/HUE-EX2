@@ -38,15 +38,16 @@ final class SplitWindows {
     }
 
     /** Chạy trên luồng nền. Trả về kết quả đọc lại từ hệ thống. */
-    static String open(Context c, String left, String right) {
+    static String open(Context c, String left, String right, int percent) {
         Resources res = c.getResources();
         float d = res.getDisplayMetrics().density;
         int id = res.getIdentifier("status_bar_height", "dimen", "android");
         int top = id == 0 ? 0 : res.getDimensionPixelSize(id);
         int width = Math.round(res.getConfiguration().screenWidthDp * d);
         int bottom = top + Math.round(res.getConfiguration().screenHeightDp * d);
-        Rect a = new Rect(0, top, width / 2, bottom);
-        Rect b = new Rect(width / 2, top, width, bottom);
+        int middle = width * percent / 100;
+        Rect a = new Rect(0, top, middle, bottom);
+        Rect b = new Rect(middle, top, width, bottom);
         String error = launch(c, left, a);
         if (error == null) error = launch(c, right, b);
         if (error != null) return error;

@@ -1,7 +1,6 @@
 package com.thuattn.ex2;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
@@ -10,6 +9,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -91,9 +95,10 @@ final class Speaker {
         if (tts == null) return;
         int lang = code == TextToSpeech.SUCCESS ? tts.setLanguage(new Locale("vi", "VN")) : -9;
         ready = lang >= TextToSpeech.LANG_AVAILABLE;
+        if (ready) for (Voice v : voices()) if (v.getName().equals(p.getString("voice", ""))) tts.setVoice(v);
         if (!ready) {
             status = code != TextToSpeech.SUCCESS ? "Không mở được dịch vụ đọc (" + code + ")"
-                : lang == TextToSpeech.LANG_MISSING_DATA ? "Chưa có giọng tiếng Việt, bấm Cài giọng" : "Dịch vụ đọc không hỗ trợ tiếng Việt (" + lang + ")";
+                : lang == TextToSpeech.LANG_MISSING_DATA ? "Chưa có giọng tiếng Việt, bấm Đổi giọng" : "Dịch vụ đọc không hỗ trợ tiếng Việt (" + lang + ")";
             // Lần sau mở lại, vì giọng có thể vừa được cài.
             tts.shutdown();
             tts = null;
@@ -151,14 +156,47 @@ final class Speaker {
         release();
     }
 
-    /** null nếu mở được màn hình cài giọng. */
-    String install() {
+    /** Các giọng tiếng Việt, xếp theo tên để số thứ tự không đổi. */
+    private List<Voice> voices() {
+        List<Voice> out = new ArrayList<Voice>();
         try {
-            context.startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(GOOGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return null;
+            Set<Voice> all = tts.getVoices();
+            if (all != null) for (Voice v : all) if (v.getLocale().getLanguage().startsWith("vi")) out.add(v);
         } catch (RuntimeException e) {
-            return "Đầu xe không mở được màn hình cài giọng";
+            last = "không liệt kê được giọng: " + e;
         }
+        Collections.sort(out, new Comparator<Voice>() {
+            @Override public int compare(Voice a, Voice b) { return a.getName().compareTo(b.getName()); }
+        });
+        return out;
+    }
+
+    /** Tên hiện trên nút, đọc từ lựa chọn đã lưu vì trang gọi lại mỗi 2 giây. */
+    String voiceName() { return p.getString("voice-label", "Đổi giọng"); }
+
+    /**
+     * Đổi sang giọng kế tiếp và đọc thử. Màn hình cài giọng của Google bị crash trên đầu xe này nên không mở nó:
+     * giọng chưa tải thì dịch vụ đọc qua máy chủ, cần Internet.
+     */
+    void nextVoice() {
+        if (!ready) {
+            test();
+            return;
+        }
+        List<Voice> all = voices();
+        if (all.isEmpty()) {
+            last = "không có giọng tiếng Việt nào để chọn";
+            return;
+        }
+        String now = p.getString("voice", "");
+        int next = 0;
+        for (int i = 0; i < all.size(); i++) if (all.get(i).getName().equals(now)) next = (i + 1) % all.size();
+        Voice v = all.get(next);
+        boolean missing = v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
+        p.edit().putString("voice", v.getName()).putString("voice-label", "Giọng " + (next + 1) + "/" + all.size()
+            + (v.isNetworkConnectionRequired() ? ", cần mạng" : missing ? ", chưa tải" : "")).apply();
+        tts.setVoice(v);
+        test();
     }
 
     /** Thông tin để tìm lỗi. */
@@ -166,9 +204,7 @@ final class Speaker {
         StringBuilder b = new StringBuilder(status()).append("\nkênh ").append(channelName()).append('\n');
         if (!ready) return b.toString();
         try {
-            Set<android.speech.tts.Voice> all = tts.getVoices();
-            if (all != null) for (android.speech.tts.Voice v : all) {
-                if (!"vi".equals(v.getLocale().getLanguage())) continue;
+            for (Voice v : voices()) {
                 b.append(v.getName()).append(" mạng=").append(v.isNetworkConnectionRequired()).append(' ').append(v.getFeatures()).append('\n');
             }
         } catch (RuntimeException e) {

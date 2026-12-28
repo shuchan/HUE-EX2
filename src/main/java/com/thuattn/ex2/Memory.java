@@ -55,15 +55,65 @@ final class Memory {
     int shot() { return p.getInt("shot", 0); }
     void shot(int v) { p.edit().putInt("shot", v).apply(); }
     /** Có việc nào cần theo dõi tín hiệu xe liên tục không. */
-    boolean watching() { return camera() || turn() || recirc() || doorPause() || gear() || fresh() || doorVent(); }
+    boolean watching() { return camera() || turn() || recirc() || doorPause() || gear() || fresh() || doorVent() || bright(); }
     String left() { return p.getString("left", ""); }
     String right() { return p.getString("right", ""); }
     void pair(String left, String right) { p.edit().putString("left", left).putString("right", right).apply(); }
     /** Số lần khởi động lúc bật cửa sổ tự do; hệ thống chỉ nhận sau lần khởi động kế tiếp. */
     int splitBoot() { return p.getInt("splitBoot", -1); }
     void splitBoot(int v) { p.edit().putInt("splitBoot", v).apply(); }
-    /** App chiếu điện thoại tự mở mỗi lần bật xe; rỗng là tắt. */
+    /** App tự mở mỗi lần bật xe; rỗng là tắt, PAIR là mở hai app. */
+    static final String PAIR = "2app";
     String startApp() { return p.getString("startApp", ""); }
     void startApp(String pkg) { p.edit().putString("startApp", pkg).apply(); }
+    /** Bật sẵn để CarPlay, Android Auto không dây và tự cập nhật dùng được ngay sau khi cài. */
+    boolean wifi() { return p.getBoolean("wifi", true); }
+    void wifi(boolean v) { p.edit().putBoolean("wifi", v).apply(); }
+    /** Tự bật điều hòa khi lên xe, theo mức đã lưu. */
+    boolean airStart() { return p.getBoolean("airStart", false); }
+    void airStart(boolean v) { p.edit().putBoolean("airStart", v).apply(); }
+    /** Ba mức điều hòa: thường, trời nóng, trời lạnh. */
+    static final String ANY = "", HOT = "Hot", COLD = "Cold";
+    boolean air(String which) { return which.length() == 0 || p.contains("airTemp" + which); }
+    int airTemp(String which) { return p.getInt("airTemp" + which, 25); }
+    int airFan(String which) { return p.getInt("airFan" + which, 3); }
+    /** 0 là giữ hướng gió của xe. */
+    int airVent(String which) { return p.getInt("airVent" + which, 0); }
+    void air(String which, int temp, int fan, int vent) {
+        p.edit().putInt("airTemp" + which, temp).putInt("airFan" + which, fan).putInt("airVent" + which, vent).apply();
+    }
+    void airClear(String which) { p.edit().remove("airTemp" + which).remove("airFan" + which).remove("airVent" + which).apply(); }
+
+    static final int HOT_FROM = 30, COLD_TO = 18;
+    /** Mức nào hợp với nhiệt độ ngoài trời; không đọc được thì dùng mức thường. */
+    static String airFor(Double outside) {
+        return outside == null ? ANY : outside >= HOT_FROM ? HOT : outside <= COLD_TO ? COLD : ANY;
+    }
+
+    /** Độ sáng màn hình theo đèn pha, tính bằng phần trăm. */
+    boolean bright() { return p.getBoolean("bright", false); }
+    void bright(boolean v) { p.edit().putBoolean("bright", v).apply(); }
+    int brightness(boolean night) { return p.getInt(night ? "brightNight" : "brightDay", night ? 40 : 90); }
+    void nextBrightness(boolean night) {
+        int v = brightness(night);
+        p.edit().putInt(night ? "brightNight" : "brightDay", v >= 100 ? 10 : v + 10).apply();
+    }
+
+    static final int PAIRS = 6;
+    static final int[] SPLITS = {50, 60, 70, 30, 40};
+    /** Phần trăm bề ngang của app bên trái. */
+    int split() { return p.getInt("split", 50); }
+    void nextSplit() {
+        int i = 0;
+        while (i < SPLITS.length - 1 && SPLITS[i] != split()) i++;
+        p.edit().putInt("split", SPLITS[(i + 1) % SPLITS.length]).apply();
+    }
+    /** {trái, phải} hoặc null nếu chỗ này trống. */
+    String[] saved(int i) {
+        String[] s = p.getString("pair" + i, "").split("\\|");
+        return s.length == 2 ? s : null;
+    }
+    void saved(int i, String left, String right) { p.edit().putString("pair" + i, left + "|" + right).apply(); }
+    void forget(int i) { p.edit().remove("pair" + i).apply(); }
     void regen(int v) { p.edit().putInt("regen", v).apply(); }
 }

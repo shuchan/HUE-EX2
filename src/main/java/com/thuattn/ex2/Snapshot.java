@@ -59,8 +59,12 @@ public final class Snapshot {
     }
 
     public String outside() {
+        return fmt(outsideValue(), 1, "°C");
+    }
+
+    public Double outsideValue() {
         Double v = num(Signals.TEMP_OUT, 0, 220);
-        return fmt(v != null ? Double.valueOf((v - 80) / 2) : num(Signals.TEMP_OUT_ALT, -40, 70), 1, "°C");
+        return v != null ? Double.valueOf((v - 80) / 2) : num(Signals.TEMP_OUT_ALT, -40, 70);
     }
 
     public String auxBattery() { return fmt(div10(num(Signals.AUX_BATTERY, 80, 180)), 1, " V"); }
@@ -115,10 +119,10 @@ public final class Snapshot {
         return v == null ? null : Boolean.valueOf(v > 0);
     }
 
-    /** Tín hiệu sạc không dây bị ngược: 0 = bật. */
+    /** 1 = bật, đã đối chiếu với cài đặt gốc của xe 28/12/2026. */
     public Boolean wireless() {
         Double v = num(Signals.WIRELESS, 0, 1);
-        return v == null ? null : Boolean.valueOf(v == 0);
+        return v == null ? null : Boolean.valueOf(v == 1);
     }
 
     /** Xe báo 1 = bật, 2 = tắt. */

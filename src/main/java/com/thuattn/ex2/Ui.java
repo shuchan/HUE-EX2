@@ -1,6 +1,9 @@
 package com.thuattn.ex2;
 
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -8,8 +11,11 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 /** Màu và các thành phần dùng chung của giao diện. */
@@ -18,20 +24,22 @@ final class Ui {
 
     // Màu nhấn theo Look.ACCENTS: {tối, sáng}. Bản sáng đậm hơn để chữ trên nền sáng vẫn rõ.
     private static final int[][] ACCENTS = {
-        {Color.rgb(76, 194, 160), Color.rgb(16, 122, 92)},
-        {Color.rgb(96, 168, 250), Color.rgb(25, 100, 200)},
-        {Color.rgb(245, 125, 175), Color.rgb(195, 45, 115)},
-        {Color.rgb(172, 144, 250), Color.rgb(108, 70, 200)},
-        {Color.rgb(250, 166, 82), Color.rgb(185, 92, 15)},
+        {Color.rgb(48, 209, 88), Color.rgb(24, 128, 56)},
+        {Color.rgb(64, 156, 255), Color.rgb(0, 100, 210)},
+        {Color.rgb(255, 122, 168), Color.rgb(200, 30, 100)},
+        {Color.rgb(200, 140, 255), Color.rgb(130, 60, 200)},
+        {Color.rgb(255, 170, 50), Color.rgb(180, 90, 0)},
     };
+    /** Bo góc: thẻ, nút. */
+    static final int CARD_RADIUS = 24, RADIUS = 16;
 
     private static void paint(boolean light) {
-        BG = light ? Color.rgb(236, 240, 243) : Color.rgb(14, 17, 20);
-        CARD = light ? Color.WHITE : Color.rgb(24, 30, 36);
-        TEXT = light ? Color.rgb(22, 28, 34) : Color.rgb(240, 243, 245);
-        MUTED = light ? Color.rgb(88, 98, 108) : Color.rgb(160, 170, 180);
+        BG = light ? Color.rgb(242, 242, 247) : Color.BLACK;
+        CARD = light ? Color.WHITE : Color.rgb(28, 28, 30);
+        TEXT = light ? Color.rgb(28, 28, 30) : Color.rgb(245, 245, 247);
+        MUTED = light ? Color.rgb(99, 99, 104) : Color.rgb(160, 160, 167);
         ACCENT = ACCENTS[accent][light ? 1 : 0];
-        BUTTON = light ? Color.rgb(219, 226, 232) : Color.rgb(48, 58, 68);
+        BUTTON = light ? Color.rgb(229, 229, 234) : Color.rgb(50, 50, 54);
     }
 
     private static boolean light;
@@ -83,46 +91,185 @@ final class Ui {
     }
 
     static TextView text(Context c, String s, int sp, int color, boolean bold) {
-        TextView t = new TextView(c);
+        TextView t = new Words(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        if (bold) strong(t);
         return t;
     }
 
+    private static final Typeface MEDIUM = font("Inter-Medium.otf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
+    private static final Typeface BOLD = font("Inter-Bold.otf", Typeface.DEFAULT_BOLD);
+
+    /** Đầu xe có sẵn phông Inter, dáng chữ gần SF Pro của Apple; máy khác dùng phông mặc định. */
+    private static Typeface font(String file, Typeface other) {
+        java.io.File f = new java.io.File("/system/fonts/" + file);
+        return f.exists() ? Typeface.createFromFile(f) : other;
+    }
+
+    /** Chữ đậm, sát nhau; chữ số rộng bằng nhau để số đang chạy không giật ngang. */
+    static void strong(TextView t) {
+        t.setTypeface(BOLD);
+        t.setLetterSpacing(-0.015f);
+        t.setFontFeatureSettings("tnum");
+    }
+
+    static void medium(TextView t) { t.setTypeface(MEDIUM); }
+
+    /** Sáng lên khi chạm. Dùng foreground vì nền phải là GradientDrawable để đổi màu theo trạng thái. */
+    static void press(Context c, View v, int radius) {
+        v.setForeground(new RippleDrawable(ColorStateList.valueOf(TEXT & 0x00FFFFFF | 0x30000000), null, shape(c, Color.WHITE, radius)));
+    }
+
+    /** Nút tròn chỉ có biểu tượng. */
+    static ImageView round(Context c, String icon, String name, int background, int tint) {
+        ImageView v = new ImageView(c);
+        v.setImageDrawable(icon(c, icon, tint));
+        v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = dp(c, 20);
+        v.setPadding(pad, pad, pad, pad);
+        v.setContentDescription(Lang.t(name));
+        v.setBackground(shape(c, background, 40));
+        press(c, v, 40);
+        return v;
+    }
+
+    /** Biểu tượng trắng trên ô màu bo góc, như danh sách Cài đặt của iOS. */
+    static Drawable badge(Context c, String icon, int color, int size) {
+        LayerDrawable d = new LayerDrawable(new Drawable[]{shape(c, color, 10), icon(c, icon, Color.WHITE)});
+        int in = dp(c, size / 6f);
+        d.setLayerInset(1, in, in, in, in);
+        d.setBounds(0, 0, dp(c, size), dp(c, size));
+        return d;
+    }
+
     static Button button(Context c, String s) {
-        Button b = new Button(c);
+        Button b = new Press(c);
         b.setText(s);
         b.setAllCaps(false);
         b.setTextSize(22);
         b.setTextColor(TEXT);
+        medium(b);
+        b.setStateListAnimator(null);
         b.setPadding(dp(c, 28), 0, dp(c, 28), 0);
-        b.setBackground(shape(c, BUTTON, 12));
+        b.setBackground(shape(c, BUTTON, RADIUS));
+        press(c, b, RADIUS);
         return b;
+    }
+
+    /** Chữ tự dịch theo ngôn ngữ đang chọn; raw là chữ tiếng Việt gốc. */
+    static final class Words extends TextView {
+        String raw;
+        /** Tên bài hát: không dịch từng cụm. */
+        boolean name;
+
+        Words(Context c) { super(c); }
+
+        /** Android gọi lại setText bằng chữ đang hiện khi đổi kiểu một dòng hoặc chữ hoa: không được dịch hay bỏ qua lần đó. */
+        private boolean again;
+
+        @Override public void setAllCaps(boolean v) {
+            again = true;
+            super.setAllCaps(v);
+            again = false;
+        }
+
+        @Override public void setSingleLine(boolean v) {
+            again = true;
+            super.setSingleLine(v);
+            again = false;
+        }
+
+        @Override public void setText(CharSequence s, BufferType type) {
+            if (again) {
+                super.setText(s, type);
+                return;
+            }
+            if (s instanceof String) {
+                if (s.equals(raw)) return;
+                raw = (String) s;
+                s = name ? Lang.exact(raw) : Lang.t(raw);
+            }
+            super.setText(s, type);
+        }
+    }
+
+    static final class Press extends Button {
+        String raw;
+
+        Press(Context c) { super(c); }
+
+        /** Android gọi lại setText bằng chữ đang hiện khi đổi kiểu một dòng hoặc chữ hoa: không được dịch hay bỏ qua lần đó. */
+        private boolean again;
+
+        @Override public void setAllCaps(boolean v) {
+            again = true;
+            super.setAllCaps(v);
+            again = false;
+        }
+
+        @Override public void setSingleLine(boolean v) {
+            again = true;
+            super.setSingleLine(v);
+            again = false;
+        }
+
+        @Override public void setText(CharSequence s, BufferType type) {
+            if (again) {
+                super.setText(s, type);
+                return;
+            }
+            if (s instanceof String) {
+                if (s.equals(raw)) return;
+                raw = (String) s;
+                s = Lang.t(raw);
+            }
+            super.setText(s, type);
+        }
     }
 
     /** Công tắc vẽ riêng vì công tắc mặc định của xe quá nhỏ. Bấm được qua cả dòng chứa nó. */
     static final class Toggle extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private boolean on;
+        /** 0 tắt, 1 bật; chạy dần khi đổi. */
+        private float at;
+        private ValueAnimator run;
 
         Toggle(Context c) { super(c); }
 
         void on(boolean v) {
             if (v == on) return;
             on = v;
-            invalidate();
+            if (run != null) run.cancel();
+            if (!isShown()) {
+                at = v ? 1 : 0;
+                invalidate();
+                return;
+            }
+            run = ValueAnimator.ofFloat(at, v ? 1 : 0);
+            run.setDuration(160);
+            run.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                @Override public void onAnimationUpdate(ValueAnimator a) {
+                    at = (Float) a.getAnimatedValue();
+                    invalidate();
+                }
+            });
+            run.start();
         }
 
         @Override protected void onDraw(Canvas c) {
             float h = getHeight();
             float r = h / 2;
-            paint.setColor(on ? ACCENT : BUTTON);
+            paint.setColor((Integer) COLORS.evaluate(at, OFF[light ? 1 : 0], ACCENT));
             c.drawRoundRect(0, 0, getWidth(), h, r, r, paint);
-            paint.setColor(on ? BG : MUTED);
-            c.drawCircle(on ? getWidth() - r : r, r, r * 0.72f, paint);
+            paint.setColor(Color.WHITE);
+            c.drawCircle(r + at * (getWidth() - h), r, r - h * 0.07f, paint);
         }
+
+        private static final ArgbEvaluator COLORS = new ArgbEvaluator();
+        private static final int[] OFF = {Color.rgb(84, 84, 88), Color.rgb(174, 174, 180)};
     }
 
     /** Thanh phần trăm pin. */

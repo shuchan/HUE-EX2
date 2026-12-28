@@ -44,19 +44,24 @@ final class FormPage {
         left.setOrientation(LinearLayout.VERTICAL);
         left.setPadding(dp(8), dp(12), dp(20), 0);
         TextView title = Ui.text(c, section, 34, Ui.TEXT, true);
-        title.setPadding(dp(20), 0, 0, dp(20));
+        title.setPadding(dp(14), 0, 0, dp(20));
         left.addView(title);
         for (int i = 0; i < subs.length; i++) {
             final int n = i;
-            TextView t = Ui.text(c, subs[i], 24, i == current ? Ui.TEXT : Ui.MUTED, i == current);
+            TextView t = Ui.text(c, subs[i], 22, Ui.TEXT, false);
+            if (i == current) Ui.medium(t);
             t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setPadding(dp(20), 0, dp(12), 0);
-            if (i == current) t.setBackground(Ui.shape(c, Ui.BUTTON, 12));
+            t.setPadding(dp(14), 0, dp(12), 0);
+            t.setCompoundDrawables(badge(subs[i]), null, null, null);
+            t.setCompoundDrawablePadding(dp(16));
+            t.setSingleLine();
+            if (i == current) t.setBackground(Ui.shape(c, Ui.BUTTON, Ui.RADIUS));
+            Ui.press(c, t, Ui.RADIUS);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { menu.open(n); }
             });
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(76));
-            p.bottomMargin = dp(8);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(72));
+            p.bottomMargin = dp(6);
             left.addView(t, p);
         }
         if (subs.length > 0) view.addView(left, new LinearLayout.LayoutParams(dp(340), -1));
@@ -65,11 +70,28 @@ final class FormPage {
         boolean bare = subs.length == 0;
         body.setPadding(bare ? 0 : dp(36), dp(12), bare ? 0 : dp(36), dp(12));
         scroll = new ScrollView(c);
-        if (!bare) scroll.setBackground(Ui.shape(c, Ui.CARD, 16));
+        if (!bare) scroll.setBackground(Ui.shape(c, Ui.CARD, Ui.CARD_RADIUS));
         scroll.addView(body);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
         p.setMargins(0, dp(6), dp(6), dp(6));
         view.addView(scroll, p);
+    }
+
+    private static final int GREEN = 0xFF30A14E, BLUE = 0xFF0A7AFF, ORANGE = 0xFFE8850C, RED = 0xFFE5383B, PURPLE = 0xFF9B51E0,
+        PINK = 0xFFE0377A, TEAL = 0xFF1C93A8, GRAY = 0xFF77777C;
+    /** Tên mục, biểu tượng, màu ô. */
+    private static final Object[][] BADGES = {
+        {"Chế độ lái", "m_drive", BLUE}, {"Điều hòa", "m_climate", TEAL}, {"Cửa và kính", "m_door", ORANGE}, {"Camera", "m_camera", GRAY},
+        {"Ghi hình", "m_video", RED}, {"An toàn", "m_safety", GREEN}, {"Bộ chỉnh âm", "m_eq", PURPLE}, {"Nhạc và âm lượng", "m_music", PINK},
+        {"Sao lưu", "m_backup", BLUE}, {"Nút vô lăng", "m_wheel", GRAY}, {"Giọng đọc", "m_speech", ORANGE}, {"CarPlay", "m_phone", GREEN},
+        {"Hai app", "m_pair", BLUE}, {"Cài app", "m_install", PURPLE}, {"Quản lý app", "m_manage", GRAY}, {"Ngôn ngữ", "m_lang", BLUE}, {"Giao diện", "m_look", PINK}, {"Widget", "m_widget", BLUE},
+        {"Thanh trên, dưới", "m_bars", TEAL}, {"Cập nhật", "m_update", GREEN}, {"Bảo trì", "m_service", ORANGE}, {"Riêng tư", "m_privacy", BLUE},
+        {"Ủng hộ", "m_donate", PINK}, {"Giới thiệu", "m_info", GRAY}, {"Tín hiệu", "m_signal", PURPLE},
+    };
+
+    private android.graphics.drawable.Drawable badge(String sub) {
+        for (Object[] b : BADGES) if (b[0].equals(sub)) return Ui.badge(context, (String) b[1], (Integer) b[2], 42);
+        return null;
     }
 
     private int dp(int v) { return Ui.dp(context, v); }
@@ -85,7 +107,7 @@ final class FormPage {
         scroll.post(new Runnable() {
             @Override public void run() {
                 scroll.smoothScrollTo(0, Math.max(0, v.getTop() - dp(24)));
-                v.setBackground(Ui.shape(context, Ui.BUTTON, 12));
+                v.setBackground(Ui.shape(context, Ui.BUTTON, Ui.RADIUS));
                 v.postDelayed(new Runnable() {
                     @Override public void run() { v.setBackground(null); }
                 }, 1500);
@@ -106,12 +128,12 @@ final class FormPage {
         divider();
         LinearLayout line = new LinearLayout(context);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        line.setMinimumHeight(dp(104));
+        line.setMinimumHeight(dp(98));
         line.setPadding(0, dp(12), 0, dp(12));
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(Ui.text(context, title, 26, Ui.TEXT, false));
-        if (about.length() > 0) words.addView(Ui.text(context, about, 20, Ui.MUTED, false));
+        words.addView(Ui.text(context, title, 25, Ui.TEXT, false));
+        if (about.length() > 0) words.addView(Ui.text(context, about, 19, Ui.MUTED, false));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
         p.rightMargin = dp(32);
         line.addView(words, p);
@@ -132,7 +154,7 @@ final class FormPage {
         LinearLayout line = row(title, about);
         handles.set(handles.size() - 1, f);
         final Ui.Toggle t = new Ui.Toggle(context);
-        line.addView(t, new LinearLayout.LayoutParams(dp(100), dp(54)));
+        line.addView(t, new LinearLayout.LayoutParams(dp(92), dp(54)));
         line.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 f.set(!f.get());
@@ -153,7 +175,7 @@ final class FormPage {
                 refresh();
             }
         });
-        row(title, about).addView(b, new LinearLayout.LayoutParams(-2, dp(76)));
+        row(title, about).addView(b, new LinearLayout.LayoutParams(-2, dp(68)));
         handles.set(handles.size() - 1, new Runnable() {
             @Override public void run() { b.performClick(); }
         });
