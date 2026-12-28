@@ -1,0 +1,7 @@
+out/
+# Ghi chú riêng và công cụ cài của người viết, không đưa lên GitHub
+CLAUDE.md
+docs/
+*.bat
+nhat-ky/
+*.yaml

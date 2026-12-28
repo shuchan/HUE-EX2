@@ -1,0 +1,15 @@
+HUE-EX2
+Copyright (c) 2026 Thuat IT. Licensed under the MIT License (see LICENSE).
+
+This software contains signal identifiers, command values and techniques adapted from:
+
+- Ex2-Energia, https://github.com/saullomiguel-lab/Ex2-Energia
+  Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+- jelly-open-source, https://github.com/open-jelly-ev/jelly-open-source (MIT License)
+- EX2ToolsIV, https://github.com/AleksFili/EX2ToolsIV (MIT License)
+- meu-ex2, https://github.com/assef/meu-ex2 (MIT License)
+
+keys/ holds the public AOSP platform test key (from the Android Open Source Project,
+Apache License 2.0). It is not a secret.
+
+Not affiliated with, endorsed by, or sponsored by Geely or its distributors.

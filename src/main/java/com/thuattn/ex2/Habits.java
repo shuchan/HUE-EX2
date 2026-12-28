@@ -1,0 +1,104 @@
+package com.thuattn.ex2;
+
+import android.content.Context;
+import android.media.AudioManager;
+import android.view.KeyEvent;
+
+/** Các việc tự làm theo trạng thái xe: giữ gió trong, dừng nhạc khi mở cửa, giới hạn âm lượng lúc khởi động. Chạy trên worker. */
+final class Habits {
+    interface Logger { void note(String s); }
+
+    private static final long RETRY_MS = 10000;
+    private final Context context;
+    private final Memory memory;
+    private final Commands commands;
+    private final Logger logger;
+    private int outside;
+    private int fails;
+    private long next;
+    private String doors = Snapshot.NONE;
+    private boolean aired;
+    private long freshNext;
+
+    Habits(Context context, Memory memory, Commands commands, Logger logger) {
+        this.context = context;
+        this.memory = memory;
+        this.commands = commands;
+        this.logger = logger;
+    }
+
+    void step(Snapshot s, long now) {
+        boolean airing = memory.fresh() && s.windows().startsWith("Mở");
+        if (memory.fresh()) fresh(s, now);
+        if (memory.recirc() && !airing && !(memory.fresh() && aired)) recirc(s, now);
+        if (memory.doorPause()) door(s);
+    }
+
+    /** Chờ ba lần đọc liền để không tranh với xe đang đổi chế độ; ba lần hỏng thì thôi tới khi bật lại điều hòa. */
+    private void recirc(Snapshot s, long now) {
+        if (Boolean.FALSE.equals(s.flag(Signals.HVAC_POWER))) {
+            fails = 0;
+            outside = 0;
+        }
+        boolean wrong = Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER)) && Boolean.FALSE.equals(s.flag(Signals.HVAC_RECIRC));
+        outside = wrong ? outside + 1 : 0;
+        if (outside < 3 || fails >= 3 || now < next) return;
+        String r = commands.send(Commands.Kind.RECIRC, 1);
+        fails = r.equals(Commands.DONE) ? 0 : fails + 1;
+        next = now + RETRY_MS;
+        logger.note("Giữ gió trong: " + r);
+    }
+
+    /** Mở kính thì lấy gió ngoài; đóng hết thì trả lại gió trong nếu chính app đã đổi. */
+    private void fresh(Snapshot s, long now) {
+        if (!Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER)) || now < freshNext) return;
+        Boolean inside = s.flag(Signals.HVAC_RECIRC);
+        boolean open = s.windows().startsWith("Mở");
+        boolean closed = s.windows().startsWith("Đóng");
+        if (open && Boolean.TRUE.equals(inside) && !aired) {
+            String r = commands.send(Commands.Kind.RECIRC, 0);
+            aired = r.equals(Commands.DONE);
+            freshNext = now + RETRY_MS;
+            logger.note("Mở kính, lấy gió ngoài: " + r);
+        } else if (closed && aired) {
+            aired = false;
+            if (Boolean.FALSE.equals(inside)) logger.note("Đóng kính, trả lại gió trong: " + commands.send(Commands.Kind.RECIRC, 1));
+        }
+    }
+
+    private void door(Snapshot s) {
+        String now = s.doors();
+        if (Snapshot.NONE.equals(now)) return;
+        boolean opened = doors.startsWith("Đóng") && now.startsWith("Mở");
+        doors = now;
+        if (!opened || s.kmh() == null || s.kmh() > 3) return;
+        pause(context);
+        logger.note("Mở cửa, đã dừng nhạc");
+    }
+
+    void reset() {
+        doors = Snapshot.NONE;
+        aired = false;
+        outside = 0;
+        fails = 0;
+    }
+
+    static void pause(Context c) {
+        AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
+    }
+
+    /** Chỉ giảm, không bao giờ tăng. false = chưa đọc được, thử lại sau. */
+    static boolean cap(CarSound sound, int percent, Logger logger) {
+        int[] v = sound.volume();
+        if (v == null) return false;
+        int limit = limit(v[1], percent);
+        if (v[0] <= limit) return true;
+        boolean ok = sound.volume(limit);
+        logger.note("Âm lượng lúc khởi động " + v[0] + " -> " + limit + "/" + v[1] + (ok ? "" : ": xe không nhận"));
+        return ok;
+    }
+
+    static int limit(int max, int percent) { return Math.max(1, max * percent / 100); }
+}

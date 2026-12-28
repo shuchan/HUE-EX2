@@ -1,0 +1,213 @@
+package com.thuattn.ex2;
+
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * Tự cập nhật từ GitHub Releases. Chỉ cài file APK cùng package, cùng chữ ký và versionCode lớn hơn bản đang chạy,
+ * và chỉ khi xe ở số P, đứng yên (người gọi kiểm tra). Mọi hàm mạng chạy trên luồng nền.
+ */
+final class Updater {
+    static final String REPO = "shuchan/HUE-EX2";
+    private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    private static final long MAX_BYTES = 50L * 1024 * 1024;
+    /** Tự kiểm tra tối đa mỗi 6 giờ. */
+    static final long EVERY_MS = 6L * 3600 * 1000;
+
+    static final class Release {
+        final String version;
+        final String url;
+
+        Release(String version, String url) {
+            this.version = version;
+            this.url = url;
+        }
+    }
+
+    private final Context context;
+    private final SharedPreferences p;
+
+    Updater(Context c) {
+        context = c.getApplicationContext();
+        p = context.getSharedPreferences("cap-nhat", Context.MODE_PRIVATE);
+    }
+
+    boolean auto() { return p.getBoolean("auto", true); }
+    void auto(boolean v) { p.edit().putBoolean("auto", v).apply(); }
+    /** now theo đồng hồ khởi động; nhỏ hơn lần trước nghĩa là đầu xe đã khởi động lại. */
+    boolean due(long now) { long last = p.getLong("last", 0); return last == 0 || now < last || now - last >= EVERY_MS; }
+    void checked(long now) { p.edit().putLong("last", now).apply(); }
+
+    String current() {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "0";
+        }
+    }
+
+    /** null nếu bản trên GitHub không mới hơn bản đang chạy. */
+    Release latest() throws IOException {
+        HttpURLConnection h = open(API);
+        try {
+            if (h.getResponseCode() != 200) throw new IOException("GitHub trả về " + h.getResponseCode());
+            JSONObject o = new JSONObject(read(h.getInputStream()));
+            String tag = o.getString("tag_name");
+            if (!newer(tag, current())) return null;
+            JSONArray assets = o.getJSONArray("assets");
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject a = assets.getJSONObject(i);
+                if (a.getString("name").endsWith(".apk")) return new Release(clean(tag), a.getString("browser_download_url"));
+            }
+            throw new IOException("bản " + clean(tag) + " chưa có file APK");
+        } catch (JSONException e) {
+            throw new IOException("không đọc được trả lời của GitHub: " + e.getMessage());
+        } finally {
+            h.disconnect();
+        }
+    }
+
+    /** Tải, kiểm tra rồi giao cho hệ thống cài. App bị đóng khi cài xong và được mở lại qua BootReceiver. */
+    String install(Release r) {
+        File f = new File(context.getCacheDir(), "cap-nhat.apk");
+        try {
+            download(r.url, f);
+            String bad = verify(f);
+            if (bad != null) return bad;
+            PackageInstaller pi = context.getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            sp.setAppPackageName(context.getPackageName());
+            int id = pi.createSession(sp);
+            PackageInstaller.Session s = pi.openSession(id);
+            try {
+                OutputStream o = s.openWrite("hue-ex2", 0, f.length());
+                InputStream in = new FileInputStream(f);
+                try {
+                    copy(in, o, MAX_BYTES);
+                    s.fsync(o);
+                } finally {
+                    in.close();
+                    o.close();
+                }
+                Intent done = new Intent("com.thuattn.ex2.DA_CAP_NHAT").setPackage(context.getPackageName());
+                s.commit(PendingIntent.getBroadcast(context, id, done, 0).getIntentSender());
+            } finally {
+                s.close();
+            }
+            return "Đang cài bản " + r.version;
+        } catch (IOException e) {
+            return "Không cập nhật được: " + e.getMessage();
+        } catch (RuntimeException e) {
+            // Ví dụ thiếu quyền INSTALL_PACKAGES khi đầu xe không nhận khóa platform.
+            return "Không cập nhật được: " + e;
+        }
+    }
+
+    /** null nếu file đúng là bản mới của chính app này, ký cùng khóa. */
+    @SuppressWarnings("deprecation")
+    private String verify(File f) {
+        PackageManager pm = context.getPackageManager();
+        PackageInfo got = pm.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES);
+        if (got == null) return "File tải về không phải APK hợp lệ";
+        try {
+            PackageInfo mine = pm.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES);
+            if (!mine.packageName.equals(got.packageName)) return "File tải về là app khác (" + got.packageName + ")";
+            if (got.versionCode <= mine.versionCode) return "File tải về không mới hơn bản đang chạy";
+            if (got.signatures == null || got.signatures.length == 0 || !got.signatures[0].equals(mine.signatures[0])) {
+                return "File tải về ký bằng khóa khác, không cài";
+            }
+            return null;
+        } catch (PackageManager.NameNotFoundException e) {
+            return String.valueOf(e);
+        }
+    }
+
+    /** So số phiên bản dạng v1.2.3; phần không phải số coi là 0. */
+    static boolean newer(String tag, String current) {
+        String[] a = clean(tag).split("\\.");
+        String[] b = clean(current).split("\\.");
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            int x = i < a.length ? number(a[i]) : 0;
+            int y = i < b.length ? number(b[i]) : 0;
+            if (x != y) return x > y;
+        }
+        return false;
+    }
+
+    private static String clean(String v) {
+        v = v.trim();
+        return v.startsWith("v") || v.startsWith("V") ? v.substring(1) : v;
+    }
+
+    private static int number(String s) {
+        try {
+            return Integer.parseInt(s.replaceAll("[^0-9].*$", ""));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static HttpURLConnection open(String url) throws IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(15000);
+        h.setReadTimeout(30000);
+        h.setRequestProperty("Accept", "application/vnd.github+json");
+        h.setRequestProperty("User-Agent", "HUE-EX2");
+        return h;
+    }
+
+    private static void download(String url, File to) throws IOException {
+        HttpURLConnection h = open(url);
+        try {
+            if (h.getResponseCode() != 200) throw new IOException("tải APK lỗi " + h.getResponseCode());
+            InputStream in = h.getInputStream();
+            OutputStream o = new FileOutputStream(to);
+            try {
+                copy(in, o, MAX_BYTES);
+            } finally {
+                o.close();
+                in.close();
+            }
+        } finally {
+            h.disconnect();
+        }
+    }
+
+    private static String read(InputStream in) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        try {
+            copy(in, o, 1024 * 1024);
+        } finally {
+            in.close();
+        }
+        return o.toString("UTF-8");
+    }
+
+    private static void copy(InputStream in, OutputStream o, long max) throws IOException {
+        byte[] buf = new byte[64 * 1024];
+        long total = 0;
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            total += n;
+            if (total > max) throw new IOException("file quá lớn");
+            o.write(buf, 0, n);
+        }
+    }
+}

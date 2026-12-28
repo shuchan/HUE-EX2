@@ -1,0 +1,154 @@
+package com.thuattn.ex2;
+
+import android.content.Context;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Một trang cài đặt: cột trái là các mục cùng nhóm, bên phải là từng dòng tùy chọn. */
+final class FormPage {
+    interface Flag {
+        boolean get();
+        void set(boolean v);
+    }
+
+    interface Label { String get(); }
+
+    interface Menu { void open(int sub); }
+
+    final LinearLayout view;
+    private final Context context;
+    private final LinearLayout body;
+    private final List<Runnable> updates = new ArrayList<Runnable>();
+    private boolean first = true;
+
+    FormPage(Context c, String section, String[] subs, int current, final Menu menu) {
+        context = c;
+        view = new LinearLayout(c);
+        LinearLayout left = new LinearLayout(c);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setPadding(dp(8), dp(12), dp(20), 0);
+        TextView title = Ui.text(c, section, 34, Ui.TEXT, true);
+        title.setPadding(dp(20), 0, 0, dp(20));
+        left.addView(title);
+        for (int i = 0; i < subs.length; i++) {
+            final int n = i;
+            TextView t = Ui.text(c, subs[i], 24, i == current ? Ui.TEXT : Ui.MUTED, i == current);
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(dp(20), 0, dp(12), 0);
+            if (i == current) t.setBackground(Ui.shape(c, Ui.BUTTON, 12));
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { menu.open(n); }
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(76));
+            p.bottomMargin = dp(8);
+            left.addView(t, p);
+        }
+        view.addView(left, new LinearLayout.LayoutParams(dp(340), -1));
+        body = new LinearLayout(c);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(36), dp(12), dp(36), dp(12));
+        ScrollView scroll = new ScrollView(c);
+        scroll.setBackground(Ui.shape(c, Ui.CARD, 16));
+        scroll.addView(body);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+        p.setMargins(0, dp(6), dp(6), dp(6));
+        view.addView(scroll, p);
+    }
+
+    private int dp(int v) { return Ui.dp(context, v); }
+
+    private void divider() {
+        if (!first) {
+            View d = new View(context);
+            d.setBackgroundColor(Ui.BUTTON);
+            body.addView(d, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
+        }
+        first = false;
+    }
+
+    private LinearLayout row(String title, String about) {
+        divider();
+        LinearLayout line = new LinearLayout(context);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setMinimumHeight(dp(104));
+        line.setPadding(0, dp(12), 0, dp(12));
+        LinearLayout words = new LinearLayout(context);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.addView(Ui.text(context, title, 26, Ui.TEXT, false));
+        if (about.length() > 0) words.addView(Ui.text(context, about, 20, Ui.MUTED, false));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+        p.rightMargin = dp(32);
+        line.addView(words, p);
+        body.addView(line);
+        return line;
+    }
+
+    FormPage toggle(String title, String about, final Flag f) {
+        LinearLayout line = row(title, about);
+        final Ui.Toggle t = new Ui.Toggle(context);
+        line.addView(t, new LinearLayout.LayoutParams(dp(100), dp(54)));
+        line.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                f.set(!f.get());
+                refresh();
+            }
+        });
+        updates.add(new Runnable() {
+            @Override public void run() { t.on(f.get()); }
+        });
+        return this;
+    }
+
+    FormPage action(String title, String about, final Label label, final Runnable go) {
+        final Button b = Ui.button(context, label.get());
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                go.run();
+                refresh();
+            }
+        });
+        row(title, about).addView(b, new LinearLayout.LayoutParams(-2, dp(76)));
+        updates.add(new Runnable() {
+            @Override public void run() { set(b, label.get()); }
+        });
+        return this;
+    }
+
+    /** Dòng chữ tự cập nhật, chỉ để đọc. */
+    FormPage note(final Label label) {
+        divider();
+        final TextView t = Ui.text(context, "", 22, Ui.ACCENT, false);
+        t.setPadding(0, dp(16), 0, dp(16));
+        body.addView(t);
+        updates.add(new Runnable() {
+            @Override public void run() {
+                String s = label.get();
+                set(t, s);
+                t.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+            }
+        });
+        return this;
+    }
+
+    FormPage custom(View v) {
+        divider();
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, dp(14), 0, dp(14));
+        body.addView(v, p);
+        return this;
+    }
+
+    private static void set(TextView t, String s) {
+        if (!s.contentEquals(t.getText())) t.setText(s);
+    }
+
+    void refresh() {
+        for (Runnable r : updates) r.run();
+    }
+}
