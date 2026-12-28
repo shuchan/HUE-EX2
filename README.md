@@ -17,7 +17,7 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Tự cập nhật từ GitHub, chỉ cài khi xe ở số P
 
 ## Cài lần đầu
-Cần máy tính có `adb` và đầu xe đã bật ADB qua Wi-Fi, cùng mạng với máy tính.
+Cần máy tính có `adb` và đầu xe đã bật ADB qua Wi-Fi, cùng mạng với máy tính. Chưa bật ADB? Làm theo [hướng dẫn mở khóa ADB](HUONG-DAN-ADB.md).
 
 ```
 adb connect <IP xe>:5555
