@@ -31,7 +31,10 @@ public final class Commands {
         REAR_DEFROST(Signals.DEFROST_REAR, 354419988, 2),
         AUTO_HOLD(Signals.AUTO_HOLD, 0x2140208B, 0),
         WIRELESS(Signals.WIRELESS, 0x214020C7, 5),
-        AEB(Signals.AEB, 0x2140403A, 0);
+        AEB(Signals.AEB, 0x2140403A, 0),
+        AMBIENT(Signals.AMBIENT, 0x21051000, 0),
+        /** Giữ điện sau khi rời và khóa xe. Giá trị là số nửa giờ, 0 = tắt. */
+        LINGER(Signals.LINGER, 0x201B0100, 0);
 
         final Signals check;
         final int id;
@@ -108,6 +111,21 @@ public final class Commands {
         return "Đã gửi nhưng xe không đổi";
     }
 
+    boolean cameraShown() {
+        Reading r = source.read(Signals.AVM_SHOW);
+        return r.ok && r.value == 1;
+    }
+
+    /** Tắt hình camera 360: bộ vẽ của xe nhận 1 = mở, 4 = đóng, và tự bỏ qua khi ở số R. Không động tới xe nên không cần số P. */
+    boolean closeCamera() {
+        for (int i = 0; i < 20; i++) {
+            if (i % 10 == 0) source.write(Signals.AVM_SWITCH.id, Signals.AVM_SWITCH.area, 4);
+            pause();
+            if (!cameraShown()) return true;
+        }
+        return false;
+    }
+
     /** Đặt lại chế độ đã nhớ. false = xe chưa sẵn sàng (chưa ở P hoặc chưa đọc được), thử lại sau. */
     public boolean restore(int drive, int regen, SignalLog log, String time) {
         Snapshot s = look(Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL, Signals.DRIVE_MODE, Signals.REGEN);
@@ -134,6 +152,7 @@ public final class Commands {
             case HOOD: case TRUNK: return v == 1;
             case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR: return v == 0 || v == 10 || v == 100;
             case VENT: return v == 1 || v == 2 || v == 3 || v == 4 || v == 6;
+            case LINGER: return v >= 0 && v <= 16;
             default: return v == 0 || v == 1;
         }
     }
@@ -143,6 +162,8 @@ public final class Commands {
             case FAN: case TRUNK: case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR:
             case VENT: case AUTO_HOLD: case WIRELESS: return Integer.valueOf(v);
             case AEB: return Integer.valueOf(v == 1 ? 1 : 2);
+            // Mã của xe: 30 phút là 2, từ 1 giờ trở lên là số nửa giờ cộng 2.
+            case LINGER: return Integer.valueOf(v == 0 ? 0 : k.id + (v == 1 ? 2 : v + 2));
             case TEMP: return Float.valueOf(v);
             case DRIVE: case REGEN: return Integer.valueOf(k.id + v);
             default: return Boolean.valueOf(v == 1);
@@ -162,6 +183,7 @@ public final class Commands {
             case AUTO_HOLD: return Boolean.valueOf(v == 1).equals(s.autoHold());
             case WIRELESS: return Boolean.valueOf(v == 1).equals(s.wireless());
             case AEB: return Boolean.valueOf(v == 1).equals(s.aeb());
+            case LINGER: return Integer.valueOf(v).equals(s.linger());
             default: return Boolean.valueOf(v == 1).equals(s.flag(k.check));
         }
     }

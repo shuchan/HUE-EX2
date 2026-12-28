@@ -133,6 +133,8 @@ final class Speaker {
             warm();
             return;
         }
+        ui.removeCallbacks(renew);
+        spoke = true;
         askedAt = android.os.SystemClock.elapsedRealtime();
         int usage = USAGES[channel()];
         tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
@@ -147,7 +149,25 @@ final class Speaker {
         warm();
     }
 
-    private void release() { audio.abandonAudioFocus(focus); }
+    private void release() {
+        audio.abandonAudioFocus(focus);
+        ui.removeCallbacks(renew);
+        ui.postDelayed(renew, 15000);
+    }
+
+    /** Giọng đọc Google trên xe để lại một luồng chạy mãi sau mỗi câu, hơn chục câu là tốn 2 nhân CPU: mở lại khi rảnh. */
+    private final Runnable renew = new Runnable() {
+        @Override public void run() {
+            if (!ready || !spoke || tts.isSpeaking()) return;
+            spoke = false;
+            tts.shutdown();
+            tts = null;
+            ready = false;
+            Apps.stop(context, GOOGLE);
+            warm();
+        }
+    };
+    private boolean spoke;
 
     /** Im ngay, để micro không nghe thấy chính mình. */
     void stop() {

@@ -46,7 +46,7 @@ final class EarlyEnd {
         Known k = extra;
         // "bật camera" có thể thành "bật camera khi lùi": chờ thêm một chút trước khi làm.
         if (k != null && k.grows(s)) return ended ? 300 : 800;
-        if (v.type == VoiceIntent.Type.UNKNOWN) return k != null && k.knows(s) ? (ended ? 150 : 450) : (ended ? 600 : 1800);
+        if (v.type == VoiceIntent.Type.UNKNOWN) return k != null && k.knows(s) ? (ended ? 150 : 450) : (ended ? 400 : 1200);
         // "hai mươi" có thể thành "hai mươi bốn"; "mở cốp" có thể thành "mở cốp trước".
         if (p.endsWith(" muoi ") || p.endsWith(" cop ") || Talk.needsConfirm(v)) return ended ? 350 : 900;
         return ended ? 150 : 450;

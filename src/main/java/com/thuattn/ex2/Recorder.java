@@ -69,7 +69,7 @@ final class Recorder {
     void on(boolean v) {
         p.edit().putBoolean("on", v).apply();
         lastTry = -1;
-        if (!v) stop("Đang tắt");
+        if (!v) stopSoon("Đang tắt");
         else if (!running) state = "Chờ xe bật để ghi";
     }
 
@@ -77,7 +77,7 @@ final class Recorder {
 
     void nextStore() {
         p.edit().putInt("store", (store() + 1) % Math.max(1, stores(context).size())).apply();
-        if (running) stop("Đổi chỗ lưu");
+        if (running) stopSoon("Đổi chỗ lưu");
         lastTry = -1;
     }
 
@@ -208,16 +208,27 @@ final class Recorder {
         if (!running || s == null) return;
         SideCamera.get(context).post(new Runnable() {
             @Override public void run() {
-                String error = SideCamera.attach(s);
+                String error = CameraLink.attach(context, s, true);
                 if (error != null) stop("Không nối được camera: " + error);
             }
         });
+    }
+
+    /** Từ luồng giao diện: USB chậm thì đóng file mất vài giây, không được làm đứng màn hình. */
+    private void stopSoon(final String why) {
+        state = why;
+        new Thread(new Runnable() {
+            @Override public void run() { stop(why); }
+        }, "dung-ghi").start();
     }
 
     synchronized void stop(String why) {
         state = why;
         if (!running) return;
         running = false;
+        // Trả bộ xử lý camera ngay, không chờ đóng file.
+        Surface s = input;
+        if (s != null) CameraLink.stop(s);
         Thread t = thread;
         thread = null;
         if (t != null && t != Thread.currentThread()) {
@@ -312,7 +323,10 @@ final class Recorder {
             input = null;
             // Nhả trên luồng camera, sau lần nối đang chạy nếu có.
             if (s != null) SideCamera.get(context).post(new Runnable() {
-                @Override public void run() { s.release(); }
+                @Override public void run() {
+                    CameraLink.stop(s);
+                    s.release();
+                }
             });
             running = false;
             if (error != null) state = error;

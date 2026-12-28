@@ -42,6 +42,9 @@ final class Orb {
         windows = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
     }
 
+    /** Đủ lâu để đọc hết câu trả lời dài. */
+    static long time(String s) { return Math.max(3000, s.length() * 65L); }
+
     /** ms = 0 thì giữ tới lần gọi sau. */
     void show(int state, String s, long ms) {
         ui.removeCallbacks(hide);
@@ -77,11 +80,11 @@ final class Orb {
         text.setTextSize(30);
         text.setTextColor(Color.WHITE);
         text.setGravity(Gravity.CENTER);
-        text.setMaxLines(3);
+        text.setMaxLines(8);
         text.setMaxWidth(1100);
         text.setPadding(40, 16, 40, 16);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xCC10141A);
+        g.setColor(0xF210141A);
         g.setCornerRadius(36);
         text.setBackground(g);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);

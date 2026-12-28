@@ -35,7 +35,9 @@ final class SoundEngine {
     private final Map<Integer, AudioEffect> active = new HashMap<Integer, AudioEffect>();
     private final TreeSet<Integer> refused = new TreeSet<Integer>();
     private final TreeSet<Integer> previous = new TreeSet<Integer>();
-    private int skip;
+    private String heard = "";
+    private long askAt;
+    private boolean twice;
     private String applied = "";
     private String reported = "";
 
@@ -82,11 +84,21 @@ final class SoundEngine {
         try {
             if (calling()) {
                 attach(new int[0]);
-                skip = 0;
+                askAt = 0;
                 status = "Đang gọi điện: EQ tạm nghỉ";
                 return;
             }
-            if (--skip <= 0) {
+            // Đọc bảng của AudioFlinger từng làm audioserver của xe dừng (mất tiếng), nên chỉ đọc khi danh sách phát đổi
+            // (hai lần liền, xem Sound.choose), còn lại 10 giây một lần.
+            TreeSet<String> now = new TreeSet<String>();
+            players(now, new TreeSet<Integer>());
+            long at = android.os.SystemClock.elapsedRealtime();
+            if (!now.toString().equals(heard)) {
+                heard = now.toString();
+                askAt = 0;
+                twice = true;
+            }
+            if (at >= askAt) {
                 // Nhạc Bluetooth không báo qua AudioManager nên phải xem bảng của AudioFlinger đều đặn.
                 if (route == Route.TRACKS) {
                     String table = dump();
@@ -97,7 +109,8 @@ final class SoundEngine {
                 } else {
                     attach(find(route, route == Route.GLOBAL ? "" : dump()));
                 }
-                skip = active.isEmpty() ? 1 : 3;
+                askAt = twice ? 0 : at + 10000;
+                twice = false;
             }
             String code = s.encode();
             if (!code.equals(applied)) {
@@ -147,7 +160,7 @@ final class SoundEngine {
         if (active.isEmpty()) return;
         for (AudioEffect e : active.values()) e.release();
         active.clear();
-        skip = 0;
+        askAt = 0;
         applied = "";
         session = -1;
     }
@@ -156,7 +169,7 @@ final class SoundEngine {
         String text = what + ": " + reason(e);
         if (!text.equals(status)) logger.note(text);
         stop();
-        skip = 0;
+        askAt = 0;
         status = text;
     }
 

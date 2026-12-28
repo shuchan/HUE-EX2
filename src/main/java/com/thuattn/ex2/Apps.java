@@ -13,6 +13,15 @@ import java.util.List;
 
 /** Dừng và gỡ app cài thêm. Cần chữ ký platform (FORCE_STOP_PACKAGES, DELETE_PACKAGES). */
 final class Apps {
+    static boolean installed(android.content.Context c, String pkg) {
+        try {
+            c.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     static final String REMOVED = "go-app";
 
     private Apps() { }
@@ -27,6 +36,24 @@ final class Apps {
         }
         Collections.sort(out, new ApplicationInfo.DisplayNameComparator(pm));
         return out;
+    }
+
+    /** Mở app theo tên nói ra ("mở YouTube"). null nếu câu nói không phải mở app nào trên xe. */
+    static String open(Context c, String heard, boolean exact) {
+        PackageManager pm = c.getPackageManager();
+        List<String> names = new ArrayList<String>(), pkgs = new ArrayList<String>();
+        for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+            names.add(r.loadLabel(pm).toString());
+            pkgs.add(r.activityInfo.packageName);
+        }
+        int i = VoiceMatch.app(heard, names, exact);
+        if (i < 0) return null;
+        // Vào số R không được đưa app nào đè lên camera lùi.
+        if (BackgroundService.reversing) return "Chưa mở được, xe đang lùi";
+        Intent go = pm.getLaunchIntentForPackage(pkgs.get(i));
+        if (go == null) return null;
+        c.startActivity(go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        return "Đang mở " + names.get(i);
     }
 
     /** null nếu dừng được. */

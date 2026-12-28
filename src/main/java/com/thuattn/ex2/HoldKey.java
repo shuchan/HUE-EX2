@@ -5,6 +5,17 @@ final class HoldKey {
     static final long HOLD_MS = 1200;
     private long down = -1;
     private boolean fired;
+    private volatile boolean replay;
+
+    /** Vừa đăng ký nghe: giá trị đầu tiên là giá trị cũ xe gửi lại. */
+    void expectReplay() { replay = true; }
+
+    /** true đúng một lần cho giá trị cũ đó. */
+    boolean replayed() {
+        boolean was = replay;
+        replay = false;
+        return was;
+    }
 
     /** Xe có thể gửi lại "nhấn" khi đang giữ; chỉ lần đầu trả về true. */
     boolean press(long t) {

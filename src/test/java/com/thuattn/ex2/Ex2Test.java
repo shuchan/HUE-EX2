@@ -116,9 +116,9 @@ public class Ex2Test {
         assertEquals(N,t.update(false,20.0,true,true,1000)); assertEquals(N,t.update(true,20.0,true,true,3000)); assertEquals(N,t.update(false,20.0,true,true,4000)); assertEquals(N,t.update(false,20.0,true,true,8000)); assertEquals(C,t.update(false,20.0,true,true,9000)); assertEquals(N,t.update(false,20.0,true,true,9500));
         assertEquals(O,t.update(true,90.0,false,false,10000)); assertEquals(N,t.update(false,90.0,false,false,10100)); assertEquals(C,t.update(false,90.0,false,false,10700)); }
     @Test public void volumeLimit(){ assertEquals(13,Habits.limit(39,35)); assertEquals(1,Habits.limit(4,20)); }
-    @Test public void endsSpeechEarly(){ EarlyEnd e=new EarlyEnd(); assertFalse(e.done(99999)); e.heard("bật",0); assertFalse(e.done(1700)); e.heard("bật điều hòa",1700); e.heard("Bật điều hòa",2000); assertFalse(e.done(2100)); assertTrue(e.done(2150));
+    @Test public void endsSpeechEarly(){ EarlyEnd e=new EarlyEnd(); assertFalse(e.done(99999)); e.heard("bật",0); assertFalse(e.done(1100)); e.heard("bật điều hòa",1700); e.heard("Bật điều hòa",2000); assertFalse(e.done(2100)); assertTrue(e.done(2150));
         e=new EarlyEnd(); e.heard("nhiệt độ hai mươi",0); assertFalse(e.done(700)); e.heard("nhiệt độ hai mươi bốn",700); assertFalse(e.done(1100)); assertTrue(e.done(1150));
-        e=new EarlyEnd(); e.heard("mở cốp",0); assertFalse(e.done(800)); assertTrue(e.done(900)); e=new EarlyEnd(); e.heard("tắt điều hòa",0); e.ended(); assertTrue(e.done(150)); e=new EarlyEnd(); e.heard("hôm nay ăn gì",0); assertFalse(e.done(1700)); assertTrue(e.done(1800));
+        e=new EarlyEnd(); e.heard("mở cốp",0); assertFalse(e.done(800)); assertTrue(e.done(900)); e=new EarlyEnd(); e.heard("tắt điều hòa",0); e.ended(); assertTrue(e.done(150)); e=new EarlyEnd(); e.heard("hôm nay ăn gì",0); assertFalse(e.done(1100)); assertTrue(e.done(1200));
         final java.util.List<String> names=java.util.Arrays.asList("Camera khi lùi","Tự cập nhật"); EarlyEnd.extra=new EarlyEnd.Known(){ public boolean knows(String x){ return VoiceMatch.best(x,names)>=0; } public boolean grows(String x){ return VoiceMatch.grows(x,names); } };
         e=new EarlyEnd(); e.heard("bật camera",0); assertFalse(e.done(700)); assertTrue(e.done(800)); e=new EarlyEnd(); e.heard("tắt tự cập nhật",0); assertFalse(e.done(400)); assertTrue(e.done(450)); e=new EarlyEnd(); e.heard("bật điều hòa",0); assertTrue(e.done(450)); EarlyEnd.extra=null;
         assertTrue(VoiceMatch.grows("bật camera","Camera khi lùi")); assertFalse(VoiceMatch.grows("bật camera khi lùi","Camera khi lùi")); assertFalse(VoiceMatch.grows("bật đèn","Camera khi lùi")); }
@@ -194,6 +194,11 @@ public class Ex2Test {
         assertEquals("10.0.0.200", QuickBar.ip(0xC800000A));
         assertEquals("", QuickBar.ip(0));
         assertTrue(BackgroundService.arrived(0,60000)); assertFalse(BackgroundService.arrived(0,3600000)); assertFalse(BackgroundService.arrived(1000,300000)); assertTrue(BackgroundService.arrived(1000,601000));
+    }
+
+    @Test public void groupsSplitApks() {
+        java.io.File b = new java.io.File("/u/g/base.apk"), s = new java.io.File("/u/g/split_a.apk"), o = new java.io.File("/u/x.apk"), lone = new java.io.File("/u/split_b.apk");
+        assertEquals(Arrays.asList(Arrays.asList(b, s), Arrays.asList(o)), Kit.group(Arrays.asList(s, b, o, lone)));
     }
 
     @Test public void micYieldsToPhone() {
@@ -312,6 +317,69 @@ public class Ex2Test {
     @Test public void cameraText(){ assertArrayEquals(new int[]{0x00727664},SideCamera.words("dvr")); assertArrayEquals(new int[]{0x64636261,0},SideCamera.words("abcd")); }
 
     private static Tasks.Task window(int id, String pkg, int mode) { return new Tasks.Task(id, pkg, mode, null, 1); }
+
+    @Test public void readsGoogleAnswers() {
+        String head = "Tất cả\nKết quả tìm kiếm\n", ai = head + "Thông tin tổng quan do AI tạo\nThủ đô của Úc là Canberra.\n•\nVị trí: phía đông nam.\n";
+        assertEquals("Thủ đô của Úc là Canberra. Vị trí: phía đông nam.", AskGoogle.overview(AskGoogle.lines(ai + "Hiện thêm\nrác")));
+        assertNull(AskGoogle.overview(AskGoogle.lines(ai)));
+        assertTrue(AskGoogle.lines("Tất cả\nHình ảnh").isEmpty());
+        assertEquals("25 nhân 37 bằng 925", AskGoogle.result(AskGoogle.lines(head + "25 nhân 37 =\n925")));
+        assertEquals("Đà Nẵng: Thứ Ba, Có mây, Cao: 26 độ Thấp: 17 độ", AskGoogle.result(AskGoogle.lines(head
+            + "GióĐĐB 5 mi/h. Chất lượng không khíXấu. Độ ẩm71%. Điểm sương60° F.\nĐà Nẵng / Thời tiết\nThứ Ba\nCó mây\nCao: 26°C Thấp: 17°C")));
+        assertEquals("Neil Armstrong đáp xuống Mặt Trăng ngày 20 tháng 7 năm 1969.", AskGoogle.result(AskGoogle.lines(head
+            + "Neil Armstrong là người đầu tiên đặt chân lên Mặt Trăng\na.vn › b\n13 thg 8, 2025 · Neil Armstrong đáp xuống Mặt Trăng ngày 20 tháng 7 năm 1969.")));
+    }
+
+    @Test public void opensAppsByName() {
+        List<String> n = Arrays.asList("YouTube", "Google Maps", "Cài đặt", "Nhạc USB");
+        assertEquals(0, VoiceMatch.app("Mở giúp tôi app you tube lên nhé", n, true));
+        assertEquals(3, VoiceMatch.app("mở nhạc USB", n, true));
+        assertEquals(-1, VoiceMatch.app("mở maps", n, true));
+        assertEquals(1, VoiceMatch.app("mở maps", n, false));
+        assertEquals(-1, VoiceMatch.app("mở Zalo", n, false));
+        assertEquals(-1, VoiceMatch.app("YouTube là gì", n, false));
+        assertEquals(-1, VoiceMatch.best("mở zalo", Arrays.asList("Mở", "Xem")));
+        assertEquals(0, VoiceMatch.best("mở camera", Arrays.asList("Camera", "Mở")));
+    }
+
+    private static void says(String s, VoiceIntent.Type t, Commands.Kind k, int v) {
+        VoiceIntent i = VoiceIntent.parse(s);
+        assertEquals(s, t + " " + k + " " + v, i.type + " " + i.kind + " " + i.value);
+    }
+
+    @Test public void newVoiceSwitches() {
+        VoiceIntent.Type c = VoiceIntent.Type.COMMAND, no = VoiceIntent.Type.UNKNOWN;
+        says("tắt đèn viền", c, Commands.Kind.AMBIENT, 0);
+        says("bật sạc không dây", c, Commands.Kind.WIRELESS, 1);
+        says("đừng bật sạc không dây", no, null, 0);
+        says("tắt auto hold", c, Commands.Kind.AUTO_HOLD, 0);
+        says("bật chờ khi rời xe 30 phút", c, Commands.Kind.LINGER, 1);
+        says("bật chờ khi rời xe hai giờ", c, Commands.Kind.LINGER, 4);
+        says("tắt chờ khi rời xe", c, Commands.Kind.LINGER, 0);
+        says("bật chờ khi rời xe", no, null, 0);
+        says("rời xe", VoiceIntent.Type.LEAVE, null, 0);
+        says("độ sáng 50", VoiceIntent.Type.BRIGHT, null, 50);
+        says("giảm độ sáng", VoiceIntent.Type.BRIGHT_STEP, null, -15);
+        assertTrue(Talk.needsConfirm(VoiceIntent.parse("bật chờ khi rời xe 1 giờ")));
+        says("thủ đô của nước Úc là gì", no, null, 0);
+        says("20 đô la bằng bao nhiêu tiền", no, null, 0);
+        says("thời tiết lúc 5 giờ chiều", no, null, 0);
+        says("quạt mức 5", c, Commands.Kind.FAN, 5);
+    }
+
+    @Test public void wheelIgnoresOldValue() {
+        HoldKey h = new HoldKey();
+        h.expectReplay();
+        assertTrue(h.replayed());
+        assertFalse(h.replayed());
+        assertTrue(h.press(0));
+    }
+
+    @Test public void lingerCodes() {
+        int[][] codes = {{0, 0}, {0x201B0102, 1}, {0x201B0104, 2}, {0x201B0106, 4}, {0x201B0112, 16}, {0x201B0114, -1}};
+        for (int[] c : codes) assertEquals(Integer.valueOf(c[1]), new Snapshot(java.util.Collections.singletonMap(Signals.LINGER, Reading.of(c[0], 0))).linger());
+        assertEquals("1 giờ", Snapshot.lingerName(2));
+    }
 
     @Test public void reopeningOneOfThePairBringsTheOtherBack() {
         Tasks.Task video = window(1, "yt", Tasks.FREEFORM), list = window(2, "yt", Tasks.FREEFORM), map = window(3, "map", Tasks.FREEFORM),

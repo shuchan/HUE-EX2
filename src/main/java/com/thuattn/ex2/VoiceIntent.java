@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /** Hiểu câu lệnh tiếng Việt bằng luật cố định, chạy ngay trên xe. Không chắc thì trả UNKNOWN chứ không đoán. */
 final class VoiceIntent {
-    enum Type { COMMAND, STEP, LEAVE, EQ, PRESET, ASK_BATTERY, ASK_OPEN, ASK_OUTSIDE, CAMERA, VOLUME, MUSIC, UNSUPPORTED, UNKNOWN }
+    enum Type { COMMAND, STEP, LEAVE, EQ, PRESET, ASK_BATTERY, ASK_OPEN, ASK_OUTSIDE, CAMERA, VOLUME, BRIGHT, BRIGHT_STEP, MUSIC, UNSUPPORTED, UNKNOWN }
 
     final Type type;
     /** Chỉ có với COMMAND và STEP. */
@@ -25,8 +25,21 @@ final class VoiceIntent {
 
     /** Bỏ dấu để không phụ thuộc cách máy nhận dạng đặt dấu. */
     static String plain(String s) {
+        String done = PLAIN.get(s);
+        if (done == null) {
+            done = strip(s);
+            if (PLAIN.size() > 3000) PLAIN.clear();
+            PLAIN.put(s, done);
+        }
+        return done;
+    }
+
+    /** Mỗi từ nghe được phải so với hàng trăm tên cài đặt; bỏ dấu lại từ đầu mỗi lần làm luồng chính đứng hơn 1 giây. */
+    private static final java.util.Map<String, String> PLAIN = new java.util.concurrent.ConcurrentHashMap<String, String>();
+
+    private static String strip(String s) {
         String t = Normalizer.normalize(s.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFD);
-        return (" " + t.replaceAll("\\p{M}+", "").replace('đ', 'd').replaceAll("[^a-z0-9]+", " ").trim() + " ");
+        return (" " + t.replaceAll("\\p{M}+", "").replace('đ', 'd').replaceAll("[^a-z0-9]+", " ").trim() + " ").replace(" car play ", " carplay ");
     }
 
     private static boolean has(String s, String... words) {
@@ -35,8 +48,9 @@ final class VoiceIntent {
     }
 
     static VoiceIntent parse(String spoken) {
+        // "của" và "cửa" cũng vậy; "đô la" không phải nhiệt độ.
         // "đóng kính lại" và "đóng kính lái" chỉ khác nhau ở dấu.
-        String s = plain(Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replace("kính lại", "kính"));
+        String s = plain(Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replace("kính lại", "kính").replace("của", " ").replace("đô la", " "));
         // "... không" hoặc "... chưa" ở cuối là câu hỏi.
         if ((s.endsWith(" khong ") || s.endsWith(" chua ")) && has(s, "kinh", "cua", "cop", "dong het")) return of(Type.ASK_OPEN, 0);
         // "dừng nhạc" và "đừng" viết không dấu giống nhau, nên phải có chữ nhạc.
@@ -46,13 +60,29 @@ final class VoiceIntent {
             if (has(s, "dung", "tat", "tam dung", "ngung")) return of(Type.MUSIC, 0);
             if (has(s, "phat", "bat", "mo", "tiep tuc")) return of(Type.MUSIC, 2);
         }
-        if (has(s, "dung", "khong", "khoan") && !has(s, "khong khi")) return of(Type.UNKNOWN, 0);
         boolean on = has(s, "bat", "mo");
         boolean off = has(s, "tat", "dong", "ngat");
+        if (has(s, "sac khong day") && on != off && !has(s, "dung", "khoan")) return command(Commands.Kind.WIRELESS, on ? 1 : 0);
+        if (has(s, "dung", "khong", "khoan") && !has(s, "khong khi")) return of(Type.UNKNOWN, 0);
         boolean up = has(s, "tang", "cao hon", "len", "am hon", "manh hon");
         boolean down = has(s, "giam", "ha", "thap hon", "xuong", "mat hon", "nhe hon");
         Integer n = number(s);
 
+        if (has(s, "cho khi roi xe", "cho roi xe", "giu dien")) {
+            int half = off ? 0 : halfHours(s);
+            // Không nói rõ bao lâu thì để màn hình hỏi.
+            return half >= 0 && Commands.valid(Commands.Kind.LINGER, half) ? command(Commands.Kind.LINGER, half) : of(Type.UNKNOWN, 0);
+        }
+        if (has(s, "den vien")) return on != off ? command(Commands.Kind.AMBIENT, on ? 1 : 0) : of(Type.UNKNOWN, 0);
+        if (has(s, "auto hold", "giu phanh tu dong")) return on != off ? command(Commands.Kind.AUTO_HOLD, on ? 1 : 0) : of(Type.UNKNOWN, 0);
+        if (has(s, "a c") && on != off) return command(Commands.Kind.AC, on ? 1 : 0);
+        // "bật độ sáng theo đèn pha" là một cài đặt, không phải chỉnh độ sáng.
+        if (has(s, "do sang", "man hinh sang", "man hinh toi") && !on && !off) {
+            if (has(s, "toi da", "sang nhat", "100")) return of(Type.BRIGHT, 100);
+            if (n != null) return of(Type.BRIGHT, n);
+            if (up != down || has(s, "sang hon", "toi hon")) return of(Type.BRIGHT_STEP, up || has(s, "sang hon") ? 15 : -15);
+            return of(Type.UNKNOWN, 0);
+        }
         if (has(s, "roi xe", "xuong xe")) return of(Type.LEAVE, 0);
         if (has(s, "cop")) {
             if (!on || off) return of(Type.UNSUPPORTED, 0);
@@ -88,7 +118,8 @@ final class VoiceIntent {
         }
         if (has(s, "gio trong")) return on != off ? command(Commands.Kind.RECIRC, on ? 1 : 0) : of(Type.UNKNOWN, 0);
         if (has(s, "gio ngoai")) return on && !off ? command(Commands.Kind.RECIRC, 0) : of(Type.UNKNOWN, 0);
-        if (has(s, "quat", "gio")) {
+        // "lúc 5 giờ" không phải gió mức 5.
+        if (has(s, "quat", "gio") && !CLOCK.matcher(s).find()) {
             if (n != null) return Commands.valid(Commands.Kind.FAN, n) ? command(Commands.Kind.FAN, n) : of(Type.UNKNOWN, 0);
             if (up != down) return step(Commands.Kind.FAN, up ? 1 : -1);
         }
@@ -103,6 +134,19 @@ final class VoiceIntent {
             if (has(s, "dieu hoa", "may lanh") && on != off) return command(Commands.Kind.POWER, on ? 1 : 0);
         }
         return of(Type.UNKNOWN, 0);
+    }
+
+    private static final Pattern CLOCK = Pattern.compile(" (\\d{1,2}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|may) (gio|tieng) ");
+
+    /** Số nửa giờ nói trong câu, -1 nếu không rõ. */
+    private static int halfHours(String s) {
+        Matcher m = CLOCK.matcher(s);
+        boolean hours = m.find();
+        if (has(s, "30 phut", "ba muoi phut", "nua tieng", "nua gio")) return hours ? -1 : 1;
+        if (!hours) return -1;
+        String w = m.group(1);
+        int h = Character.isDigit(w.charAt(0)) ? Integer.parseInt(w) : unit(w);
+        return h <= 0 ? -1 : h * 2 + (has(s, "ruoi") ? 1 : 0);
     }
 
     private static VoiceIntent defrost(String s, boolean on, boolean off) {

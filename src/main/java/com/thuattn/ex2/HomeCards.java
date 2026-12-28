@@ -192,7 +192,10 @@ final class HomeCards {
             if (!v.contentEquals(e.getValue().getText())) e.getValue().setText(v);
         }
         for (Map.Entry<QuickBar.Item, ImageView> e : icons.entrySet()) {
-            e.getValue().getDrawable().setTint(QuickBar.lit(e.getKey(), s, on) ? Ui.MARK : Ui.TEXT);
+            boolean lit = QuickBar.lit(e.getKey(), s, on);
+            if (Boolean.valueOf(lit).equals(e.getValue().getTag())) continue;
+            e.getValue().setTag(lit);
+            e.getValue().setImageDrawable(Ui.icon(context, e.getKey().icon(lit), lit ? Ui.MARK : Ui.TEXT));
         }
         if (song == null) return;
         if (!player.title.contentEquals(song.getText())) song.setText(player.title);

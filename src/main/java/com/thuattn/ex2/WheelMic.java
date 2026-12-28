@@ -52,15 +52,11 @@ final class WheelMic {
     private boolean listening;
     private boolean fourListening;
     private String fourError = "";
-    /** Trước mốc này là giá trị cũ, không phải lần bấm. */
-    private volatile long fourFrom = Long.MAX_VALUE;
     /** Mức nhạc lúc bắt đầu nhấn, để trả lại sau khi giữ nút âm lượng. */
     private int[] volume;
     private int misses;
-    private int checks;
     private String lastError = "";
     private String lastPhone = "";
-    private String lastProps = "";
 
     WheelMic(Context context, Handler worker, CarSource source, Commands commands, Logger logger) {
         this.context = context;
@@ -125,10 +121,9 @@ final class WheelMic {
                 }
             }
             if (!fourListening) {
-                fourFrom = Long.MAX_VALUE;
+                for (HoldKey h : holds.values()) h.expectReplay();
                 String error = four.listen(WheelStore.Key.ids(), onFour);
                 fourListening = error == null;
-                fourFrom = SystemClock.elapsedRealtime() + 1000;
                 String now = fourListening ? "Đã nghe 4 nút âm lượng và chuyển bài" : "Chưa nghe được 4 nút: " + error;
                 if (!now.equals(fourError)) logger.note(now);
                 fourError = now;
@@ -141,11 +136,6 @@ final class WheelMic {
             if (!p.detail.equals(lastPhone)) {
                 lastPhone = p.detail;
                 seen((p.connected ? "ĐANG NỐI " : "KHÔNG NỐI ") + p.detail);
-            }
-            if (checks++ % 3 == 0) {
-                String props = Phone.properties();
-                if (!props.equals(lastProps)) seen("thuộc tính:\n" + props);
-                lastProps = props;
             }
             worker.postDelayed(this, CHECK_MS);
         }
@@ -237,8 +227,8 @@ final class WheelMic {
         int v = (Integer) value;
         seen(k + "=" + v);
         final HoldKey h = holds.get(k);
-        // Lúc vừa đăng ký, xe gửi lại giá trị cũ của nút; "nhấn" khi đó không phải là đang nhấn.
-        if (SystemClock.elapsedRealtime() < fourFrom) return;
+        // Lúc vừa đăng ký, xe gửi lại giá trị cũ của nút, có khi chậm vài giây; "nhấn" khi đó không phải là đang nhấn.
+        if (h.replayed()) return;
         if (v == 1) {
             if (store.action(k) == WheelStore.NOTHING || !h.press(SystemClock.uptimeMillis())) return;
             if (k.volume()) worker.post(new Runnable() {
@@ -366,7 +356,7 @@ final class WheelMic {
     private void defrost() {
         worker.post(new Runnable() {
             @Override public void run() {
-                Boolean on = new Snapshot(source.readAll()).flag(Signals.DEFROST_FRONT);
+                Boolean on = new Snapshot(java.util.Collections.singletonMap(Signals.DEFROST_FRONT, source.read(Signals.DEFROST_FRONT))).flag(Signals.DEFROST_FRONT);
                 if (on == null) say("Chưa đọc được sấy kính");
                 else command(Commands.Kind.FRONT_DEFROST, on ? 0 : 1);
             }
@@ -419,6 +409,13 @@ final class WheelMic {
     private void obey(final String heard) {
         logger.note("NÓI (vô lăng): " + heard + " [" + voice.timing() + "]");
         final VoiceIntent intent = VoiceIntent.parse(heard);
+        if (intent.type == VoiceIntent.Type.UNKNOWN || intent.type == VoiceIntent.Type.MUSIC) {
+            String app = Apps.open(context, heard, true);
+            if (app != null) {
+                say(app);
+                return;
+            }
+        }
         if (intent.type == VoiceIntent.Type.UNKNOWN || intent.type == VoiceIntent.Type.CAMERA || intent.type == VoiceIntent.Type.COMMAND) {
             // Tên cài đặt, trang hay nút của app: màn hình chính làm, vì chỉ nó giữ các công tắc.
             ui.post(new Runnable() {
@@ -463,6 +460,7 @@ final class WheelMic {
                 BackgroundService.sync(context, memory);
             }
             @Override public Player player() { return Player.now(context); }
+            @Override public String bright(int percent, boolean step) { return BackgroundService.bright(context, percent, step); }
             @Override public void camera() { BackgroundService.camera(context); }
             @Override public String volume(int delta) {
                 CarSound c = new CarSound(context);
@@ -473,6 +471,11 @@ final class WheelMic {
                 }
             }
             @Override public void answer(String s) { say(s); }
+            @Override public void ask(String s) {
+                AskGoogle.ask(context, s, new AskGoogle.Said() {
+                    @Override public void answer(String a) { say(a); }
+                });
+            }
         });
     }
 
@@ -488,7 +491,8 @@ final class WheelMic {
                 return;
             }
         }
-        if (mine && a == null && !BackgroundService.reversing) {
+        // Câu hỏi thường thì trả lời luôn, không cần mở app.
+        if (mine && a == null && !BackgroundService.reversing && VoiceMatch.verb(heard) != VoiceMatch.NONE) {
             // Màn hình chính chưa chạy: mở nó rồi để nó làm theo câu nói.
             MainActivity.pendingSay = heard;
             MainActivity.pendingSayAt = android.os.SystemClock.elapsedRealtime();
@@ -516,7 +520,7 @@ final class WheelMic {
         ui.post(new Runnable() {
             @Override public void run() {
                 if (!running) return;
-                orb.show(s.startsWith("Chưa") || s.startsWith("Không") || s.startsWith("Lỗi") ? Orb.FAIL : Orb.DONE, s, 3000);
+                orb.show(s.startsWith("Chưa") || s.startsWith("Không") || s.startsWith("Lỗi") ? Orb.FAIL : Orb.DONE, s, Orb.time(s));
                 voice.say(s);
             }
         });

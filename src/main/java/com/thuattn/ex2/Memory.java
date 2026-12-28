@@ -31,6 +31,8 @@ final class Memory {
     void turnLinger(boolean v) { p.edit().putBoolean("turnLinger", v).apply(); }
     boolean recirc() { return p.getBoolean("recirc", false); }
     void recirc(boolean v) { p.edit().putBoolean("recirc", v).apply(); }
+    boolean recircStart() { return p.getBoolean("recircStart", true); }
+    void recircStart(boolean v) { p.edit().putBoolean("recircStart", v).apply(); }
     boolean doorPause() { return p.getBoolean("doorPause", false); }
     void doorPause(boolean v) { p.edit().putBoolean("doorPause", v).apply(); }
     boolean cap() { return p.getBoolean("cap", true); }
@@ -52,6 +54,9 @@ final class Memory {
     /** 20 tới 60, mỗi lần 5. */
     void nextCapPercent() { p.edit().putInt("capPercent", capPercent() >= 60 ? 20 : capPercent() + 5).apply(); }
     /** Phiên bản đã chụp các trang để kiểm tra giao diện. */
+    /** Đã nhắc phần còn thiếu một lần sau khi cài. */
+    boolean toldKit() { return p.getBoolean("toldKit", false); }
+    void toldKit(boolean v) { p.edit().putBoolean("toldKit", v).apply(); }
     int shot() { return p.getInt("shot", 0); }
     void shot(int v) { p.edit().putInt("shot", v).apply(); }
     /** Có việc nào cần theo dõi tín hiệu xe liên tục không. */
@@ -70,8 +75,12 @@ final class Memory {
     boolean wifi() { return p.getBoolean("wifi", true); }
     void wifi(boolean v) { p.edit().putBoolean("wifi", v).apply(); }
     /** Bật cờ không dây của app CarPlay gốc mỗi lần bật xe. */
-    boolean wireless() { return p.getBoolean("carplayWifi", false); }
-    void wireless(boolean v) { p.edit().putBoolean("carplayWifi", v).apply(); }
+    /** Từ 0.22.4 bật sẵn; khóa cũ "carplayWifi" tắt sẵn nên không dùng lại. */
+    boolean wireless() { return p.getBoolean("carplayKhongDay", true); }
+    void wireless(boolean v) { p.edit().putBoolean("carplayKhongDay", v).apply(); }
+    /** Câu nói không phải lệnh xe thì hỏi Google. */
+    boolean google() { return p.getBoolean("google", true); }
+    void google(boolean v) { p.edit().putBoolean("google", v).apply(); }
     /** Tự bật điều hòa khi lên xe, theo mức đã lưu. */
     boolean airStart() { return p.getBoolean("airStart", false); }
     void airStart(boolean v) { p.edit().putBoolean("airStart", v).apply(); }

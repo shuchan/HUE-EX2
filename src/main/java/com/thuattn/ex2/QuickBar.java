@@ -54,6 +54,9 @@ final class QuickBar {
         /** Chỉ hiện chữ, bấm không làm gì. */
         boolean info() { return ordinal() >= CLOCK.ordinal(); }
 
+        /** Như app điều hòa gốc: gió trong là mũi tên vòng trong xe, gió ngoài là mũi tên đi vào xe. */
+        String icon(boolean lit) { return this == RECIRC && !lit ? "fresh" : icon; }
+
         static Item of(String name) {
             for (Item i : values()) if (i.name().equals(name)) return i;
             return null;
@@ -325,7 +328,7 @@ final class QuickBar {
             boolean lit = c.item.radio() ? radioOn(context, c.item) : lit(c.item, s, on);
             if (Boolean.valueOf(lit).equals(c.icon.getTag())) continue;
             c.icon.setTag(lit);
-            c.icon.setImageDrawable(Ui.icon(context, c.item.icon, lit ? Ui.MARK : Ui.TEXT));
+            c.icon.setImageDrawable(Ui.icon(context, c.item.icon(lit), lit ? Ui.MARK : Ui.TEXT));
         }
     }
 

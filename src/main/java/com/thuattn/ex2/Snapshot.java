@@ -125,6 +125,21 @@ public final class Snapshot {
         return v == null ? null : Boolean.valueOf(v == 1);
     }
 
+    /** Số nửa giờ xe còn giữ điện khi rời xe: 0 tắt, -1 đang bật nhưng không rõ bao lâu, null không đọc được. */
+    public Integer linger() {
+        Double v = num(Signals.LINGER, 0, 0x201B0115);
+        if (v == null) return null;
+        int code = v.intValue() - 0x201B0100;
+        return v == 0 ? 0 : code == 2 ? 1 : code >= 4 && code <= 18 ? code - 2 : -1;
+    }
+
+    static String lingerName(Integer v) {
+        if (v == null) return NONE;
+        if (v == 0) return "Tắt";
+        if (v < 0) return "Đang bật";
+        return v == 1 ? "30 phút" : v / 2 + (v % 2 == 0 ? "" : ",5") + " giờ";
+    }
+
     /** Xe báo 1 = bật, 2 = tắt. */
     public Boolean aeb() {
         Double v = num(Signals.AEB, 1, 2);

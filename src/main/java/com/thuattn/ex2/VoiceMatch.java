@@ -9,7 +9,28 @@ final class VoiceMatch {
     private static final String[] FILLER = {"bat", "mo", "kich", "hoat", "tat", "dong", "ngat", "bo", "cho", "toi", "minh",
         "giup", "hay", "di", "nhe", "nha", "len", "lai", "trang", "muc", "che", "do", "tinh", "nang", "vao", "xem", "bam", "nut", "cai", "dat"};
 
+    private static final java.util.regex.Pattern OPEN = java.util.regex.Pattern.compile("^ (?:mo|bat|khoi dong|chay|vao) "
+        + "(?:(?:giup|cho|toi|minh|app|ung dung|phan mem) )*(.+?)(?: (?:len|di|nhe|nha|giup|cho|toi|minh|voi))* $");
+
     private VoiceMatch() { }
+
+    /** Vị trí app được gọi mở, -1 nếu không có. exact: đúng cả tên, "you tube" cũng là YouTube; không thì đủ các từ đã nói. */
+    static int app(String heard, List<String> names, boolean exact) {
+        java.util.regex.Matcher m = OPEN.matcher(VoiceIntent.plain(heard));
+        if (!m.find()) return -1;
+        String said = m.group(1);
+        for (int i = 0; i < names.size(); i++) {
+            if (VoiceIntent.plain(names.get(i)).replace(" ", "").equals(said.replace(" ", ""))) return i;
+        }
+        if (exact || said.length() < 3) return -1;
+        for (int i = 0; i < names.size(); i++) {
+            String n = VoiceIntent.plain(names.get(i));
+            boolean all = true;
+            for (String w : said.split(" ")) all &= n.contains(" " + w + " ");
+            if (all) return i;
+        }
+        return -1;
+    }
 
     /** Bật hay tắt, theo từ đầu câu. */
     static int verb(String heard) {
@@ -40,7 +61,8 @@ final class VoiceMatch {
         if (total == 0) return 0;
         int rest = 0;
         for (String w : h.trim().split(" ")) if (w.length() > 0 && !filler(w)) rest++;
-        if (total == 1) return found == 1 && rest == 1 ? 100 : 0;
+        // Nút tên "Mở", "Xem" không phải là thứ được gọi trong "mở Zalo".
+        if (total == 1) return found == 1 && rest == 1 && !filler(VoiceIntent.plain(name).trim()) ? 100 : 0;
         if (found < total && (total < 4 || found * 3 < total * 2)) return 0;
         // Khớp nhiều từ hơn thì thắng; câu thừa nhiều từ lạ thì kém hơn.
         return found * 100 + (found == total ? 50 : 0) - Math.max(0, rest - found) * 5;

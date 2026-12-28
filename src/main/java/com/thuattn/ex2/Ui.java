@@ -185,6 +185,8 @@ final class Ui {
         String raw;
         /** Tên bài hát: không dịch từng cụm. */
         boolean name;
+        /** Số to, đơn vị phía sau nhỏ lại. */
+        boolean unit;
 
         Words(Context c) { super(c); }
 
@@ -212,6 +214,12 @@ final class Ui {
                 if (s.equals(raw)) return;
                 raw = (String) s;
                 s = name ? Lang.exact(raw) : Lang.t(raw);
+                int at = unit ? raw.indexOf(' ') : -1;
+                if (at > 0) {
+                    android.text.SpannableString small = new android.text.SpannableString(raw);
+                    small.setSpan(new android.text.style.RelativeSizeSpan(0.4f), at, raw.length(), 0);
+                    s = small;
+                }
             }
             super.setText(s, type);
         }

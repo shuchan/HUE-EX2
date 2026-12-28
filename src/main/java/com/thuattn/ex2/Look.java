@@ -59,6 +59,30 @@ final class Look {
     void addNew() {
         add("co-ip", "IP");
         add("co-song", "BLUETOOTH", "HOTSPOT", "WIFI");
+        if (!p.getBoolean("co-carplay", false)) {
+            // Chưa sửa phím tắt thì danh sách mặc định đã có sẵn.
+            if (p.contains("phim-tat")) {
+                List<String> keys = slots("phim-tat", "");
+                for (String id : new String[]{"Mở CarPlay", "CarPlay không dây"}) if (!keys.contains(id) && keys.size() < 9) keys.add(id);
+                slots("phim-tat", keys);
+            }
+            p.edit().putBoolean("co-carplay", true).apply();
+        }
+        if (!p.getBoolean("doi-phim-tat", false)) {
+            // Hai nút này không còn ở Trang chủ; vẫn thêm lại được trong Sửa.
+            if (p.contains("phim-tat")) {
+                List<String> keys = slots("phim-tat", "");
+                String[][] swap = {{"Rời xe", "Sấy kính trước"}, {"Camera 360", "Tắt màn hình"}};
+                for (String[] s : swap) {
+                    int at = keys.indexOf(s[0]);
+                    if (at < 0) continue;
+                    if (keys.contains(s[1])) keys.remove(at);
+                    else keys.set(at, s[1]);
+                }
+                slots("phim-tat", keys);
+            }
+            p.edit().putBoolean("doi-phim-tat", true).apply();
+        }
         // Từ 0.22.3 chỗ của nút ngôi nhà ở thanh dưới là mũi tên ẩn thanh; nút HUE-EX2 đưa về màn hình chính.
         if (p.getBoolean("bo-nha", false)) return;
         List<String> bottom = icons(QuickBar.BOTTOM);

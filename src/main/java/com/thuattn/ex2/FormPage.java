@@ -82,11 +82,11 @@ final class FormPage {
     /** Tên mục, biểu tượng, màu ô. */
     private static final Object[][] BADGES = {
         {"Chế độ lái", "m_drive", BLUE}, {"Điều hòa", "m_climate", TEAL}, {"Cửa và kính", "m_door", ORANGE}, {"Camera", "m_camera", GRAY},
-        {"Ghi hình", "m_video", RED}, {"An toàn", "m_safety", GREEN}, {"Bộ chỉnh âm", "m_eq", PURPLE}, {"Nhạc và âm lượng", "m_music", PINK},
-        {"Sao lưu", "m_backup", BLUE}, {"Nút vô lăng", "m_wheel", GRAY}, {"Giọng đọc", "m_speech", ORANGE}, {"CarPlay", "m_phone", GREEN},
-        {"Hai app", "m_pair", BLUE}, {"Cài app", "m_install", PURPLE}, {"Quản lý app", "m_manage", GRAY}, {"Ngôn ngữ", "m_lang", BLUE}, {"Giao diện", "m_look", PINK}, {"Widget", "m_widget", BLUE},
-        {"Thanh trên, dưới", "m_bars", TEAL}, {"Cập nhật", "m_update", GREEN}, {"Bảo trì", "m_service", ORANGE}, {"Riêng tư", "m_privacy", BLUE},
-        {"Ủng hộ", "m_donate", PINK}, {"Giới thiệu", "m_info", GRAY}, {"Tín hiệu", "m_signal", PURPLE},
+        {"Ghi hình", "m_video", RED}, {"Bộ chỉnh âm", "m_eq", PURPLE}, {"Nhạc và âm lượng", "m_music", PINK},
+        {"Nút vô lăng", "m_wheel", GRAY}, {"Giọng đọc", "m_speech", ORANGE}, {"CarPlay", "m_phone", GREEN},
+        {"Hai app", "m_pair", BLUE}, {"Quản lý app", "m_manage", GRAY}, {"Giao diện", "m_look", PINK}, {"Widget", "m_widget", BLUE},
+        {"Thanh trên, dưới", "m_bars", TEAL}, {"Cập nhật", "m_update", GREEN}, {"Bảo trì", "m_service", ORANGE},
+        {"Giới thiệu", "m_info", GRAY}, {"Tín hiệu", "m_signal", PURPLE},
     };
 
     private android.graphics.drawable.Drawable badge(String sub) {
@@ -142,6 +142,20 @@ final class FormPage {
         rows.add(line);
         handles.add(null);
         return line;
+    }
+
+    /** Dòng vừa thêm chỉ hiện khi mục chính đang bật, cho menu ngắn. */
+    FormPage only(final Flag on) {
+        final View v = rows.get(rows.size() - 1);
+        final View line = body.getChildAt(body.indexOfChild(v) - 1);
+        updates.add(new Runnable() {
+            @Override public void run() {
+                int show = on.get() ? View.VISIBLE : View.GONE;
+                v.setVisibility(show);
+                line.setVisibility(show);
+            }
+        });
+        return this;
     }
 
     /** Dòng chỉ để đọc, vẫn tìm được bằng nút Tìm và giọng nói. */

@@ -39,7 +39,6 @@ public final class BackgroundService extends Service {
     private Memory memory;
     private long deadline;
     private int misses;
-    private int returnTo = -1;
     private SoundStore sounds;
     private SoundEngine engine;
     private CarEq carEq;
@@ -205,6 +204,11 @@ public final class BackgroundService extends Service {
                 });
                 return;
             }
+            if (pkg.equals(Phone.CARPLAY) && memory.wireless() && !Phone.look(BackgroundService.this).connected) {
+                // App gốc chỉ biết bảo cắm cáp; nối không dây xong thì CarPlay tự hiện.
+                note("Bật xe: chờ CarPlay không dây");
+                return;
+            }
             Intent i = Phone.open(BackgroundService.this, pkg);
             if (i == null) return;
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -255,7 +259,7 @@ public final class BackgroundService extends Service {
             c.stopService(i);
             return;
         }
-        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
+        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.recircStart() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -370,6 +374,21 @@ public final class BackgroundService extends Service {
         }
     };
 
+    private int recircPasses;
+    /** Kiểm hai lượt vì xe có thể tự đổi lại gió ngoài trong lúc khởi động. */
+    private final Runnable recircStart = new Runnable() {
+        @Override public void run() {
+            if (!memory.recircStart() || SystemClock.elapsedRealtime() > deadline) return;
+            Boolean on = new Snapshot(java.util.Collections.singletonMap(Signals.HVAC_RECIRC, source.read(Signals.HVAC_RECIRC))).flag(Signals.HVAC_RECIRC);
+            if (on == null) {
+                worker.postDelayed(this, 3000);
+                return;
+            }
+            if (!on) note("Bật xe, lấy gió trong: " + commands.send(Commands.Kind.RECIRC, 1));
+            if (++recircPasses < 2) worker.postDelayed(this, 12000);
+        }
+    };
+
     private int wirelessTries;
     /** iPhone thường nối Bluetooth sau khi xe bật vài chục giây, nên thử trong 2 phút. */
     private final Runnable wireless = new Runnable() {
@@ -392,6 +411,10 @@ public final class BackgroundService extends Service {
         worker.removeCallbacks(airStart);
         if (memory.airStart() && arrived(offAt, SystemClock.elapsedRealtime())) worker.postDelayed(airStart, 5000);
         deadline = SystemClock.elapsedRealtime() + WINDOW_MS;
+        worker.removeCallbacks(recircStart);
+        recircPasses = 0;
+        // Sau airStart để không tranh lệnh.
+        worker.postDelayed(recircStart, 6000);
         worker.post(new Runnable() {
             @Override public void run() {
                 // Kết nối cũ có thể đã chết khi đầu xe ngủ.
@@ -428,6 +451,7 @@ public final class BackgroundService extends Service {
     /** Đèn pha ở lần đọc trước; null thì đặt lại độ sáng ở lần đọc tới. */
     private Boolean lights;
     private int lightTurns;
+    private int rounds;
 
     /** Chỉ đổi khi đèn pha bật hoặc tắt, nên người lái vẫn chỉnh tay được ở giữa. */
     private void brightness() {
@@ -441,8 +465,18 @@ public final class BackgroundService extends Service {
         note("Đèn pha " + (on ? "bật" : "tắt") + ", độ sáng " + memory.brightness(on) + "%");
     }
 
-    static void bright(Context c, Memory m, boolean night) {
-        android.provider.Settings.System.putInt(c.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 255 * m.brightness(night) / 100);
+    static void bright(Context c, Memory m, boolean night) { bright(c, m.brightness(night)); }
+
+    static void bright(Context c, int percent) {
+        android.provider.Settings.System.putInt(c.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 255 * percent / 100);
+    }
+
+    /** Chỉnh bằng giọng nói. Dưới 5% thì gần như không thấy gì. */
+    static String bright(Context c, int percent, boolean step) {
+        if (step) percent += Math.round(android.provider.Settings.System.getInt(c.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128) / 2.55f);
+        percent = Math.max(5, Math.min(100, percent));
+        bright(c, percent);
+        return "Độ sáng " + percent + " phần trăm";
     }
 
     /** Mọi widget chỉ hiện ở màn hình chính, trừ khi người dùng chọn hiện trên mọi app. */
@@ -452,10 +486,12 @@ public final class BackgroundService extends Service {
 
     private void step() {
         Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
-        for (Signals s : new Signals[]{Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL}) m.put(s, source.read(s));
+        for (Signals s : new Signals[]{Signals.GEAR, Signals.SPEED_PANEL}) m.put(s, source.read(s));
+        if (Snapshot.NONE.equals(new Snapshot(m).gear())) m.put(Signals.GEAR_ALT, source.read(Signals.GEAR_ALT));
         if (memory.turn()) m.put(Signals.TURN_LEVER, source.read(Signals.TURN_LEVER));
         if (memory.recirc() || memory.fresh()) for (Signals s : new Signals[]{Signals.HVAC_POWER, Signals.HVAC_RECIRC}) m.put(s, source.read(s));
-        if (memory.doorPause()) for (Signals s : new Signals[]{Signals.DOOR_FL, Signals.DOOR_FR, Signals.DOOR_RL, Signals.DOOR_RR}) m.put(s, source.read(s));
+        // Khung của xe tốn CPU cho mỗi lần đọc; mở cửa trễ thêm chưa tới 1 giây không sao.
+        if (memory.doorPause() && rounds++ % 3 == 0) for (Signals s : new Signals[]{Signals.DOOR_FL, Signals.DOOR_FR, Signals.DOOR_RL, Signals.DOOR_RR}) m.put(s, source.read(s));
         if (memory.fresh()) for (Signals s : new Signals[]{Signals.WIN_FL, Signals.WIN_FR, Signals.WIN_RL, Signals.WIN_RR}) m.put(s, source.read(s));
         if (memory.doorVent()) for (Signals s : DoorVent.signals()) m.put(s, source.read(s));
         Snapshot s = new Snapshot(m);
@@ -483,7 +519,6 @@ public final class BackgroundService extends Service {
             @Override public void run() { bar.reversing(reverse); }
         });
         reversing = reverse;
-        Recorder.get(this).tick(reverse, s.kmh());
         if (reverse) {
             // Khi lùi, màn hình là của camera lùi: không trả lại app cũ đè lên.
             // Gỡ cả ô camera mở từ màn hình xem thử, không chỉ ô của dịch vụ.
@@ -496,8 +531,9 @@ public final class BackgroundService extends Service {
                 }
             });
             turn.reset();
-            returnTo = -1;
         }
+        // Sau khi đã gỡ mọi lớp nổi: dừng ghi có thể mất vài giây nếu USB chậm.
+        Recorder.get(this).tick(reverse, s.kmh());
         misses = s.kmh() == null ? misses + 1 : 0;
         if (misses >= 5) {
             source.close();
@@ -673,39 +709,22 @@ public final class BackgroundService extends Service {
 
     /** Bấm lần nữa thì đóng camera và về app trước đó. */
     private void wheelCamera() {
-        if (!cameraOnTop()) openCamera("Nút vô lăng");
-        else if (returnTo != -1) closeCamera("Nút vô lăng");
-        else startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        if (cameraOnTop()) closeCamera("Nút vô lăng");
+        else openCamera("Nút vô lăng");
     }
 
-    private boolean cameraOnTop() {
-        List<Tasks.Task> t = Tasks.list(this);
-        return !t.isEmpty() && t.get(0).pkg.equals(CAMERA);
-    }
+    /** Camera 360 do evsapp vẽ đè lên màn hình, không phải cửa sổ app, nên chỉ biết qua tín hiệu của xe. */
+    private boolean cameraOnTop() { return commands.cameraShown(); }
 
     private void openCamera(String why) {
-        List<Tasks.Task> t = Tasks.list(this);
-        // Camera đang mở sẵn thì giữ nguyên app cần trả lại.
-        if (t.isEmpty()) returnTo = -1;
-        else if (!t.get(0).pkg.equals(CAMERA)) returnTo = t.get(0).id;
         camera(this);
         note(why + ", mở camera");
-        // Camera 360 do bộ xử lý camera tự vẽ, không phải cửa sổ app; ghi tín hiệu để tìm cách nhận biết và đóng.
-        final String before = avm();
-        worker.postDelayed(new Runnable() {
-            @Override public void run() { note("Tín hiệu camera 360: " + before + " -> " + avm()); }
-        }, 2000);
     }
 
-    private String avm() { return source.read(Signals.AVM_SWITCH).raw + "/" + source.read(Signals.AVM_SHOW).raw; }
-
-    /** Trả lại app trước đó, trừ khi xe hoặc người lái đã tự chuyển màn hình. */
+    /** Ở số R thì hình là của camera lùi, không được đóng. App bên dưới không đổi nên đóng xong là thấy lại ngay. */
     private void closeCamera(String why) {
-        List<Tasks.Task> t = Tasks.list(this);
-        boolean showing = !t.isEmpty() && t.get(0).pkg.equals(CAMERA);
-        if (showing && returnTo != -1) Tasks.front(this, returnTo);
-        note(why + ", camera " + (showing ? "còn mở, trả lại app trước" : "để xe tự đóng"));
-        returnTo = -1;
+        if (reversing || !cameraOnTop()) return;
+        note(why + ", đóng camera" + (commands.closeCamera() ? "" : ": xe không đóng"));
     }
 
     private Notification notification() {

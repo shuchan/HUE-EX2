@@ -10,8 +10,12 @@ final class Talk {
         String preset(int i);
         void camera();
         String volume(int delta);
+        /** Phần trăm; step thì cộng thêm vào mức đang có. */
+        String bright(int percent, boolean step);
         Player player();
         void answer(String s);
+        /** Câu không phải lệnh xe. */
+        void ask(String heard);
     }
 
     static final String NOT_PARKED = "Chưa làm được. Xe phải ở số P và đứng yên";
@@ -34,16 +38,18 @@ final class Talk {
             case REAR_DEFROST: return v == 1 ? "Đã bật sấy kính sau" : "Đã tắt sấy kính sau";
             case AUTO_HOLD: return v == 1 ? "Đã bật giữ phanh tự động" : "Đã tắt giữ phanh tự động";
             case WIRELESS: return v == 1 ? "Đã bật sạc không dây" : "Đã tắt sạc không dây";
+            case AMBIENT: return v == 1 ? "Đã bật đèn viền" : "Đã tắt đèn viền";
             case AEB: return v == 1 ? "Đã bật phanh khẩn cấp" : "Đã tắt phanh khẩn cấp";
             case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR:
                 return v == 0 ? "Đã đóng kính" : v == 100 ? "Đã hạ kính" : "Đã hé kính";
+            case LINGER: return v == 0 ? "Đã tắt chờ khi rời xe" : "Đã bật chờ khi rời xe " + Snapshot.lingerName(v);
             default: return "Xong";
         }
     }
 
     static boolean needsConfirm(VoiceIntent v) {
         return v.type == VoiceIntent.Type.LEAVE || v.type == VoiceIntent.Type.COMMAND
-            && (v.kind == Commands.Kind.HOOD || v.kind == Commands.Kind.TRUNK || v.kind.window());
+            && (v.kind == Commands.Kind.HOOD || v.kind == Commands.Kind.TRUNK || v.kind.window() || v.kind == Commands.Kind.LINGER && v.value > 0);
     }
 
     static void obey(String heard, VoiceIntent v, Snapshot car, Host h) {
@@ -70,6 +76,8 @@ final class Talk {
             case ASK_OPEN: h.answer(open(car)); break;
             case CAMERA: h.camera(); break;
             case VOLUME: h.answer(h.volume(v.value)); break;
+            case BRIGHT: h.answer(h.bright(v.value, false)); break;
+            case BRIGHT_STEP: h.answer(h.bright(v.value, true)); break;
             case MUSIC:
                 Player p = h.player();
                 if (!p.usable()) {
@@ -83,7 +91,7 @@ final class Talk {
                 }
                 break;
             case UNSUPPORTED: h.answer("Xe không cho đóng cốp bằng lệnh"); break;
-            default: h.answer("Chưa hiểu: " + heard); break;
+            default: h.ask(heard); break;
         }
     }
 

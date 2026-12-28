@@ -107,19 +107,25 @@ final class Updater {
      * Giao file APK cho hệ thống cài, không hỏi lại (cần quyền INSTALL_PACKAGES của app ký platform).
      * Kết quả gửi về broadcast DONE. Chạy trên luồng nền.
      */
-    static void installFile(Context c, File f) throws IOException {
+    static void installFile(Context c, File f) throws IOException { installFiles(c, java.util.Collections.singletonList(f)); }
+
+    /** Một app gồm nhiều file (base.apk và split_*.apk) thì cài chung một lần. */
+    static void installFiles(Context c, java.util.List<File> files) throws IOException {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
         PackageInstaller.Session s = pi.openSession(id);
         try {
-            OutputStream o = s.openWrite("apk", 0, f.length());
-            InputStream in = new FileInputStream(f);
-            try {
-                copy(in, o, MAX_BYTES);
-                s.fsync(o);
-            } finally {
-                in.close();
-                o.close();
+            for (int i = 0; i < files.size(); i++) {
+                File f = files.get(i);
+                OutputStream o = s.openWrite("apk" + i, 0, f.length());
+                InputStream in = new FileInputStream(f);
+                try {
+                    copy(in, o, f.length());
+                    s.fsync(o);
+                } finally {
+                    in.close();
+                    o.close();
+                }
             }
             Intent done = new Intent(DONE).setPackage(c.getPackageName());
             s.commit(PendingIntent.getBroadcast(c, id, done, 0).getIntentSender());

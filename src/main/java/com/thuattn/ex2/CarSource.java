@@ -18,7 +18,7 @@ public final class CarSource {
     private Object car;
     private volatile Object callback;
     private Object manager;
-    private Method get;
+    private Method get, valueOf, statusOf;
     private boolean typed;
     private int deadRounds;
     private volatile String status = "Chưa kết nối xe";
@@ -46,6 +46,27 @@ public final class CarSource {
             if (deadRounds >= DEAD_LIMIT) close();
         }
         return out;
+    }
+
+    /** Tín hiệu đổi chậm hoặc chỉ để dò lỗi. */
+    private static final java.util.Set<Signals> SLOW = java.util.EnumSet.of(Signals.SOC_ALT, Signals.SPEED, Signals.ODO, Signals.IGNITION,
+        Signals.TEMP_OUT_ALT, Signals.DRIVE_MODE_ALT, Signals.AUX_BATTERY, Signals.HVAC_TEMP, Signals.HVAC_POWER_ALT, Signals.HVAC_FAN_ALT,
+        Signals.HVAC_TEMP_ALT, Signals.WIN_FL_ALT, Signals.CHARGE_STATE, Signals.PLUG_STATE, Signals.CHARGE_AMP, Signals.CHARGE_VOLT,
+        Signals.CHARGE_ETA, Signals.CHARGE_FUNC, Signals.CHARGE_AC_KW, Signals.CHARGE_DC_KW, Signals.GRID_AMP, Signals.GRID_VOLT,
+        Signals.CHARGE_LIMIT, Signals.HEADLIGHTS, Signals.AVM_SWITCH, Signals.AVM_SHOW, Signals.TIRE_FL, Signals.TIRE_FR, Signals.TIRE_RL, Signals.TIRE_RR);
+
+    /** Như readAll nhưng tín hiệu chậm chỉ đọc lại một phần năm mỗi lượt: khung của xe ghi 3 dòng nhật ký cho mỗi lần đọc, đọc hết rất tốn CPU. */
+    Map<Signals, Reading> readSome(Map<Signals, Reading> before, int turn) {
+        if (before == null || manager == null) return readAll();
+        Map<Signals, Reading> out = new EnumMap<Signals, Reading>(before);
+        boolean any = false;
+        for (Signals s : Signals.values()) {
+            if (SLOW.contains(s) && s.ordinal() % 5 != turn % 5) continue;
+            Reading r = read(s);
+            any |= r.ok;
+            out.put(s, r);
+        }
+        return any ? out : readAll();
     }
 
     private boolean connect() {
@@ -84,13 +105,17 @@ public final class CarSource {
             Object p = typed ? get.invoke(manager, typeOf(s.id), s.id, s.area)
                              : get.invoke(manager, s.id, s.area);
             if (p == null) return Reading.error("không có giá trị");
-            Object v = p.getClass().getMethod("getValue").invoke(p);
-            int st = 0;
-            try {
-                st = ((Number) p.getClass().getMethod("getStatus").invoke(p)).intValue();
-            } catch (NoSuchMethodException ignored) {
-                // Bản android.car cũ không có status.
+            if (valueOf == null || valueOf.getDeclaringClass() != p.getClass()) {
+                valueOf = p.getClass().getMethod("getValue");
+                statusOf = null;
+                try {
+                    statusOf = p.getClass().getMethod("getStatus");
+                } catch (NoSuchMethodException ignored) {
+                    // Bản android.car cũ không có status.
+                }
             }
+            Object v = valueOf.invoke(p);
+            int st = statusOf == null ? 0 : ((Number) statusOf.invoke(p)).intValue();
             return Reading.of(v, st, s.live3);
         } catch (Throwable t) {
             return Reading.error(reason(t));

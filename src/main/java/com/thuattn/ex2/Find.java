@@ -27,7 +27,23 @@ final class Find {
     /** File trong Download, thư mục gốc của bộ nhớ và các ổ USB (/storage/*). Chạy trên luồng nền. */
     static List<File> apks(File internal) { return files(internal, ".apk"); }
 
-    static List<File> files(File internal, String... ends) {
+    static List<File> files(File internal, String... ends) { return in(roots(internal), ends); }
+
+    /** Như files, thêm hai lớp thư mục con để thấy bộ cài chép nguyên thư mục. */
+    static List<File> deep(File internal, String... ends) {
+        List<File> dirs = roots(internal);
+        int from = 0;
+        for (int level = 0; level < 2; level++) {
+            int to = dirs.size();
+            for (; from < to; from++) {
+                File[] fs = dirs.get(from).listFiles();
+                if (fs != null) for (File f : fs) if (f.isDirectory() && !f.getName().equals("Android") && !dirs.contains(f)) dirs.add(f);
+            }
+        }
+        return in(dirs, ends);
+    }
+
+    private static List<File> roots(File internal) {
         List<File> roots = new ArrayList<File>();
         roots.add(internal);
         roots.add(new File(internal, "Download"));
@@ -37,6 +53,10 @@ final class Find {
             roots.add(m);
             roots.add(new File(m, "Download"));
         }
+        return roots;
+    }
+
+    private static List<File> in(List<File> roots, String... ends) {
         List<File> out = new ArrayList<File>();
         for (File r : roots) {
             File[] fs = r.listFiles();

@@ -58,7 +58,7 @@ final class Voice {
             }
         }
         if (service == null) {
-            out.failed("Đầu xe không có dịch vụ nhận giọng nói");
+            out.failed("Thiếu app Google. Vào Ứng dụng › Quản lý app");
             return;
         }
         current = this;
@@ -119,6 +119,7 @@ final class Voice {
             }
         });
         // Tạm ngắt nhạc để micro không nghe nhầm.
+        AskGoogle.warm(context);
         audio.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
         recognizer.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)

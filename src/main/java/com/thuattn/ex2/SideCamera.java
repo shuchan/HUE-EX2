@@ -29,7 +29,7 @@ final class SideCamera {
     private static final int OVERLAY = 2038;
     private static final int WIDTH = 1920;
     private static final int HEIGHT = 800;
-    private static final long WAIT_MS = 3500;
+    private static final long WAIT_MS = 7000;
     static final String[] CELLS = {"trên trái", "trên phải", "dưới trái", "dưới phải"};
     private static SideCamera one;
     /** Ô camera đang mở: bộ ghi hình dùng chung khung "dvr" nên lúc này không có hình. */
@@ -107,7 +107,7 @@ final class SideCamera {
                 attaching = true;
                 cam.post(new Runnable() {
                     @Override public void run() {
-                        final String error = attach(mine);
+                        final String error = CameraLink.attach(context, mine, false);
                         attaching = false;
                         if (error == null) return;
                         ui.post(new Runnable() {
@@ -146,7 +146,7 @@ final class SideCamera {
             @Override public void run() {
                 if (view != f || picture) return;
                 hide();
-                current.done(false, "không có hình sau 3,5 giây");
+                current.done(false, "không có hình sau 7 giây");
             }
         }, WAIT_MS);
     }
@@ -191,16 +191,32 @@ final class SideCamera {
         surface = null;
         // Nhả sau khi lần nối đang chạy (nếu có) xong, cùng luồng camera.
         if (s != null) cam.post(new Runnable() {
-            @Override public void run() { s.release(); }
+            @Override public void run() {
+                CameraLink.stop(s);
+                s.release();
+            }
         });
         // Trả khung "dvr" lại cho bộ ghi hình nếu đang ghi.
         Recorder.get(context).attachAgain();
     }
 
+    private static IBinder service() throws Exception {
+        return (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, SERVICE);
+    }
+
+    /** Tiến trình này gọi thẳng dịch vụ camera được không. */
+    static boolean visible() {
+        try {
+            return service() != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** null nếu dịch vụ nhận khung hình. */
     static String attach(Surface s) {
         try {
-            IBinder service = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, SERVICE);
+            IBinder service = service();
             if (service == null) return "đầu xe không cho app dùng camera trực tiếp";
             IBinder producer = producer(s);
             if (producer == null) return "không tạo được khung nhận hình";

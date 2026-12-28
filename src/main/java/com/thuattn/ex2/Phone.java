@@ -6,10 +6,7 @@ import android.content.Context;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.util.List;
-import java.util.Locale;
 import java.util.TreeSet;
 
 /** Nhận biết CarPlay hoặc Android Auto đang dùng: có màn hình của app chiếu, hoặc app chiếu đang phát nhạc. */
@@ -93,29 +90,5 @@ final class Phone {
         if (i == null) return "Xe chưa cài " + name(pkg);
         c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         return "Đã khởi động lại " + name(pkg) + ". Nếu điện thoại chưa nối lại, rút cáp cắm lại";
-    }
-
-    /** Thuộc tính hệ thống có tên liên quan, để tìm dấu hiệu kết nối chắc chắn hơn. Giá trị dài bị lược bỏ. */
-    static String properties() {
-        StringBuilder b = new StringBuilder();
-        Process p = null;
-        try {
-            p = Runtime.getRuntime().exec("getprop");
-            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"));
-            String line;
-            while ((line = r.readLine()) != null) {
-                String s = line.toLowerCase(Locale.ROOT);
-                if (!s.contains("carplay") && !s.contains("aauto") && !s.contains("njda")) continue;
-                int at = line.indexOf("]: [");
-                if (at < 0) continue;
-                String v = line.substring(at + 4);
-                b.append(line.substring(1, at)).append('=').append(v.length() > 13 ? "(dài)" : v.replace("]", "")).append('\n');
-            }
-        } catch (java.io.IOException e) {
-            return "getprop: " + e;
-        } finally {
-            if (p != null) p.destroy();
-        }
-        return b.toString();
     }
 }

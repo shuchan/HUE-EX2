@@ -5,10 +5,12 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.Binder;
+import android.os.Bundle;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Cho máy tính hỏi qua adb xem xe có đang đỗ không trước khi cài bản mới. Chỉ đọc. */
+/** Cho máy tính hỏi qua adb xem xe có đang đỗ không trước khi cài bản mới, và trao khung nhận hình cho phần hỗ trợ camera. */
 public final class StateProvider extends ContentProvider {
     private CarSource source;
 
@@ -25,6 +27,12 @@ public final class StateProvider extends ContentProvider {
         MatrixCursor c = new MatrixCursor(new String[]{"parked"});
         c.addRow(new Object[]{new Snapshot(m).parked() ? 1 : 0});
         return c;
+    }
+
+    @Override public Bundle call(String method, String arg, Bundle extras) {
+        // Hệ thống không kiểm tra quyền của call như với query.
+        if (Binder.getCallingUid() != 0) throw new SecurityException("chỉ dành cho root");
+        return CameraLink.FRAME.equals(method) ? CameraLink.give() : null;
     }
 
     @Override public String getType(Uri uri) { return null; }

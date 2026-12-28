@@ -33,6 +33,9 @@ public enum Signals {
     DEFROST_REAR("Sấy kính sau", 354419988, 2),
     AUTO_HOLD("Auto Hold", 0x2140208B, 0),
     WIRELESS("Sạc không dây", 0x214020C7, 0),
+    /** Hai mã của app cài đặt gốc 1121, đã đọc trên xe 28/12/2026. */
+    AMBIENT("Đèn viền", 0x21051000, 0),
+    LINGER("Chờ khi rời xe", 0x201B0100, 0),
     AEB("Phanh khẩn cấp (AEB)", 0x2140403A, 0),
     HVAC_POWER_ALT("Điều hòa bật (dự phòng)", 0x2140A625, 0),
     HVAC_FAN_ALT("Mức quạt (dự phòng)", 0x2140101F, 0),
@@ -64,7 +67,8 @@ public enum Signals {
     HEADLIGHTS("Đèn pha", 0x11400E00, 0, true),
     TURN_LEVER("Cần xi nhan", 0x2140A205, 0, true),
     AVM_SWITCH("Lệnh camera 360 (thô)", 0x2140A654, 0),
-    AVM_SHOW("Camera 360 đang hiện (thô)", 0x2140A668, 0),
+    /** 1 = đang hiện, 3 = đã tắt; đã đối chiếu 29/12/2026. */
+    AVM_SHOW("Camera 360 đang hiện (thô)", 0x2140A668, 0, true),
     TIRE_FL("Lốp trước trái (thô)", 557884502, 0),
     TIRE_FR("Lốp trước phải (thô)", 557884503, 0),
     TIRE_RL("Lốp sau trái (thô)", 557884504, 0),
