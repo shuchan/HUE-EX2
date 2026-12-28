@@ -1,11 +1,11 @@
-# HUE-EX2 0.21.0
+# HUE-EX2 0.22.0
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
 > App không chính thức, không liên quan tới Geely hay nhà phân phối. Được viết và thử nghiệm trên Geely EX2 Max, phần mềm đầu xe 1121; xe đời khác có thể không tương thích. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.
 
 ## Tính năng
-- Trang chủ: số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài, ắc quy 12V, hình xe báo cửa, kính, cốp đang mở; mở cốp trước và sau; phím tắt tự thêm, xóa, xếp
+- Trang chủ: số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài, ắc quy 12V, hình xe báo cửa, kính, cốp đang mở, chạm vào nắp trước hoặc cốp sau trên hình để mở; phím tắt tự thêm, xóa, xếp
 - Giao diện tiếng Việt và tiếng Anh (Cài đặt › Ngôn ngữ); lệnh giọng nói bằng tiếng Việt
 - Điều hòa, hướng gió, sấy kính, tự bật khi lên xe với mức riêng cho trời nóng và trời lạnh; chế độ lái và phanh tái sinh, nhớ chế độ mỗi lần bật xe
 - Cửa, cốp, hạ hoặc đóng từng kính, "rời xe" một chạm
@@ -14,12 +14,12 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - CarPlay và Android Auto: mở, khởi động lại khi bị đen màn hình, tự mở khi bật xe; Wi-Fi tự bật để nối không dây
 - EQ cho nhạc CarPlay, giới hạn âm lượng khi khởi động, dừng nhạc khi mở cửa
 - Nút vô lăng (bấm 1 lần, 2 lần, giữ), trợ lý giọng nói tiếng Việt, giọng đọc
-- Hai app cạnh nhau (lưu 6 cặp, chỉnh tỉ lệ), tự mở app khi bật xe, mở, dừng, gỡ app cài thêm
-- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB, khóa màn hình cho trẻ em, widget điều hòa, tốc độ gió, âm lượng, phát nhạc trên màn hình chính, thanh trên và thanh dưới tự chọn icon (thay thanh gốc của xe, tắt được), giao diện sáng tối
+- Hai app cạnh nhau (lưu 6 cặp, chỉnh tỉ lệ, dùng được với SmartTube), tự mở app khi bật xe, mở, dừng, gỡ app cài thêm
+- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB, khóa màn hình cho trẻ em, widget điều hòa, tốc độ gió, âm lượng, phát nhạc trên màn hình chính, thanh trên và thanh dưới tự chọn icon (thay thanh gốc của xe, tắt được), giao diện sáng và tối (đen hẳn kiểu OLED)
 - Tìm chức năng bằng chữ không dấu, cài app từ file APK trên USB
 - Tự cập nhật từ GitHub, chỉ cài khi xe ở số P
 - Sao lưu mọi cài đặt ra USB, lấy lại sau khi khôi phục xuất xưởng
-- Đổi màu nút; chế độ xưởng ẩn app trước khi mang xe đi bảo dưỡng
+- Màu nút theo màu xe: xám, be, hồng, ghi, đen, trắng, xanh lá, xanh dương; chế độ xưởng ẩn app trước khi mang xe đi bảo dưỡng
 
 ## Quyền riêng tư
 HUE-EX2 không thu thập, không bán và không gửi dữ liệu xe hay thông tin người dùng cho bất kỳ ai, kể cả tác giả. Cài đặt, bản sao lưu và nhật ký chỉ nằm trên đầu xe và USB bạn cắm, gỡ app là xóa hết. Kết nối mạng duy nhất là hỏi GitHub xem có bản mới (tắt được). Giọng nói do dịch vụ nhận giọng nói có sẵn trên đầu xe xử lý; app không ghi âm.

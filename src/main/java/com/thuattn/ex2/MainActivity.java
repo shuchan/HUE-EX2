@@ -178,7 +178,7 @@ public final class MainActivity extends Activity {
         }
         worker.post(new Runnable() {
             @Override public void run() {
-                String text = "HUE-EX2 0.21.0 " + stamp("yyyy-MM-dd HH:mm:ss") + "\n" + AudioProbe.run(getApplicationContext());
+                String text = "HUE-EX2 0.22.0 " + stamp("yyyy-MM-dd HH:mm:ss") + "\n" + AudioProbe.run(getApplicationContext());
                 try {
                     save(new File(logDir(), "am-thanh.txt"), text);
                 } catch (IOException e) {
@@ -280,7 +280,7 @@ public final class MainActivity extends Activity {
         find.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { search(); }
         });
-        View mic = Ui.round(this, "m_mic", "Nói", Ui.ACCENT, Ui.BG);
+        View mic = Ui.round(this, "m_mic", "Nói", Ui.ACCENT, Ui.ON);
         mic.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { listen(); }
         });
@@ -297,7 +297,7 @@ public final class MainActivity extends Activity {
         status = text("Đang kết nối xe", 20, Ui.MUTED, false);
         status.setSingleLine();
         line.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
-        result = text("", 22, Ui.ACCENT, true);
+        result = text("", 22, Ui.MARK, true);
         result.setSingleLine();
         line.addView(result);
         root.addView(line, new LinearLayout.LayoutParams(-1, dp(40)));
@@ -384,11 +384,10 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Giao diện tiếng Anh (Cài đặt › Ngôn ngữ). Sao lưu mọi cài đặt ra USB và lấy lại sau khi khôi phục xuất xưởng. "
-        + "Tự mở app bất kỳ khi bật xe. Lưu 6 cặp app và chỉnh tỉ lệ chia màn hình. Trang Quản lý app: mở, dừng, gỡ app cài thêm. "
-        + "Điều hòa khi lên xe có mức riêng cho trời nóng và trời lạnh. Độ sáng màn hình theo đèn pha. Tắt màn hình tạm thời. "
-        + "Video ghi hình kèm ngày giờ và tốc độ, danh sách video có ảnh xem trước. Đổi hình nền từ ảnh trong USB. "
-        + "Wi-Fi tự bật ngay sau khi cài app. Giao diện mới kiểu iOS và Windows 11.";
+    private static final String NEWS = "Trang chủ mới: hình xe nhìn từ phía sau, chạm vào nắp trước hoặc cốp sau ngay trên hình để mở. "
+        + "Hai app: mở video YouTube (SmartTube) không còn mất app bên cạnh. Thanh trên và thanh dưới không nháy khi bật tắt cài đặt. "
+        + "Giao diện tối đen hẳn như màn hình OLED. Màu nút theo màu xe: xám, be, hồng, ghi, đen, trắng, xanh lá, xanh dương. "
+        + "Icon camera 360 giống bản gốc của xe, icon app không còn bị méo.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -396,27 +395,29 @@ public final class MainActivity extends Activity {
         car.setPadding(dp(24), dp(16), dp(24), dp(16));
         LinearLayout body = new LinearLayout(this);
         body.setGravity(Gravity.CENTER_VERTICAL);
-        carView = new CarView(this);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(480), -1);
-        cp.rightMargin = dp(28);
+        carView = new CarView(this, new CarView.Listener() {
+            @Override public void open(boolean rear) {
+                Button b = rear ? trunk : hood;
+                if (b.isEnabled()) b.performClick();
+                else set(result, last != null && Boolean.TRUE.equals(last.isOpen(rear ? Signals.TRUNK : Signals.HOOD))
+                    ? (rear ? "Cốp sau đang mở" : "Cốp trước đang mở") : "Chỉ mở cốp được khi xe đứng yên ở số P");
+            }
+        });
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -1, 1);
+        cp.rightMargin = dp(20);
         body.addView(carView, cp);
         LinearLayout facts = column();
         fact(facts, "Ngoài trời", 4);
         fact(facts, "Ắc quy 12V", 5);
         fact(facts, "Cửa", 6);
         fact(facts, "Kính", 7);
-        body.addView(facts, new LinearLayout.LayoutParams(0, -2, 1));
+        body.addView(facts, new LinearLayout.LayoutParams(dp(280), -2));
         car.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout open = new LinearLayout(this);
         note(open, 6);
         open.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         note(open, 7);
         car.addView(open);
-        // Đầu xe nằm bên trái ảnh nên cốp trước ở bên trái.
-        LinearLayout keys = new LinearLayout(this);
-        side(copy(keys, "Mở cốp trước", hood), "hood");
-        side(copy(keys, "Mở cốp sau", trunk), "trunk");
-        car.addView(keys);
 
         LinearLayout modes = panel();
         modes.setPadding(dp(20), dp(12), dp(20), dp(16));
@@ -424,7 +425,7 @@ public final class MainActivity extends Activity {
         modes(modes, "Phanh tái sinh", "regen", regen, new String[]{"regen", "regen", "regen"});
 
         // Hai cột bằng nhau, hai thẻ dưới cao bằng nhau nên các mép thẳng hàng.
-        View[][] cards = {{car, modes}, {to(driveCard(), DRIVE), shortcutCard()}};
+        View[][] cards = {{to(driveCard(), DRIVE), modes}, {car, shortcutCard()}};
         for (View[] c : cards) {
             LinearLayout side = column();
             side.addView(c[0], fillDown());
@@ -448,23 +449,6 @@ public final class MainActivity extends Activity {
         c.addView(text(name, 20, Ui.MUTED, false), new LinearLayout.LayoutParams(0, -2, 1));
         value(c, i, 24);
         list.addView(c, new LinearLayout.LayoutParams(-1, dp(58)));
-    }
-
-    /** Nút có biểu tượng bên trái chữ, cả hai nằm giữa. */
-    private void side(Button b, String icon) {
-        Drawable d = Ui.icon(this, icon, Ui.TEXT);
-        d.setBounds(0, 0, dp(30), dp(30));
-        android.text.SpannableString s = new android.text.SpannableString("   " + b.getText());
-        s.setSpan(new android.text.style.ImageSpan(d) {
-            @Override public void draw(android.graphics.Canvas c, CharSequence t, int from, int to, float x, int top, int y, int bottom, android.graphics.Paint p) {
-                c.save();
-                c.translate(x, y + (p.ascent() + p.descent() - getDrawable().getBounds().height()) / 2f);
-                getDrawable().draw(c);
-                c.restore();
-            }
-        }, 0, 1, 0);
-        b.setText(s);
-        b.getLayoutParams().height = dp(72);
     }
 
     private View driveCard() {
@@ -500,7 +484,7 @@ public final class MainActivity extends Activity {
         charge.setGravity(Gravity.CENTER_VERTICAL);
         charge.addView(text("Pin", 20, Ui.MUTED, false), new LinearLayout.LayoutParams(0, -2, 1));
         value(charge, 0, 26);
-        values[0].setTextColor(Ui.ACCENT);
+        values[0].setTextColor(Ui.MARK);
         go.addView(charge);
         bar = new Ui.Bar(this);
         go.addView(bar, new LinearLayout.LayoutParams(-1, dp(14)));
@@ -1990,7 +1974,7 @@ public final class MainActivity extends Activity {
                 if (!Find.matches(q, name) && !Find.matches(q, Lang.t(name))) continue;
                 n++;
                 final int page = FIRST[t] + k;
-                TextView v = text("Trang " + name, 24, Ui.ACCENT, false);
+                TextView v = text("Trang " + name, 24, Ui.MARK, false);
                 v.setPadding(dp(20), dp(14), dp(20), dp(14));
                 v.setBackground(Ui.shape(this, Ui.BUTTON, Ui.RADIUS));
                 v.setOnClickListener(new View.OnClickListener() {
@@ -2218,7 +2202,7 @@ public final class MainActivity extends Activity {
 
     private View aboutPage() {
         return form(6, 5)
-            .action("Phiên bản", "Bấm để xem có gì mới.", label("0.21.0"), new Runnable() {
+            .action("Phiên bản", "Bấm để xem có gì mới.", label("0.22.0"), new Runnable() {
                 @Override public void run() { dialog("Có gì mới trong " + updater.current(), NEWS, null, null); }
             })
             .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
@@ -2290,7 +2274,7 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < tabs.length; i++) {
             boolean on = n >= FIRST[i] && (i + 1 == FIRST.length || n < FIRST[i + 1]);
             tabs[i].setTextColor(on ? Ui.TEXT : Ui.MUTED);
-            tabs[i].getCompoundDrawables()[1].setTint(on ? Ui.ACCENT : Ui.MUTED);
+            tabs[i].getCompoundDrawables()[1].setTint(on ? Ui.MARK : Ui.MUTED);
             ((GradientDrawable) tabs[i].getBackground()).setColor(on ? Ui.BUTTON : Ui.CARD);
         }
         sound.visible(n == EQ && active);
@@ -2877,11 +2861,11 @@ public final class MainActivity extends Activity {
         paint(wireless, last.wireless(), !busy);
         for (int i = 0; i < GEARS.length; i++) {
             boolean here = GEARS[i].equals(last.gear());
-            gears[i].setTextColor(here ? Ui.BG : Ui.MUTED);
-            ((GradientDrawable) gears[i].getBackground()).setColor(here ? Ui.ACCENT : Ui.BUTTON);
+            gears[i].setTextColor(here ? Ui.ON : Ui.MUTED);
+            Ui.fill(gears[i], here);
         }
         bar.percent(last.socValue());
-        carView.show(last);
+        carView.show(last, hood.isEnabled(), trunk.isEnabled());
         for (Button[] c : copies) paint(c[0], Boolean.valueOf(Boolean.TRUE.equals(c[1].getTag())), c[1].isEnabled());
         refreshForms();
     }
@@ -2894,10 +2878,10 @@ public final class MainActivity extends Activity {
         b.setTag(lit);
         b.setEnabled(enabled && on != null);
         b.setAlpha(b.isEnabled() ? 1f : 0.5f);
-        b.setTextColor(lit ? Ui.BG : Ui.TEXT);
+        b.setTextColor(lit ? Ui.ON : Ui.TEXT);
         Drawable icon = b.getCompoundDrawables()[1];
-        if (icon != null) icon.setTint(lit ? Ui.BG : Ui.TEXT);
-        ((GradientDrawable) b.getBackground()).setColor(lit ? Ui.ACCENT : Ui.BUTTON);
+        if (icon != null) icon.setTint(lit ? Ui.ON : Ui.TEXT);
+        Ui.fill(b, lit);
     }
 
     private Button control(LinearLayout line, String s) {
@@ -2998,7 +2982,7 @@ public final class MainActivity extends Activity {
     }
 
     private void write(File f) throws IOException {
-        String head = "HUE-EX2 0.21.0\n" + stamp("yyyy-MM-dd HH:mm:ss")
+        String head = "HUE-EX2 0.22.0\n" + stamp("yyyy-MM-dd HH:mm:ss")
             + "\nModel: " + Build.MODEL + "\nBản phần mềm: " + Build.DISPLAY
             + "\nFingerprint: " + Build.FINGERPRINT + "\nAndroid: " + Build.VERSION.RELEASE
             + "\nKết nối: " + source.status();
@@ -3035,8 +3019,8 @@ public final class MainActivity extends Activity {
     /** Nút chính, nền màu nhấn. */
     private Button button(String s) {
         Button b = Ui.button(this, s);
-        b.setTextColor(Ui.BG);
-        ((GradientDrawable) b.getBackground()).setColor(Ui.ACCENT);
+        b.setTextColor(Ui.ON);
+        Ui.fill(b, true);
         b.setPadding(dp(24), 0, dp(24), 0);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, dp(72));
         p.leftMargin = dp(12);

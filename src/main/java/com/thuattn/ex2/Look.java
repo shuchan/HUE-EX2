@@ -21,9 +21,21 @@ final class Look {
 
     int theme() { return limit(p.getInt("theme", 0), THEMES.length); }
     void nextTheme() { p.edit().putInt("theme", (theme() + 1) % THEMES.length).apply(); }
-    static final String[] ACCENTS = {"Xanh lá", "Xanh dương", "Hồng", "Tím", "Cam"};
-    int accent() { return limit(p.getInt("accent", 0), ACCENTS.length); }
-    void nextAccent() { p.edit().putInt("accent", (accent() + 1) % ACCENTS.length).apply(); }
+    /** Theo màu sơn của xe. */
+    static final String[] ACCENTS = {"Xám", "Be", "Hồng", "Ghi", "Đen", "Trắng", "Xanh lá", "Xanh dương"};
+    /** Trước 0.22.0 lưu ở khóa "accent" theo thứ tự Xanh lá, Xanh dương, Hồng, Tím, Cam. */
+    private static final int[] OLD = {6, 7, 2, 2, 1};
+    int accent() { return limit(p.getInt("mau", OLD[limit(p.getInt("accent", 0), OLD.length)]), ACCENTS.length); }
+    void nextAccent() { p.edit().putInt("mau", (accent() + 1) % ACCENTS.length).apply(); }
+
+    /** Đổi khi và chỉ khi phần nhìn thấy của lớp nổi đổi: keys là đầu tên các khóa liên quan. */
+    String stamp(String... keys) {
+        StringBuilder s = new StringBuilder().append(Ui.isLight()).append(accent()).append(english());
+        for (java.util.Map.Entry<String, ?> e : new java.util.TreeMap<String, Object>(p.getAll()).entrySet()) {
+            for (String k : keys) if (e.getKey().startsWith(k)) s.append('|').append(e);
+        }
+        return s.toString();
+    }
     boolean widget() { return p.getBoolean("widget", false); }
     void widget(boolean v) { p.edit().putBoolean("widget", v).apply(); }
     int size() { return limit(p.getInt("size", 1), SIZES.length); }

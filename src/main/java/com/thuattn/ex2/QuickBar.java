@@ -104,9 +104,21 @@ final class QuickBar {
         windows = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
     }
 
+    /** Hình đang hiện được dựng từ lựa chọn nào; dựng lại khi không đổi thì hai thanh nháy. */
+    private String built;
+
     void sync() {
-        hide();
         Rect insets = insets();
+        String now = look.stamp("thanh-", "icon-") + insets.toShortString();
+        for (int i = 0; i < 2; i++) for (String id : look.icons(i)) {
+            if (id.startsWith(APP)) now += context.getPackageManager().getLaunchIntentForPackage(id.substring(APP.length())) != null;
+        }
+        if (now.equals(built)) {
+            apply();
+            return;
+        }
+        hide();
+        built = now;
         for (int i = 0; i < 2; i++) if (look.bar(i)) show(i, i == TOP ? insets.top : insets.bottom);
         apply();
     }
@@ -201,7 +213,7 @@ final class QuickBar {
         LinearLayout middle = new LinearLayout(context);
         middle.setGravity(Gravity.CENTER);
         ImageView v = new ImageView(context);
-        v.setImageDrawable(Ui.icon(context, i.icon, i.info() ? Ui.MUTED : Ui.ACCENT));
+        v.setImageDrawable(Ui.icon(context, i.icon, i.info() ? Ui.MUTED : Ui.MARK));
         int size = height * 2 / 5;
         if (i != Item.CLOCK) middle.addView(v, new LinearLayout.LayoutParams(size, size));
         TextView t = Ui.text(context, Snapshot.NONE, 0, Ui.TEXT, true);
@@ -271,7 +283,7 @@ final class QuickBar {
             boolean lit = lit(c.item, s, on);
             if (Boolean.valueOf(lit).equals(c.icon.getTag())) continue;
             c.icon.setTag(lit);
-            c.icon.setImageDrawable(Ui.icon(context, c.item.icon, lit ? Ui.ACCENT : Ui.TEXT));
+            c.icon.setImageDrawable(Ui.icon(context, c.item.icon, lit ? Ui.MARK : Ui.TEXT));
         }
     }
 
@@ -326,6 +338,7 @@ final class QuickBar {
     }
 
     void hide() {
+        built = null;
         ui.removeCallbacksAndMessages(null);
         cells.clear();
         for (int i = 0; i < 2; i++) {

@@ -65,8 +65,13 @@ final class HomeCards {
         windows = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
     }
 
+    private String built;
+
     void sync() {
+        String now = look.stamp("the-", "size");
+        if (now.equals(built)) return;
         hide();
+        built = now;
         scale = SCALE[look.size()];
         for (Kind k : Kind.values()) if (look.card(k)) add(k);
     }
@@ -122,7 +127,7 @@ final class HomeCards {
         LinearLayout middle = new LinearLayout(context);
         middle.setGravity(Gravity.CENTER);
         ImageView v = new ImageView(context);
-        v.setImageDrawable(Ui.icon(context, i.icon, Ui.ACCENT));
+        v.setImageDrawable(Ui.icon(context, i.icon, Ui.MARK));
         middle.addView(v, new LinearLayout.LayoutParams(dp(44), dp(44)));
         TextView t = Ui.text(context, Snapshot.NONE, Math.round(38 * scale), Ui.TEXT, true);
         t.setSingleLine();
@@ -187,14 +192,15 @@ final class HomeCards {
             if (!v.contentEquals(e.getValue().getText())) e.getValue().setText(v);
         }
         for (Map.Entry<QuickBar.Item, ImageView> e : icons.entrySet()) {
-            e.getValue().getDrawable().setTint(QuickBar.lit(e.getKey(), s, on) ? Ui.ACCENT : Ui.TEXT);
+            e.getValue().getDrawable().setTint(QuickBar.lit(e.getKey(), s, on) ? Ui.MARK : Ui.TEXT);
         }
         if (song == null) return;
         if (!player.title.contentEquals(song.getText())) song.setText(player.title);
-        play.getDrawable().setTint(player.playing ? Ui.ACCENT : Ui.TEXT);
+        play.getDrawable().setTint(player.playing ? Ui.MARK : Ui.TEXT);
     }
 
     void hide() {
+        built = null;
         for (View c : cards) windows.removeView(c);
         cards.clear();
         numbers.clear();

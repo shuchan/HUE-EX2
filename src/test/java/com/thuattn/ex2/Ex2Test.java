@@ -248,4 +248,15 @@ public class Ex2Test {
         for (int i = 0; i < 5; i++) assertFalse(Workshop.tapped(slow, 1000 + i * 1000));
     }
     @Test public void cameraText(){ assertArrayEquals(new int[]{0x00727664},SideCamera.words("dvr")); assertArrayEquals(new int[]{0x64636261,0},SideCamera.words("abcd")); }
+
+    private static Tasks.Task window(int id, String pkg, int mode) { return new Tasks.Task(id, pkg, mode, null, 1); }
+
+    @Test public void reopeningOneOfThePairBringsTheOtherBack() {
+        Tasks.Task video = window(1, "yt", Tasks.FREEFORM), list = window(2, "yt", Tasks.FREEFORM), map = window(3, "map", Tasks.FREEFORM),
+            home = window(4, "home", Tasks.FULLSCREEN);
+        assertEquals(3, SplitWindows.partner(java.util.Arrays.asList(video, list, home, map), 1, "map", "yt"));
+        assertEquals(-1, SplitWindows.partner(java.util.Arrays.asList(video, list, map, home), 1, "map", "yt"));
+        assertEquals(-1, SplitWindows.partner(java.util.Arrays.asList(home, video, map), 4, "map", "yt"));
+        assertEquals(-1, SplitWindows.partner(java.util.Arrays.asList(video, home), 1, "map", "yt"));
+    }
 }

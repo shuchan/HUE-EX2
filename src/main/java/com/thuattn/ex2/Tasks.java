@@ -5,6 +5,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.os.Binder;
+import android.os.IBinder;
+import android.os.Parcel;
+import android.os.RemoteException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,11 +22,16 @@ final class Tasks {
         final int id;
         final String pkg;
         final int mode;
+        final ComponentName top;
+        /** Số màn hình của app đã chạy; 0 là cửa sổ vừa tạo, app chưa vẽ gì. */
+        final int running;
 
-        Task(int id, String pkg, int mode) {
+        Task(int id, String pkg, int mode, ComponentName top, int running) {
             this.id = id;
             this.pkg = pkg;
             this.mode = mode;
+            this.top = top;
+            this.running = running;
         }
     }
 
@@ -34,7 +43,7 @@ final class Tasks {
         List<Task> out = new ArrayList<Task>();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         for (ActivityManager.RunningTaskInfo t : am.getRunningTasks(30)) {
-            if (t.baseActivity != null) out.add(new Task(t.id, t.baseActivity.getPackageName(), mode(t)));
+            if (t.baseActivity != null) out.add(new Task(t.id, t.baseActivity.getPackageName(), mode(t), t.topActivity, t.numRunning));
         }
         return out;
     }
@@ -72,6 +81,45 @@ final class Tasks {
 
     static String resize(int id, Rect r) {
         return call("resizeTask", new Class<?>[]{int.class, Rect.class, int.class}, id, r, 0);
+    }
+
+    static String remove(int id) { return call("removeTask", new Class<?>[]{int.class}, id); }
+
+    interface Watcher {
+        void created(int id);
+        void front(int id);
+    }
+
+    /**
+     * Nghe hệ thống báo cửa sổ vừa tạo hoặc vừa lên trên. ITaskStackListener là lớp ẩn nên nhận thẳng lời gọi binder;
+     * mã lời gọi đọc từ máy, không ghi cứng.
+     */
+    static String watch(final Watcher w) {
+        try {
+            final Class<?> type = Class.forName("android.app.ITaskStackListener");
+            Class<?> stub = Class.forName("android.app.ITaskStackListener$Stub");
+            final int created = code(stub, "onTaskCreated");
+            final int front = code(stub, "onTaskMovedToFront");
+            Binder b = new Binder() {
+                @Override protected boolean onTransact(int code, Parcel in, Parcel out, int flags) throws RemoteException {
+                    if (code != created && code != front) return code <= LAST_CALL_TRANSACTION || super.onTransact(code, in, out, flags);
+                    in.enforceInterface(type.getName());
+                    int id = in.readInt();
+                    if (code == created) w.created(id);
+                    else w.front(id);
+                    return true;
+                }
+            };
+            return call("registerTaskStackListener", new Class<?>[]{type}, stub.getMethod("asInterface", IBinder.class).invoke(null, b));
+        } catch (Exception e) {
+            return "registerTaskStackListener: " + e;
+        }
+    }
+
+    private static int code(Class<?> stub, String name) throws Exception {
+        java.lang.reflect.Field f = stub.getDeclaredField("TRANSACTION_" + name);
+        f.setAccessible(true);
+        return f.getInt(null);
     }
 
     /** null nếu gọi được, ngược lại là lý do lỗi. */

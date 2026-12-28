@@ -24,8 +24,13 @@ final class FloatWidget {
         windows = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
     }
 
+    private String built;
+
     void sync() {
+        String now = look.stamp("widget", "size");
+        if (now.equals(built)) return;
         hide();
+        built = now;
         if (look.widget()) show();
     }
 
@@ -87,6 +92,7 @@ final class FloatWidget {
     }
 
     void hide() {
+        built = null;
         if (view == null) return;
         windows.removeView(view);
         view = null;

@@ -188,7 +188,7 @@ final class FormPage {
     /** Dòng chữ tự cập nhật, chỉ để đọc. */
     FormPage note(final Label label) {
         divider();
-        final TextView t = Ui.text(context, "", 22, Ui.ACCENT, false);
+        final TextView t = Ui.text(context, "", 22, Ui.MARK, false);
         t.setPadding(0, dp(16), 0, dp(16));
         body.addView(t);
         updates.add(new Runnable() {

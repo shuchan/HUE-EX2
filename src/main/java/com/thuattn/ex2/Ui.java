@@ -20,26 +20,47 @@ import android.widget.TextView;
 
 /** Màu và các thành phần dùng chung của giao diện. */
 final class Ui {
-    static int BG, CARD, TEXT, MUTED, ACCENT, BUTTON;
+    /** ACCENT: nền nút đang chọn. ON: chữ trên nền đó. MARK: chữ, biểu tượng nổi bật trên nền thường. */
+    static int BG, CARD, TEXT, MUTED, ACCENT, ON, MARK, BUTTON;
+    /** Màu nút trùng màu nền (Đen trên giao diện tối, Trắng trên giao diện sáng) thì phải có viền. */
+    private static boolean outlined;
 
-    // Màu nhấn theo Look.ACCENTS: {tối, sáng}. Bản sáng đậm hơn để chữ trên nền sáng vẫn rõ.
+    // Màu theo Look.ACCENTS: {tối: nền nút, chữ nổi bật; sáng: nền nút, chữ nổi bật}.
     private static final int[][] ACCENTS = {
-        {Color.rgb(48, 209, 88), Color.rgb(24, 128, 56)},
-        {Color.rgb(64, 156, 255), Color.rgb(0, 100, 210)},
-        {Color.rgb(255, 122, 168), Color.rgb(200, 30, 100)},
-        {Color.rgb(200, 140, 255), Color.rgb(130, 60, 200)},
-        {Color.rgb(255, 170, 50), Color.rgb(180, 90, 0)},
+        {0xFF7E8590, 0xFFA4ABB6, 0xFF6B727D, 0xFF59606B},
+        {0xFFDCC8A5, 0xFFDCC8A5, 0xFFD3BD96, 0xFF7E6535},
+        {0xFFFF7AA8, 0xFFFF7AA8, 0xFFC81E64, 0xFFC81E64},
+        {0xFFB9BEC6, 0xFFC6CBD2, 0xFFA3A9B2, 0xFF5C636D},
+        {0xFF000000, 0xFFE6E6EA, 0xFF1C1C1E, 0xFF1C1C1E},
+        {0xFFF2F2F5, 0xFFF2F2F5, 0xFFFFFFFF, 0xFF1C1C1E},
+        {0xFF30D158, 0xFF30D158, 0xFF188038, 0xFF188038},
+        {0xFF409CFF, 0xFF409CFF, 0xFF0064D2, 0xFF0064D2},
     };
     /** Bo góc: thẻ, nút. */
     static final int CARD_RADIUS = 24, RADIUS = 16;
 
     private static void paint(boolean light) {
+        int[] a = ACCENTS[accent];
         BG = light ? Color.rgb(242, 242, 247) : Color.BLACK;
-        CARD = light ? Color.WHITE : Color.rgb(28, 28, 30);
-        TEXT = light ? Color.rgb(28, 28, 30) : Color.rgb(245, 245, 247);
-        MUTED = light ? Color.rgb(99, 99, 104) : Color.rgb(160, 160, 167);
-        ACCENT = ACCENTS[accent][light ? 1 : 0];
-        BUTTON = light ? Color.rgb(229, 229, 234) : Color.rgb(50, 50, 54);
+        // Tối là đen hẳn như màn hình OLED, thẻ chỉ còn viền mảnh (xem shape), chữ dịu hơn trắng để đỡ lóa.
+        CARD = light ? Color.WHITE : Color.BLACK;
+        TEXT = light ? Color.rgb(28, 28, 30) : Color.rgb(230, 230, 234);
+        MUTED = light ? Color.rgb(99, 99, 104) : Color.rgb(146, 146, 153);
+        BUTTON = light ? Color.rgb(229, 229, 234) : Color.rgb(27, 27, 30);
+        ACCENT = a[light ? 2 : 0];
+        MARK = a[light ? 3 : 1];
+        ON = bright(ACCENT) > 0.5 ? Color.BLACK : Color.WHITE;
+        outlined = ACCENT == CARD;
+    }
+
+    /** 0 đen, 1 trắng, theo độ sáng mắt người thấy. */
+    static double bright(int c) { return (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255; }
+
+    /** Nền của nút theo trạng thái chọn. */
+    static void fill(View v, boolean on) {
+        GradientDrawable g = (GradientDrawable) v.getBackground();
+        g.setColor(on ? ACCENT : BUTTON);
+        g.setStroke(on && outlined ? dp(v.getContext(), 2) : 0, MARK);
     }
 
     private static boolean light;
@@ -80,6 +101,7 @@ final class Ui {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(dp(c, radius));
+        if (color == CARD && !light) g.setStroke(Math.max(1, dp(c, 1)), Color.rgb(46, 46, 50));
         return g;
     }
 
@@ -262,9 +284,14 @@ final class Ui {
         @Override protected void onDraw(Canvas c) {
             float h = getHeight();
             float r = h / 2;
+            if (outlined && at > 0) {
+                paint.setColor(MARK);
+                c.drawRoundRect(0, 0, getWidth(), h, r, r, paint);
+            }
+            float in = outlined ? at * h * 0.05f : 0;
             paint.setColor((Integer) COLORS.evaluate(at, OFF[light ? 1 : 0], ACCENT));
-            c.drawRoundRect(0, 0, getWidth(), h, r, r, paint);
-            paint.setColor(Color.WHITE);
+            c.drawRoundRect(in, in, getWidth() - in, h - in, r, r, paint);
+            paint.setColor(bright(ACCENT) > 0.85 ? (Integer) COLORS.evaluate(at, Color.WHITE, ON) : Color.WHITE);
             c.drawCircle(r + at * (getWidth() - h), r, r - h * 0.07f, paint);
         }
 
@@ -292,7 +319,7 @@ final class Ui {
             paint.setColor(BUTTON);
             c.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, paint);
             if (part <= 0) return;
-            paint.setColor(part <= 0.15f ? Color.rgb(230, 100, 90) : ACCENT);
+            paint.setColor(part <= 0.15f ? Color.rgb(230, 100, 90) : MARK);
             c.drawRoundRect(0, 0, Math.max(getHeight(), getWidth() * part), getHeight(), r, r, paint);
         }
     }

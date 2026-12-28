@@ -198,7 +198,7 @@ final class SoundPage {
         root.addView(middle, new LinearLayout.LayoutParams(-1, 0, 1));
         meter = new ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal);
         meter.setMax(60);
-        meter.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
+        meter.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.MARK));
         root.addView(meter, new LinearLayout.LayoutParams(-1, dp(20)));
 
         LinearLayout sliders = panel();
@@ -249,7 +249,7 @@ final class SoundPage {
         SeekBar b = new SeekBar(host);
         b.setMax(limit * 2);
         b.setProgress(limit);
-        b.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
+        b.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.MARK));
         b.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.TEXT));
         // Kéo thanh trượt thì không lật trang.
         b.setOnTouchListener(new View.OnTouchListener() {
@@ -361,7 +361,7 @@ final class SoundPage {
                             @Override public void run() {
                                 if (r >= 0) {
                                     big.setText(Route.NAMES[r]);
-                                    big.setTextColor(low ? Ui.ACCENT : Ui.MUTED);
+                                    big.setTextColor(low ? Ui.MARK : Ui.MUTED);
                                     small.setText(low ? "Đang làm nhỏ tiếng. Có nhỏ đi không?" : "Trả lại như cũ");
                                     return;
                                 }
@@ -521,7 +521,7 @@ final class SoundPage {
     }
 
     private void paint(Button b, boolean on) {
-        b.setTextColor(on ? Ui.BG : Ui.TEXT);
-        ((GradientDrawable) b.getBackground()).setColor(on ? Ui.ACCENT : Ui.BUTTON);
+        b.setTextColor(on ? Ui.ON : Ui.TEXT);
+        Ui.fill(b, on);
     }
 }

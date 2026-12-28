@@ -47,7 +47,7 @@ final class Bubble {
             GradientDrawable g = new GradientDrawable();
             g.setColor(Ui.CARD);
             g.setCornerRadius(28 * d);
-            g.setStroke(Math.round(2 * d), Ui.ACCENT);
+            g.setStroke(Math.round(2 * d), Ui.MARK);
             t.setBackground(g);
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(-2, -2, OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
