@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUE-EX2 — App miễn phí cho Geely EX2</title>
+<meta name="description" content="HUE-EX2: ứng dụng miễn phí cho đầu xe Geely EX2 (IHU629G, Android 9). Điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay và nhiều hơn.">
+<style>
+  :root{
+    --bg:#0e1013; --card:#171a1f; --line:#272b31; --text:#eef1f5; --muted:#9aa3ad;
+    --accent:#e91e63; --accent-ink:#fff; --chip:#20242a; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  [data-theme="light"]{
+    --bg:#f5f6f8; --card:#fff; --line:#e4e7eb; --text:#1a1d21; --muted:#5a636d;
+    --accent:#e91e63; --accent-ink:#fff; --chip:#eef0f3; --shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:12px;height:60px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo span{color:var(--accent)}
+  .bar nav{margin-left:auto;display:flex;gap:18px;align-items:center}
+  .bar nav a{color:var(--muted);font-size:15px}
+  .bar nav a:hover{color:var(--text);text-decoration:none}
+  .toggle{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+  .hero{padding:64px 0 40px;text-align:center}
+  .hero h1{font-size:clamp(30px,6vw,52px);margin:0 0 14px;line-height:1.1}
+  .hero p{color:var(--muted);font-size:18px;max-width:640px;margin:0 auto 26px}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:700;font-size:16px}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+  .btn:hover{text-decoration:none;opacity:.92}
+  .note{max-width:760px;margin:26px auto 0;color:var(--muted);font-size:13.5px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left}
+  section{padding:46px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(22px,4vw,30px);margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  td strong{color:var(--accent)}
+  tbody tr:hover{background:var(--chip)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  figure img{width:100%;display:block;background:#0b0d10}
+  figcaption{padding:11px 14px;font-size:14px;color:var(--muted)}
+  figcaption b{color:var(--text)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+  details[open]{box-shadow:var(--shadow)}
+  summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";color:var(--accent);font-weight:800;font-size:20px;width:16px}
+  details[open] summary::before{content:"\2212"}
+  details .body{padding:0 18px 16px;color:var(--muted)}
+  .free{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;
+    font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:600px){.bar nav a:not(.toggle){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">HUE<span>-</span>EX2</div>
+  <nav>
+    <a href="#tinh-nang">Tính năng</a>
+    <a href="#anh">Ảnh</a>
+    <a href="#faq">Hỏi đáp</a>
+    <a href="https://github.com/shuchan/HUE-EX2">GitHub</a>
+    <button class="toggle" id="themeBtn" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" style="border-top:none">
+    <span class="free">Hoàn toàn miễn phí</span>
+    <h1>Chiếc EX2 của bạn,<br>đầy đủ hơn</h1>
+    <p>Ứng dụng miễn phí cho đầu xe <b>Geely EX2</b> (IHU629G, Android 9 / Flyme Auto): điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay và nhiều hơn.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest">Tải bản mới nhất</a>
+      <a class="btn ghost" href="https://github.com/shuchan/HUE-EX2/blob/main/HUONG-DAN-ADB.md">Hướng dẫn cài</a>
+    </div>
+    <p class="note">App không chính thức, không liên quan tới Geely hay nhà phân phối. Thử nghiệm trên Geely EX2 Max phần mềm 1121; xe đời khác có thể không tương thích. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh chỉ gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.</p>
+  </section>
+
+  <section id="tinh-nang">
+    <h2>Bảng tính năng</h2>
+    <p class="sub">Tất cả miễn phí. <strong>In đậm</strong> là tính năng mà một app khác cho EX2 xếp vào gói trả phí.</p>
+    <table>
+      <thead><tr><th>Nhóm</th><th>Tính năng chính</th></tr></thead>
+      <tbody>
+        <tr><td>Trang chủ</td><td>Số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài · Đóng hết kính · <strong>Phím tắt tự chọn, thêm được app</strong></td></tr>
+        <tr><td>Chế độ lái và an toàn</td><td>Eco / Comfort / Sport, phanh tái sinh, nhớ chế độ · Tắt/bật AEB, AVAS · Auto Hold, sạc không dây</td></tr>
+        <tr><td>Điều hòa</td><td><strong>Tự bật khi lên xe, mức nóng/lạnh riêng</strong> · Làm lạnh nhanh, mát dịu, làm nóng nhanh · Tự luân phiên hướng gió · Sấy kính, giữ gió trong</td></tr>
+        <tr><td>Cửa và kính</td><td>Mở cửa tự hé kính · Từng kính hoặc cả bốn · Cốp trước/sau · Âm báo khóa xe</td></tr>
+        <tr><td>Camera</td><td>Tự mở 360 khi vào D, khi xi nhan · Camera bên khi rẽ · Mở bằng giọng nói, nút vô lăng</td></tr>
+        <tr><td>Ghi hình</td><td>Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ</td></tr>
+        <tr><td>Âm thanh</td><td>Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · <strong>EQ cho CarPlay, lưu nhiều kiểu</strong></td></tr>
+        <tr><td>Giọng nói</td><td><strong>Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt</strong> · Hỏi Google, thời tiết, quãng đường · <strong>Bấm đúp nút mic</strong></td></tr>
+        <tr><td>Ứng dụng</td><td>CarPlay, CarPlay không dây · <strong>Tự mở app, hai app cạnh nhau, lưu 3 cặp</strong> · <strong>Kho app</strong> · Khóa trẻ em</td></tr>
+        <tr><td>Màn hình</td><td>Sáng / tối / theo xe, tiếng Việt và Anh · Độ sáng và đèn viền theo đèn pha · Tắt màn hình, hình nền · Widget, thanh trên/dưới</td></tr>
+        <tr><td>Cài đặt</td><td>Báo khi sạc đủ · Tự cập nhật GitHub · <strong>Chế độ xưởng</strong> · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="anh">
+    <h2>Ảnh giao diện</h2>
+    <p class="sub">Chụp trực tiếp trên xe.</p>
+    <div class="grid">
+      <figure><img src="anh/trang-chu.png" alt="Trang chủ" loading="lazy"><figcaption><b>Trang chủ</b> — số, tốc độ, pin, quãng đường, phím tắt</figcaption></figure>
+      <figure><img src="anh/che-do-lai.png" alt="Chế độ lái" loading="lazy"><figcaption><b>Chế độ lái và an toàn</b> — Eco/Comfort/Sport, AEB, AVAS</figcaption></figure>
+      <figure><img src="anh/dieu-hoa.png" alt="Điều hòa" loading="lazy"><figcaption><b>Điều hòa</b> — nhiệt độ, quạt, hướng gió, mức nóng/lạnh</figcaption></figure>
+      <figure><img src="anh/cua-kinh.png" alt="Cửa và kính" loading="lazy"><figcaption><b>Cửa và kính</b> — từng kính, hé kính, cốp trước/sau</figcaption></figure>
+      <figure><img src="anh/camera.png" alt="Camera" loading="lazy"><figcaption><b>Camera</b> — 360 khi vào D, khi xi nhan, camera bên</figcaption></figure>
+      <figure><img src="anh/am-thanh.png" alt="Âm thanh" loading="lazy"><figcaption><b>Âm thanh</b> — dừng nhạc khi mở cửa, EQ CarPlay</figcaption></figure>
+      <figure><img src="anh/giong-noi.png" alt="Giọng nói" loading="lazy"><figcaption><b>Giọng nói</b> — trợ lý tiếng Việt, nút vô lăng</figcaption></figure>
+      <figure><img src="anh/ung-dung.png" alt="Ứng dụng" loading="lazy"><figcaption><b>Ứng dụng</b> — CarPlay, hai app, kho app</figcaption></figure>
+      <figure><img src="anh/man-hinh.png" alt="Màn hình" loading="lazy"><figcaption><b>Màn hình</b> — giao diện, độ sáng theo đèn pha, widget</figcaption></figure>
+      <figure><img src="anh/cai-dat.png" alt="Cài đặt" loading="lazy"><figcaption><b>Cài đặt</b> — cập nhật, sao lưu, nhật ký, tín hiệu</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Hỏi đáp</h2>
+    <p class="sub">Những câu hay gặp.</p>
+    <details open><summary>App có miễn phí không?</summary><div class="body">Có, hoàn toàn miễn phí và không quảng cáo. Viết cho xe của gia đình, chia sẻ để ai cần thì dùng, không thương mại hóa.</div></details>
+    <details><summary>Cài trên điện thoại được không?</summary><div class="body">Không. App chỉ chạy trên đầu xe Geely EX2 (IHU629G, Android 9). Điện thoại không cài được.</div></details>
+    <details><summary>Có ảnh hưởng bảo hành hay sửa phần mềm gốc không?</summary><div class="body">App không ghi vào phân vùng hệ thống (/system), không root, không mở khóa. Chỉ dùng API Android cho tiện nghi (điều hòa, kính, đèn viền, âm thanh). Gỡ app là xe trở lại như cũ; cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe.</div></details>
+    <details><summary>An toàn khi xe đang chạy thế nào?</summary><div class="body">Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ gửi khi xe ở số P và đứng yên. Cốp, kính và rời xe luôn hỏi xác nhận trên màn hình.</div></details>
+    <details><summary>Làm sao cài đặt?</summary><div class="body">Xem <a href="https://github.com/shuchan/HUE-EX2/blob/main/HUONG-DAN-ADB.md">hướng dẫn cài</a> (có 2 cách: đã mở ADB, hoặc gói USB cho người chưa mở ADB) và tải ở <a href="https://github.com/shuchan/HUE-EX2/releases/latest">trang phát hành</a>.</div></details>
+    <details><summary>Báo lỗi, góp ý ở đâu?</summary><div class="body">Mở trang <a href="https://github.com/shuchan/HUE-EX2/issues">GitHub Issues</a>, hoặc nhắn Zalo cho tác giả (mã QR trong app: Cài đặt › Giới thiệu › Liên hệ tác giả).</div></details>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  HUE-EX2 · App độc lập cho Geely EX2, không liên kết với Geely Auto ·
+  <a href="https://github.com/shuchan/HUE-EX2">github.com/shuchan/HUE-EX2</a>
+</div></footer>
+
+<script>
+  var btn=document.getElementById('themeBtn'), root=document.documentElement;
+  function set(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?'🌙 Tối':'☀️ Sáng';
+    try{localStorage.setItem('hue-theme',t)}catch(e){}}
+  try{var s=localStorage.getItem('hue-theme');if(s)set(s)}catch(e){}
+  btn.onclick=function(){set(root.getAttribute('data-theme')==='dark'?'light':'dark')};
+</script>
+</body>
+</html>
