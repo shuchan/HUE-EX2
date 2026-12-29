@@ -381,7 +381,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Kho app: Cài đặt Android, microG, SmartTube và app YouTube không quảng cáo, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, Netflix, VTVgo, Tìm Trạm Sạc và app khác ngay trên xe. Trang chủ có nút đóng hết kính, tốc độ nằm giữa số và quãng đường còn lại.";
+    private static final String NEWS = "Kho app: Cài đặt Android, microG, SmartTube và app YouTube không quảng cáo, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, Netflix, VTVgo, Tìm Trạm Sạc và app khác ngay trên xe. Trang chủ có nút đóng hết kính, tốc độ nằm giữa số và quãng đường còn lại. Hai app lưu 3 cặp. Danh sách tính năng ghi rõ từng mục.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -2566,7 +2566,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Bấm Lưu nhật ký ở trên rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 46;
+    static final int VERSION = 47;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {

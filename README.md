@@ -1,4 +1,4 @@
-# HUE-EX2 0.23.0
+# HUE-EX2 0.23.1
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
@@ -13,22 +13,47 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Đóng hết kính, đèn viền, chờ khi rời xe, độ sáng màn hình
 - **Phím tắt tự chọn, tự xếp, thêm được cả app**
 
-### Lái xe
-- Chế độ lái và phanh tái sinh, nhớ chế độ mỗi lần bật xe
-- Hiện số P R N D lớn khi chuyển số, Auto Hold, sạc không dây
-- Bật tắt phanh khẩn cấp (AEB) và âm báo người đi bộ (AVAS)
+### Chế độ lái và an toàn
+- Chế độ lái Eco, Comfort, Sport và ba mức phanh tái sinh
+- Nhớ chế độ lái và phanh tái sinh mỗi lần bật xe
+- Hiện số P R N D lớn khi chuyển số
+- Tắt, bật phanh khẩn cấp tự động (AEB), tắt phải xác nhận
+- Tắt, bật âm báo người đi bộ (AVAS), tắt phải xác nhận
+- Auto Hold, sạc không dây
+
+### Điều hòa
 - **Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh**
-- Chỉnh nhiệt độ, quạt, hướng gió, sấy kính
-- Gió trong khi khởi động xe, giữ gió trong, lấy gió ngoài khi mở kính
-- Mở cốp, hạ hoặc đóng từng kính, rời xe một chạm
-- Mở cửa tự hé kính, đóng cửa xong tự kéo lên
-- Camera 360 khi vào số D, camera theo xi nhan, xem camera từng bên
-- Ghi hình cả bốn camera, giới hạn dung lượng, giữ đoạn quan trọng, kèm giờ và tốc độ, xem lại trên xe
+- Chỉnh nhiệt độ, quạt, hướng gió
+- Sấy kính trước và sau
+- Tự chuyển gió trong khi khởi động xe
+- Giữ gió trong, tự bật lại khi xe chuyển sang gió ngoài
+- Tự lấy gió ngoài khi mở kính
+
+### Cửa và kính
+- Mở cửa tự hé kính cho nhẹ cửa, đóng cửa xong 2 giây tự kéo lên
+- Hạ, hé hoặc đóng cả bốn kính; hạ hoặc đóng từng kính
+- Mở cốp trước, cốp sau
+- Rời xe một chạm
+
+### Camera
+- Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
+- Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
+- Chỉ hiện camera bên đang rẽ trong một ô nhỏ
+- Giới hạn camera xi nhan khi dưới 30 km/h
+- Xem thử camera trái, phải
+- Mở camera 360 bằng phím tắt hoặc giọng nói; mở, đóng bằng nút vô lăng
+- Vào số R tự ẩn mọi lớp nổi, không che camera lùi
+
+### Ghi hình
+- Ghi liên tục cả bốn camera vào bộ nhớ trong, thẻ nhớ hoặc USB
+- Chọn độ dài đoạn 1, 2, 3, 5 phút, giới hạn 10 tới 40 GB, đầy thì xóa đoạn cũ
+- Giữ đoạn quan trọng không bị xóa
+- Kèm ngày giờ và tốc độ, xem lại trên xe
 
 ### Âm thanh
-- **Bộ chỉnh âm EQ cho nhạc CarPlay, lưu nhiều kiểu, sao lưu và khôi phục**
-- Dừng nhạc khi mở cửa
+- Tự dừng nhạc khi mở cửa
 - Giới hạn âm lượng lúc bật xe
+- **Bộ chỉnh âm EQ cho nhạc CarPlay, lưu nhiều kiểu, sao lưu và khôi phục**
 
 ### Giọng nói
 - **Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt**
@@ -42,7 +67,7 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - CarPlay không dây (thử nghiệm)
 - **Tự mở app khi bật xe**
 - **Hai app cạnh nhau, chỉnh tỉ lệ**
-- **Lưu 6 cặp app, chạm một lần là mở**
+- **Lưu 3 cặp app để mở nhanh**
 - **Cài app từ file APK trên USB**
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
 - **Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix**

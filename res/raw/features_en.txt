@@ -3,21 +3,42 @@
 - Car picture shows open doors, windows and trunks; tap the hood or trunk to open
 - Close all windows, ambient light, stay on when leaving, screen brightness
 * Shortcuts you choose and arrange, including apps
-# Driving
-- Drive mode and regenerative braking, remembered at every start
-- Large gear letter when shifting, Auto Hold, wireless charging
-- Emergency braking (AEB) and pedestrian sound (AVAS) switches
+# Driving and safety
+- Eco, Comfort and Sport modes, three regenerative braking levels
+- Remembers drive mode and regenerative braking at every start
+- Large gear letter when shifting
+- Turn automatic emergency braking (AEB) off or on, off asks first
+- Turn the pedestrian warning sound (AVAS) off or on, off asks first
+- Auto Hold, wireless charging
+# Climate
 * Climate starts by itself when you get in, with separate hot and cold weather settings
-- Temperature, fan, air direction, defrost
-- Recirculation at start, keep recirculation, fresh air when windows open
-- Open trunks, lower or close each window, one-tap leave
-- Windows crack open when a door opens and close again afterwards
-- 360 camera in D, camera by turn signal, single side cameras
-- Records all four cameras, storage limit, keep important clips, time and speed, playback in the car
+- Temperature, fan, air direction
+- Front and rear defrost
+- Switches to recirculation when the car starts
+- Keeps recirculation on when the car changes it
+- Fresh air when windows open
+# Doors and windows
+- Window cracks open with its door, closes 2 seconds after the door shuts
+- Lower, crack or close all windows; lower or close each one
+- Open the front and rear trunk
+- One-tap leave
+# Cameras
+- 360 camera opens in D and gives the app back once moving
+- Camera opens with the turn signal, stays 5 seconds after
+- Show only the camera on the turning side in a small window
+- Limit the turn signal camera to under 30 km/h
+- Preview the left and right cameras
+- Open the 360 camera by shortcut or voice; open and close it by wheel button
+- Overlays hide in R so the reversing camera stays clear
+# Recording
+- Records all four cameras to internal storage, memory card or USB
+- Clips of 1, 2, 3 or 5 minutes, 10 to 40 GB limit, oldest clips deleted first
+- Keep important clips from being deleted
+- Time and speed included, playback in the car
 # Sound
-* EQ for CarPlay music, several saved styles, backup and restore
-- Pause music when a door opens
+- Music pauses when a door opens
 - Volume limit at start
+* EQ for CarPlay music, several saved styles, backup and restore
 # Voice
 * Vietnamese voice assistant: car control, apps, settings
 - Ask Google and hear the answer, free
@@ -29,7 +50,7 @@
 - Wireless CarPlay (experimental)
 * Open an app when the car starts
 * Two apps side by side, adjustable split
-* 6 saved app pairs, one tap to open
+* 3 saved app pairs for quick opening
 * Install apps from APK files on USB
 - Open, stop and uninstall added apps, stop background apps
 * App store: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix

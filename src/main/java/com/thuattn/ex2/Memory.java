@@ -111,7 +111,7 @@ final class Memory {
         p.edit().putInt(night ? "brightNight" : "brightDay", v >= 100 ? 10 : v + 10).apply();
     }
 
-    static final int PAIRS = 6;
+    static final int PAIRS = 3;
     static final int[] SPLITS = {50, 60, 70, 30, 40};
     /** Phần trăm bề ngang của app bên trái. */
     int split() { return p.getInt("split", 50); }
