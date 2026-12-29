@@ -50,6 +50,12 @@
   th{color:var(--muted);font-weight:600;white-space:nowrap}
   td strong{color:var(--accent)}
   tbody tr:hover{background:var(--chip)}
+  .fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:22px}
+  .fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .fcard h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .fcard ul{margin:0;padding-left:18px}
+  .fcard li{font-size:13.5px;color:var(--muted);margin-bottom:6px;line-height:1.5}
+  .fcard li strong{color:var(--accent)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
   figure img{width:100%;display:block;background:#0b0d10;cursor:zoom-in}
@@ -115,6 +121,74 @@
         <tr><td>Cài đặt</td><td>Báo khi sạc đủ · Tự cập nhật GitHub · <strong>Chế độ xưởng</strong> · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe</td></tr>
       </tbody>
     </table>
+
+    <p class="sub" style="margin:34px 0 0">Chi tiết theo nhóm</p>
+    <div class="fcards">
+      <div class="fcard"><h3>🏠 Trang chủ</h3><ul>
+        <li>Số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài, ắc quy 12V</li>
+        <li>Hình xe báo cửa, kính, cốp đang mở; chạm nắp hoặc cốp để mở</li>
+        <li>Đóng hết kính, đèn viền, độ sáng, chờ khi rời xe</li>
+        <li><strong>Phím tắt tự chọn, tự xếp, thêm được cả app</strong></li>
+      </ul></div>
+      <div class="fcard"><h3>🛡️ Chế độ lái &amp; an toàn</h3><ul>
+        <li>Eco / Comfort / Sport và 3 mức phanh tái sinh, nhớ mỗi lần bật xe</li>
+        <li>Hiện số P R N D lớn khi chuyển số</li>
+        <li>Bật, tắt AEB và AVAS (tắt phải xác nhận)</li>
+        <li>Auto Hold, sạc không dây</li>
+      </ul></div>
+      <div class="fcard"><h3>❄️ Điều hòa</h3><ul>
+        <li><strong>Tự bật khi lên xe, mức riêng cho trời nóng và lạnh</strong></li>
+        <li>3 cảnh một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh</li>
+        <li>Nhiệt độ, quạt, hướng gió; tự luân phiên hướng gió</li>
+        <li>Sấy kính trước/sau; giữ gió trong, lấy gió ngoài khi mở kính</li>
+      </ul></div>
+      <div class="fcard"><h3>🚪 Cửa &amp; kính</h3><ul>
+        <li>Mở cửa tự hé kính, đóng cửa xong tự kéo lên</li>
+        <li>Hạ, hé, đóng cả bốn kính hoặc từng kính</li>
+        <li>Mở cốp trước, cốp sau; rời xe một chạm</li>
+        <li>Âm báo khi khóa xe</li>
+      </ul></div>
+      <div class="fcard"><h3>📷 Camera</h3><ul>
+        <li>Tự mở 360 khi vào D, tự trả app khi xe chạy</li>
+        <li>Tự mở khi xi nhan, chỉ hiện ô bên đang rẽ, giữ thêm 5 giây</li>
+        <li>Xem thử camera trái/phải; mở bằng giọng nói hoặc nút vô lăng</li>
+        <li>Vào số R tự ẩn lớp nổi, không che camera lùi</li>
+      </ul></div>
+      <div class="fcard"><h3>⏺️ Ghi hình</h3><ul>
+        <li><strong>Ghi liên tục 4 camera ra bộ nhớ trong, thẻ nhớ hoặc USB</strong></li>
+        <li>Đoạn 1/2/3/5 phút, giới hạn 10–40 GB, đầy thì xóa đoạn cũ</li>
+        <li>Giữ đoạn quan trọng; kèm ngày giờ và tốc độ, xem lại trên xe</li>
+      </ul></div>
+      <div class="fcard"><h3>🔊 Âm thanh</h3><ul>
+        <li>Tự dừng nhạc khi mở cửa</li>
+        <li>Giới hạn âm lượng lúc bật xe</li>
+        <li><strong>EQ cho nhạc CarPlay, lưu nhiều kiểu, sao lưu và khôi phục</strong></li>
+      </ul></div>
+      <div class="fcard"><h3>🎙️ Giọng nói</h3><ul>
+        <li><strong>Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt</strong></li>
+        <li>Hỏi Google (thời tiết, quãng đường…) rồi đọc trả lời, miễn phí</li>
+        <li>Chọn giọng đọc và kênh phát</li>
+        <li><strong>Bấm đúp nút mic</strong> mở camera 360 hoặc việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2</li>
+      </ul></div>
+      <div class="fcard"><h3>📱 Ứng dụng</h3><ul>
+        <li>CarPlay, Android Auto: mở, khởi động lại khi đen màn; <strong>CarPlay không dây (thử nghiệm)</strong></li>
+        <li><strong>Tự mở app khi bật xe; chia đôi hai app, chỉnh tỉ lệ; lưu 3 cặp</strong></li>
+        <li><strong>Cài app từ USB; Kho app</strong>: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix, SmartTube… qua Aurora Store</li>
+        <li>Mở, dừng, gỡ app; khóa màn hình cho trẻ em</li>
+      </ul></div>
+      <div class="fcard"><h3>🖥️ Màn hình</h3><ul>
+        <li>Giao diện sáng/tối/theo xe, màu nút theo màu xe, tiếng Việt và Anh</li>
+        <li>Độ sáng và đèn viền theo đèn pha; tắt màn hình; hình nền từ USB</li>
+        <li>Widget điều hòa, quạt, âm lượng, nhạc, tốc độ: kéo, đổi cỡ, khóa</li>
+        <li><strong>Thanh trên và thanh dưới tự chọn icon</strong></li>
+      </ul></div>
+      <div class="fcard"><h3>⚙️ Cài đặt</h3><ul>
+        <li>Báo khi sạc đủ; tự cập nhật GitHub; tự bật Wi-Fi khi mở xe</li>
+        <li><strong>Chế độ xưởng: ẩn app trước khi mang xe đi bảo dưỡng</strong></li>
+        <li>Sao lưu, khôi phục qua USB; tìm chức năng bằng chữ không dấu</li>
+        <li>Nhật ký để tìm lỗi, xem tín hiệu xe</li>
+      </ul></div>
+    </div>
   </section>
 
   <section id="anh">
