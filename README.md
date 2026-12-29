@@ -24,7 +24,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
 ## Tính năng
-Ảnh chụp trực tiếp trên xe.
+Ảnh chụp trực tiếp trên xe, đêm 28/12/2026. Từ bản 0.23.3, menu chuyển sang hàng dọc bên trái.
 
 ### Trang chủ
 ![Trang chủ](anh/trang-chu.png)
@@ -78,6 +78,8 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Vào số R tự ẩn mọi lớp nổi, không che camera lùi
 
 ### Ghi hình
+![Ghi hình](anh/ghi-hinh.png)
+
 - Ghi liên tục cả bốn camera vào bộ nhớ trong, thẻ nhớ hoặc USB
 - Chọn độ dài đoạn 1, 2, 3, 5 phút, giới hạn 10 tới 40 GB, đầy thì xóa đoạn cũ
 - Giữ đoạn quan trọng không bị xóa
