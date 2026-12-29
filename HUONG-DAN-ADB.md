@@ -15,16 +15,31 @@ Chỉ áp dụng cho màn hình **IHU629G** chạy Flyme Auto (EX2 đời đầu
 
 App tự cập nhật sau lần cài đầu, nên thường bạn **không phải làm gì** — bản mới tự về sau vài giờ (ở số P). Muốn cài tay hoặc cài lần đầu:
 
-1. Tải `HUE-EX2.apk` ở [Releases](https://github.com/shuchan/HUE-EX2/releases/latest).
-2. Mở Dialer Mode và bấm nút **ADB** một lần (xem [mục 4](#4-mã-mở-menu-ẩn) và [phụ lục](#6-bật-adb-qua-wi-fi) để lấy mã và IP nếu quên).
-3. Trên máy tính có [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools):
+**Chuẩn bị trên máy tính Windows**
 
-```
-adb connect 192.168.1.50:5555
-adb install -r HUE-EX2.apk
-```
+1. Tải [platform-tools (file .zip của Google)](https://dl.google.com/android/repository/platform-tools-latest-windows.zip). Bấm chuột phải vào file, chọn **Extract All** (Giải nén tất cả). Bạn có thư mục `platform-tools`, bên trong có file `adb.exe`.
+2. Tải [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk), rồi chép vào **chính thư mục `platform-tools` đó**, nằm cạnh `adb.exe`.
 
-Thay `192.168.1.50` bằng IP của xe. Thấy `Success` là xong.
+**Chuẩn bị trên xe**
+
+3. Cho xe vào **cùng Wi-Fi** với máy tính và ghi lại **IP của xe** (xem [phụ lục](#6-bật-adb-qua-wi-fi)).
+4. Mở **Điện thoại** trên xe, nhập mã **Dialer Mode** (xem [mục 4](#4-mã-mở-menu-ẩn)), bấm nút **ADB** một lần.
+
+**Cài app**
+
+5. Trên máy tính, mở thư mục `platform-tools`. Bấm vào **thanh địa chỉ** ở phía trên cửa sổ, gõ `cmd` rồi nhấn **Enter**. Một cửa sổ đen hiện ra, đó là nơi gõ lệnh.
+6. Gõ lệnh kết nối, thay `192.168.1.50` bằng IP của xe, rồi nhấn Enter. Hiện `connected to …` là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý.
+
+   ```
+   adb connect 192.168.1.50:5555
+   ```
+7. Gõ lệnh cài rồi nhấn Enter, chờ khoảng nửa phút. Hiện `Success` là xong.
+
+   ```
+   adb install -r HUE-EX2.apk
+   ```
+
+Báo `'adb' is not recognized` là cửa sổ đen chưa mở đúng thư mục: làm lại bước 5. Báo `failed to stat` hoặc `No such file` là file APK chưa nằm cạnh `adb.exe`, hoặc tên file bị đổi, ví dụ `HUE-EX2 (1).apk`: đổi lại thành `HUE-EX2.apk`.
 
 Không quen gõ lệnh thì dùng [ADB AppControl](https://adbappcontrol.com/en/): nhập IP, bấm kết nối, chọn **Install** rồi chọn file APK.
 
