@@ -35,6 +35,9 @@ final class SoundEngine {
     private final Map<Integer, AudioEffect> active = new HashMap<Integer, AudioEffect>();
     private final TreeSet<Integer> refused = new TreeSet<Integer>();
     private final TreeSet<Integer> previous = new TreeSet<Integer>();
+    /** Phiên vừa gắn và số nấc đã lên. SmartTube mở phiên mới cho mỗi video, gắn đủ mức ngay giữa bài là tiếng vọt lên đột ngột. */
+    private final Map<Integer, Integer> fade = new HashMap<Integer, Integer>();
+    private static final int FADE_STEPS = 15;
     private String heard = "";
     private long askAt;
     private boolean twice;
@@ -80,8 +83,25 @@ final class SoundEngine {
         return String.valueOf(e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e);
     }
 
+    /** Đang lên dần thì gọi update dày hơn, xem FADE_MS. */
+    boolean fading() { return !fade.isEmpty(); }
+    static final int FADE_MS = 100;
+
+    private void fadeStep(Sound s) throws Exception {
+        for (Integer id : new TreeSet<Integer>(fade.keySet())) {
+            int n = fade.get(id);
+            apply(active.get(id), s, s.gain, (float) n / FADE_STEPS);
+            if (n >= FADE_STEPS) fade.remove(id);
+            else fade.put(id, n + 1);
+        }
+    }
+
     void update(Sound s, int route) {
         try {
+            if (fading()) {
+                fadeStep(s);
+                return;
+            }
             if (calling()) {
                 attach(new int[0]);
                 askAt = 0;
@@ -100,27 +120,46 @@ final class SoundEngine {
             }
             if (at >= askAt) {
                 // Nhạc Bluetooth không báo qua AudioManager nên phải xem bảng của AudioFlinger đều đặn.
-                if (route == Route.TRACKS) {
+                if (route == Route.AUTO && !Phone.look(context).connected) {
+                    attach(new int[0]);
+                    previous.clear();
+                } else if (route == Route.TRACKS || route == Route.AUTO) {
                     String table = dump();
-                    int[] playing = Sound.playing(table, android.os.Process.myPid());
+                    int[] playing = Sound.playing(table, route == Route.AUTO ? added() : java.util.Collections.singleton(android.os.Process.myPid()));
                     attach(Sound.choose(playing, previous, active.keySet(), Sound.allSessions(table)));
                     previous.clear();
                     for (int p : playing) previous.add(p);
                 } else {
                     attach(find(route, route == Route.GLOBAL ? "" : dump()));
                 }
-                askAt = twice ? 0 : at + 10000;
+                askAt = twice ? 0 : at + (route == Route.AUTO && attached() ? 60000 : 10000);
                 twice = false;
             }
             String code = s.encode();
             if (!code.equals(applied)) {
-                for (AudioEffect e : active.values()) apply(e, s, s.gain);
+                for (Map.Entry<Integer, AudioEffect> e : active.entrySet()) {
+                    if (!fade.containsKey(e.getKey())) apply(e.getValue(), s, s.gain, 1);
+                }
                 applied = code;
             }
+            fadeStep(s);
             status = active.isEmpty() ? "Đang chờ nhạc từ CarPlay hoặc app trên xe" : "Đang chạy, " + active.size() + " luồng nhạc";
         } catch (Exception e) {
             fail("Lỗi EQ", e);
         }
+    }
+
+    boolean attached() { return !active.isEmpty(); }
+
+    /** App cài thêm đã đi qua EQ của xe, gắn nữa là chỉnh hai lần. */
+    private TreeSet<Integer> added() {
+        TreeSet<Integer> out = new TreeSet<Integer>();
+        out.add(android.os.Process.myPid());
+        android.app.ActivityManager am = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        for (android.app.ActivityManager.RunningAppProcessInfo p : am.getRunningAppProcesses()) {
+            if (p.uid >= android.os.Process.FIRST_APPLICATION_UID) out.add(p.pid);
+        }
+        return out;
     }
 
     private static int[] find(int route, String dump) {
@@ -131,7 +170,7 @@ final class SoundEngine {
     /** Thử một cách: giảm mạnh âm lượng qua bộ xử lý. Trả về số phiên gắn được. */
     int mute(int route) throws Exception {
         attach(find(route, route == Route.GLOBAL ? "" : dump()));
-        for (AudioEffect e : active.values()) apply(e, new Sound(), -24);
+        for (AudioEffect e : active.values()) apply(e, new Sound(), -24, 1);
         return active.size();
     }
 
@@ -140,13 +179,15 @@ final class SoundEngine {
         TreeSet<Integer> keep = new TreeSet<Integer>();
         for (int id : want) keep.add(id);
         for (Integer id : new TreeSet<Integer>(active.keySet())) {
-            if (!keep.contains(id)) active.remove(id).release();
+            if (keep.contains(id)) continue;
+            fade.remove(id);
+            active.remove(id).release();
         }
         for (int id : want) {
             if (active.containsKey(id)) continue;
             try {
                 active.put(id, create(id));
-                applied = "";
+                fade.put(id, 0);
             } catch (Exception e) {
                 // Một phiên không gắn được thì vẫn dùng các phiên còn lại.
                 if (refused.add(id)) logger.note("EQ: phiên " + id + " không gắn được: " + reason(e));
@@ -160,6 +201,7 @@ final class SoundEngine {
         if (active.isEmpty()) return;
         for (AudioEffect e : active.values()) e.release();
         active.clear();
+        fade.clear();
         askAt = 0;
         applied = "";
         session = -1;
@@ -248,19 +290,20 @@ final class SoundEngine {
             .newInstance(0, id, config);
     }
 
-    private static void apply(AudioEffect e, Sound s, float gain) throws Exception {
+    /** part: 0 = phẳng, 1 = đủ mức. */
+    private static void apply(AudioEffect e, Sound s, float gain, float part) throws Exception {
         Class<?> dp = e.getClass();
         Class<?> eqBand = inner("EqBand");
         java.lang.reflect.Method setBand = dp.getMethod("setPreEqBandAllChannelsTo", int.class, eqBand);
         double from = 20;
         for (int i = 0; i < STEPS; i++) {
-            float level = (float) s.at(Math.sqrt(from * edge(i)));
+            float level = (float) s.at(Math.sqrt(from * edge(i))) * part;
             setBand.invoke(e, i, eqBand.getConstructor(boolean.class, float.class, float.class)
                 .newInstance(true, (float) edge(i), level));
             from = edge(i);
         }
         float ratio = s.compress == 2 ? 4f : 2f;
-        float makeup = s.compress == 0 ? 0f : s.compress == 1 ? 3f : 5f;
+        float makeup = (s.compress == 0 ? 0f : s.compress == 1 ? 3f : 5f) * part;
         Class<?> mbc = inner("MbcBand");
         Object band = mbc.getConstructor(boolean.class, float.class, float.class, float.class, float.class, float.class,
             float.class, float.class, float.class, float.class, float.class)
@@ -271,7 +314,7 @@ final class SoundEngine {
         Object limiter = lim.getConstructor(boolean.class, boolean.class, int.class, float.class, float.class,
             float.class, float.class, float.class).newInstance(true, true, 0, 1f, 60f, 10f, -1f, 0f);
         dp.getMethod("setLimiterAllChannelsTo", lim).invoke(e, limiter);
-        dp.getMethod("setInputGainAllChannelsTo", float.class).invoke(e, gain);
+        dp.getMethod("setInputGainAllChannelsTo", float.class).invoke(e, gain * part);
         e.setEnabled(true);
     }
 }

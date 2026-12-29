@@ -5,7 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 /** Các trang đặt cạnh nhau, chỉ đổi bằng menu (không vuốt). Mỗi trang rộng bằng khung. */
-final class Pager extends ViewGroup {
+class Pager extends ViewGroup {
     interface Listener {
         void page(int index);
     }

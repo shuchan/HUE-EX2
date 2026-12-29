@@ -1,30 +1,30 @@
-# HUE-EX2 0.23.4
+# HUE-EX2 0.23.5
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
 **App miễn phí. Nếu bạn phải trả tiền để có app, bạn đã bị lừa.** Bản chính thức chỉ có tại [trang phát hành này](https://github.com/shuchan/HUE-EX2/releases/latest), mã SHA-256 của file APK ghi trong từng bản.
 
-> App không chính thức, không liên quan tới Geely hay nhà phân phối. Được viết và thử nghiệm trên Geely EX2 Max, phần mềm đầu xe 1121; xe đời khác có thể không tương thích. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.
+> App không chính thức, không liên quan tới Geely hay nhà phân phối. Được viết và thử nghiệm trên Geely EX2 Max, phần mềm đầu xe 1121; xe đời khác có thể không tương thích. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây, âm lượng, chế độ lái, phanh tái sinh, kính và AEB, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp và rời xe luôn hỏi xác nhận.
 
 ## Bảng tính năng
 Tất cả miễn phí. **In đậm** là những tính năng mà các app khác xếp vào gói trả phí (VIP, Premium).
 
 | Nhóm | Tính năng chính |
 |------|-----------------|
-| Trang chủ | Số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài · Đóng hết kính · **Phím tắt tự chọn, thêm được app** |
+| Trang chủ | Số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài · Chuyến đi này · Đóng hết kính · **Phím tắt tự chọn, thêm được app** |
 | Chế độ lái và an toàn | Eco/Comfort/Sport, phanh tái sinh, nhớ chế độ · Tắt/bật AEB, AVAS · Auto Hold, sạc không dây |
 | Điều hòa | **Tự bật khi lên xe, mức nóng/lạnh riêng** · Làm lạnh nhanh, mát dịu, làm nóng nhanh · Tự luân phiên hướng gió · Sấy kính, giữ gió trong |
 | Cửa và kính | Mở cửa tự hé kính · Kính, cốp bằng giọng nói hoặc Trang chủ · Âm báo khóa xe |
 | Camera | Tự mở 360 khi vào D, khi xi nhan · Camera bên khi rẽ · Mở bằng giọng nói, nút vô lăng |
 | Ghi hình | **Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ** |
-| Âm thanh | Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · **EQ cho CarPlay, lưu nhiều kiểu** |
+| Âm thanh | Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · **EQ cho CarPlay và SmartTube, lưu nhiều kiểu** |
 | Giọng nói | **Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt** · Hỏi Google, thời tiết, quãng đường · **Bấm đúp nút mic** |
 | Ứng dụng | **Mở tính năng ẩn CarPlay không dây và Android Auto** · **Tự mở app, chia đôi hai app cạnh nhau, Kho app** · Khóa trẻ em<br>Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix |
 | Màn hình | Sáng/tối/theo xe, tiếng Việt và Anh · Độ sáng và đèn viền theo đèn pha · Tắt màn hình, hình nền · Widget, thanh trên/dưới |
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
 ## Tính năng
-Ảnh chụp trực tiếp trên xe, tối 29/12/2026, bằng bản thử của phiên bản sắp tới nên có vài mục chưa có trong bản đang tải về.
+Ảnh chụp trực tiếp trên xe, tối 29/12/2026, bằng bản thử trước 0.23.5 nên vài chỗ có thể khác bản đang tải về.
 
 ### Trang chủ
 ![Trang chủ](anh/trang-chu.png)
@@ -33,16 +33,23 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp sau để mở
 - Đóng hết kính, đèn viền, chờ khi rời xe, độ sáng màn hình
 - **Phím tắt tự chọn, tự xếp, thêm được cả app**
+- Vuốt thẻ tốc độ sang trái để xem bài đang phát, chuyển bài, chỉnh âm lượng
+- Khi chạy, thẻ hình xe tự đổi thành **Chuyến đi này**: quãng đường, thời gian, phần trăm pin đã dùng; về P là hình xe trở lại
+- Vuốt thẻ hình xe sang trái hai lần để xem camera quanh xe, chạm một ô để phóng to
+- Vuốt thẻ Chế độ lái sang trái để chỉnh điều hòa, vuốt tiếp để chỉnh đèn viền và độ sáng
+- Vuốt thẻ Phím tắt sang trái để thấy phím tắt chưa chọn và mọi app trên xe
 
 ### Chế độ lái và an toàn
 ![Chế độ lái và an toàn](anh/che-do-lai.png)
 
 - Chế độ lái Eco, Comfort, Sport và ba mức phanh tái sinh
-- Nhớ chế độ lái và phanh tái sinh mỗi lần bật xe
+- Tự nhớ chế độ lái và phanh tái sinh chọn lần cuối, đặt lại mỗi lần bật xe
 - Hiện số P R N D lớn khi chuyển số
-- Tắt, bật phanh khẩn cấp tự động (AEB), tắt phải xác nhận
-- Tắt, bật âm báo người đi bộ (AVAS), tắt phải xác nhận
+- Tắt, bật phanh khẩn cấp tự động (AEB), tắt phải xác nhận và được giữ qua lần bật xe sau
+- Tắt, bật âm báo người đi bộ (AVAS), tắt phải xác nhận và được giữ qua lần bật xe sau
+- Tắt, bật đèn dẫn đường (Follow Me Home), giữ qua lần bật xe sau
 - Auto Hold, sạc không dây
+- Mọi mục bật tắt trong app được giữ nguyên qua lần bật xe sau; xe tự đổi lại thì app đặt lại khi còn ở số P
 - Báo khi sạc đủ: chọn mức 70, 80, 90 hoặc 100%
 
 ### Điều hòa
@@ -59,11 +66,11 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ### Cửa và kính
 ![Cửa và kính](anh/cua-kinh.png)
 
-- Mở cửa tự hé kính cho nhẹ cửa, đóng cửa xong 2 giây tự kéo lên
+- Mở cửa tự hé kính cho nhẹ cửa, đóng cửa là tự kéo lên ngay
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
 - Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
-- Bật, tắt âm báo khi khóa xe (thử nghiệm)
+- Bật, tắt âm báo khi khóa xe
 
 ### Camera
 ![Camera](anh/camera.png)
@@ -89,12 +96,13 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 
 - Tự dừng nhạc khi mở cửa
 - Giới hạn âm lượng lúc bật xe
-- **Bộ chỉnh âm EQ cho nhạc CarPlay, lưu nhiều kiểu, sao lưu và khôi phục**
+- **Bộ chỉnh âm EQ cho nhạc CarPlay và app trên xe (SmartTube...), lưu nhiều kiểu, sao lưu và khôi phục**
 
 ### Giọng nói
 ![Giọng nói](anh/giong-noi.png)
 
 - **Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt**
+- Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn
 - Hỏi Google rồi đọc câu trả lời, miễn phí
 - Đọc trả lời bằng giọng tiếng Việt, chọn giọng và kênh phát
 - **Bấm đúp nút mic trên vô lăng để mở camera 360 hoặc việc khác**
@@ -105,12 +113,14 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
 - CarPlay không dây (thử nghiệm)
+- Bật xe là nối lại đúng cách dùng lần trước: dò Wi-Fi do điện thoại phát, hoặc bật Bluetooth, tìm điện thoại rồi nối CarPlay không dây
 - **Tự mở app khi bật xe**
 - **Hai app cạnh nhau, chỉnh tỉ lệ**
 - **Lưu 3 cặp app để mở nhanh**
 - **Cài app từ file APK trên USB**
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
 - **Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix**
+- Giữ nhạc và dẫn đường chạy nền (xe vốn tự đóng app cài thêm sau 30 giây), tự dừng app không dùng cho máy nhẹ
 - Kho app: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Cài đặt Android và mọi app miễn phí qua Aurora Store
 - Khóa màn hình cho trẻ em
 
@@ -119,24 +129,28 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 
 - Giao diện sáng, tối, theo xe; màu nút theo màu xe; tiếng Việt và tiếng Anh
 - Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
-- Đèn viền theo đèn pha, chế độ lái, điều hòa (thử nghiệm)
-- Widget điều hòa, quạt, âm lượng, nhạc, số và tốc độ; kéo để dời, đổi cỡ, khóa vị trí
+- Đèn viền theo đèn pha, chế độ lái, điều hòa
+- 13 widget: điều hòa, quạt, âm lượng, nhạc, số và tốc độ, giờ, thời tiết, pin, độ sáng, chế độ lái, tái sinh, kính, nút nhanh; chỉnh độ trong suốt 0 tới 100%, kéo để dời, đổi cỡ, khóa vị trí
+- Đổi cỡ giao diện (DPI) của app trên xe, tự về cũ sau 15 giây nếu không bấm Giữ
 - **Thanh dưới tự chọn icon**
 - Thanh trên tự chọn icon
+- Icon để chọn: tải CPU, RAM, nhiệt độ CPU, quãng đường và pin của chuyến đi, chế độ lái, phanh tái sinh, đóng hết kính, sạc không dây, Auto Hold, đèn viền, độ sáng, chuyển bài, CarPlay và mọi app
 
 ### Cài đặt
 ![Cài đặt](anh/cai-dat.png)
 
 - Tự cập nhật từ GitHub, tự bật Wi-Fi khi mở xe
+- Bật, tắt khởi động cùng xe; mở app là thanh trên, thanh dưới tự hiện
+- Gửi báo lỗi ẩn danh để cải tiến app: tắt sẵn, xem trước được nội dung
 - **Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng**
 - Sao lưu và khôi phục mọi cài đặt qua USB
 - Tìm chức năng bằng chữ không dấu
 - Nhật ký để tìm lỗi, xem tín hiệu xe
 
-Lưu ý: CarPlay không dây, camera từng bên và ghi hình cần ADB của xe đang bật. Kho app dùng [Aurora Store](https://f-droid.org/packages/com.aurora.store/) và GitHub chính thức của từng app; HUE-EX2 không chứa APK của hãng nào.
+Lưu ý: CarPlay không dây, camera từng bên, ghi hình và lần đầu dùng Kho app cần ADB của xe đang bật. Kho app dùng [Aurora Store](https://f-droid.org/packages/com.aurora.store/) và GitHub chính thức của từng app; HUE-EX2 không chứa APK của hãng nào.
 
 ## Quyền riêng tư
-HUE-EX2 không thu thập, không bán và không gửi dữ liệu xe hay thông tin người dùng cho bất kỳ ai, kể cả tác giả. Cài đặt, bản sao lưu và nhật ký chỉ nằm trên đầu xe và USB bạn cắm, gỡ app là xóa hết. App hỏi GitHub xem có bản mới (tắt được) và chỉ tải app khi bạn bấm: Aurora Store từ F-Droid, các app còn lại từ GitHub; Aurora Store có chính sách riêng. Giọng nói do dịch vụ nhận giọng nói có sẵn trên đầu xe xử lý; app không ghi âm.
+HUE-EX2 không bán dữ liệu, không quảng cáo, không theo dõi, không cần tài khoản. App không gửi gì cho tác giả, trừ khi bạn bật báo lỗi ẩn danh hoặc tự bấm gửi. Báo lỗi ẩn danh: tắt sẵn. Khi bật, mỗi ngày tối đa một lần app gửi: phiên bản app, phần mềm và model đầu xe, tên lỗi và vị trí trong mã khi app bị dừng, số lần xe nhận hay từ chối từng lệnh, tên tín hiệu xe không có. Không gửi câu nói, vị trí, số khung, tên điện thoại, Wi-Fi, hình ảnh hay giá trị đọc từ xe, và không kèm mã nhận diện. Máy chủ đặt ở Cloudflare, không lưu địa chỉ IP, tự xóa sau 90 ngày. Tắt đi là xóa luôn phần chưa gửi. Mã máy chủ ở thư mục [may-chu](may-chu/). Cài đặt, bản sao lưu và nhật ký chỉ nằm trên đầu xe và USB bạn cắm, gỡ app là xóa hết. App hỏi GitHub xem có bản mới (tắt được) và chỉ tải app khi bạn bấm: Aurora Store từ F-Droid, các app còn lại từ GitHub; Aurora Store có chính sách riêng. Giọng nói do dịch vụ nhận giọng nói có sẵn trên đầu xe xử lý; app không ghi âm. Câu hỏi không phải lệnh xe được tìm trên Google (tắt được ở Giọng nói › Giọng đọc). Tên bài hát, ca sĩ bạn nói được tìm trên YouTube.
 
 ## In English
 HUE-EX2 is a free, unofficial app for the **Geely EX2** head unit (IHU629G, Android 9 / Flyme Auto, tested on software 1121): climate, windows, trunk, drive modes, dashcam, CarPlay helpers, EQ, steering wheel buttons, widgets and custom bars. Switch the app to English in **Màn hình › Giao diện** (the gear tab, first item). Voice commands are in Vietnamese only. Use at your own risk: vehicle commands are sent only while stopped in P, except climate, wireless charging and volume.

@@ -22,9 +22,74 @@ final class Apps {
         }
     }
 
+    /** Bản chỉ dành cho xe hơi (bắt buộc android.hardware.type.automotive). */
+    static boolean forCar(Context c, String pkg) {
+        try {
+            android.content.pm.FeatureInfo[] all = c.getPackageManager().getPackageInfo(pkg, PackageManager.GET_CONFIGURATIONS).reqFeatures;
+            if (all != null) for (android.content.pm.FeatureInfo f : all) {
+                if ("android.hardware.type.automotive".equals(f.name) && (f.flags & android.content.pm.FeatureInfo.FLAG_REQUIRED) != 0) return true;
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        return false;
+    }
+
     static final String REMOVED = "go-app";
 
     private Apps() { }
+
+    /** Gói phủ (thư mục giu-app) thêm app nhạc và dẫn đường vào danh sách không đóng có sẵn của launcher. Cần cùng chữ ký với launcher. */
+    static final String KEEP = "com.thuattn.ex2.giuapp";
+    private static final String LAUNCHER = "com.flyme.auto.launcher";
+
+    private static Object overlays() throws Exception {
+        android.os.IBinder b = (android.os.IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "overlay");
+        return Class.forName("android.content.om.IOverlayManager$Stub").getMethod("asInterface", android.os.IBinder.class).invoke(null, b);
+    }
+
+    static boolean keptAlive() {
+        try {
+            Object o = overlays();
+            Object info = Class.forName("android.content.om.IOverlayManager").getMethod("getOverlayInfo", String.class, int.class).invoke(o, KEEP, 0);
+            return info != null && (Boolean) info.getClass().getMethod("isEnabled").invoke(info);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Launcher của xe đóng mọi app ngoài danh sách của hãng sau 30 giây ở nền (RecentAppMonitor), nhạc và dẫn đường tắt theo.
+     * Khóa persist.launcher.app_monitor_disabled trong launcher là mã chết, không dùng được. Chạy trên luồng nền.
+     */
+    static String keepAlive(Context c, boolean v) {
+        try {
+            if (v && !installed(c, KEEP)) {
+                java.io.File f = new java.io.File(c.getCacheDir(), "giu-app.apk");
+                java.io.InputStream in = c.getResources().openRawResource(c.getResources().getIdentifier("keep_apps", "raw", c.getPackageName()));
+                java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+                try {
+                    byte[] b = new byte[8192];
+                    for (int n = in.read(b); n > 0; n = in.read(b)) out.write(b, 0, n);
+                } finally {
+                    in.close();
+                    out.close();
+                }
+                Updater.installFile(c, f);
+                for (int i = 0; i < 40 && !installed(c, KEEP); i++) Thread.sleep(500);
+                // Dịch vụ gói phủ biết tới gói mới trễ hơn trình cài một chút.
+                Thread.sleep(1000);
+            }
+            Class.forName("android.content.om.IOverlayManager").getMethod("setEnabled", String.class, boolean.class, int.class).invoke(overlays(), KEEP, v, 0);
+        } catch (Exception e) {
+            android.util.Log.w("HueEx2", "Không đổi được danh sách app chạy nền", e);
+            return "Xe không cho đổi";
+        }
+        if (keptAlive() != v) return "Xe không cho đổi";
+        // Launcher chỉ đọc danh sách lúc khởi động.
+        stop(c, LAUNCHER);
+        return v ? "App nhạc và dẫn đường không bị xe đóng nữa" : "Xe lại tự đóng app nền sau 30 giây";
+    }
 
     /** App cài thêm, không tính app gốc của xe và HUE-EX2. */
     static List<ApplicationInfo> added(Context c) {
@@ -32,7 +97,7 @@ final class Apps {
         List<ApplicationInfo> out = new ArrayList<ApplicationInfo>();
         for (ApplicationInfo a : pm.getInstalledApplications(0)) {
             // App gốc đã cập nhật vẫn giữ cờ SYSTEM nên không lọt vào đây.
-            if ((a.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !a.packageName.equals(c.getPackageName())) out.add(a);
+            if ((a.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !a.packageName.equals(c.getPackageName()) && !a.packageName.equals(KEEP)) out.add(a);
         }
         Collections.sort(out, new ApplicationInfo.DisplayNameComparator(pm));
         return out;

@@ -68,7 +68,7 @@ final class Updater {
         HttpURLConnection h = open(API);
         try {
             if (h.getResponseCode() != 200) throw new IOException("GitHub trả về " + h.getResponseCode());
-            JSONObject o = new JSONObject(read(h.getInputStream()));
+            JSONObject o = new JSONObject(read(h.getInputStream(), 1024 * 1024));
             String tag = o.getString("tag_name");
             if (!newer(tag, current())) return null;
             JSONArray assets = o.getJSONArray("assets");
@@ -85,13 +85,25 @@ final class Updater {
     }
 
     /** Tải, kiểm tra rồi giao cho hệ thống cài. App bị đóng khi cài xong và được mở lại qua BootReceiver. */
-    String install(Release r) {
-        File f = new File(context.getCacheDir(), "cap-nhat.apk");
+    private File file() { return new File(context.getCacheDir(), "cap-nhat.apk"); }
+
+    /** Tải và kiểm tra; null nếu đã sẵn sàng cài. */
+    String prepare(Release r) {
         try {
-            download(r.url, f, MAX_BYTES);
-            String bad = verify(f);
-            if (bad != null) return bad;
-            installFile(context, f);
+            download(r.url, file(), MAX_BYTES);
+            return verify(file());
+        } catch (IOException e) {
+            return "Không cập nhật được: " + e.getMessage();
+        } catch (RuntimeException e) {
+            return "Không cập nhật được: " + e;
+        }
+    }
+
+    String commit(Release r) {
+        try {
+            // Cài là app bị đóng: đóng đoạn video đang ghi trước, không thì đoạn đó hỏng.
+            Recorder.get(context).rest("Đang cập nhật");
+            installFile(context, file());
             return "Đang cài bản " + r.version;
         } catch (IOException e) {
             return "Không cập nhật được: " + e.getMessage();
@@ -182,7 +194,7 @@ final class Updater {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(15000);
         h.setReadTimeout(30000);
-        h.setRequestProperty("Accept", "application/vnd.github+json");
+        h.setRequestProperty("Accept", "application/vnd.github+json, */*;q=0.5");
         h.setRequestProperty("User-Agent", "HUE-EX2");
         return h;
     }
@@ -215,20 +227,22 @@ final class Updater {
         }
     }
 
-    static String fetch(String url) throws IOException {
+    static String fetch(String url) throws IOException { return fetch(url, 1024 * 1024); }
+
+    static String fetch(String url, long max) throws IOException {
         HttpURLConnection h = open(url);
         try {
             if (h.getResponseCode() != 200) throw new IOException("máy chủ trả về " + h.getResponseCode());
-            return read(h.getInputStream());
+            return read(h.getInputStream(), max);
         } finally {
             h.disconnect();
         }
     }
 
-    private static String read(InputStream in) throws IOException {
+    private static String read(InputStream in, long max) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         try {
-            copy(in, o, 1024 * 1024);
+            copy(in, o, max);
         } finally {
             in.close();
         }

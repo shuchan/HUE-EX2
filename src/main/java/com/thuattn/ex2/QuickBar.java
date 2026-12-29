@@ -10,10 +10,7 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableString;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -27,6 +24,11 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.Map;
+import java.util.EnumSet;
+import java.util.EnumMap;
+import java.util.Collections;
 import java.util.Locale;
 
 /**
@@ -36,15 +38,18 @@ import java.util.Locale;
  */
 final class QuickBar {
     enum Item {
-        HOME("Màn hình chính", "home"), BACK("Quay lại", "back"), OPEN("HUE-EX2", "car"),
+        HOME("Màn hình chính", "home"), BACK("Quay lại", "back"), OPEN("HUE-EX2", "car"), APPS("Tất cả ứng dụng", "grid"),
         TEMP("Nhiệt độ", "temp"), FAN("Quạt gió", "fan"), VOLUME("Âm lượng", "volume"),
         CLIMATE("Bật tắt điều hòa", "ac"), FACE("Gió mặt", "face"), FACE_FEET("Gió mặt và chân", "face_feet"),
         FEET("Gió chân", "feet"), FEET_GLASS("Gió chân và kính", "feet_glass"),
         RECIRC("Gió trong", "recirc"), GLASS("Sấy kính trước", "glass"), REAR("Sấy kính sau", "rear"),
-        PAIR("Mở 2 app", "pair"), CAMERA("Camera 360", "camera"), TALK("Nói", "mic"), LOCK("Khóa trẻ em", "lock"), DARK("Tắt màn hình", "dark"),
+        PAIR("Mở 2 app", "pair"), CAMERA("Camera 360", "camera"), GLASS_UP("Đóng hết kính", "window_up"), DRIVE("Đổi chế độ lái", "sport"), REGEN("Đổi phanh tái sinh", "regen"),
+        CHARGE("Sạc không dây", "charge"), HOLD("Auto Hold", "hold"), LAMP("Đèn viền", "ambient"), LIGHT("Độ sáng", "sun"),
+        PREV("Bài trước", "prev"), PLAY("Phát, dừng nhạc", "play"), NEXT("Bài sau", "next"), CARPLAY("Mở CarPlay", "m_phone"), TALK("Nói", "mic"), LOCK("Khóa trẻ em", "lock"), DARK("Tắt màn hình", "dark"),
         BLUETOOTH("Bluetooth", "bluetooth"), HOTSPOT("Hotspot CarPlay", "hotspot"), WIFI("Wi-Fi", "wifi"),
         CLOCK("Giờ", "clock"), OUTSIDE("Nhiệt độ ngoài trời", "temp"), AUX("Ắc quy 12V", "battery"),
-        SOC("Pin", "battery"), RANGE("Quãng đường còn lại", "route"), IP("IP Wi-Fi", "wifi");
+        SOC("Pin", "battery"), RANGE("Quãng đường còn lại", "route"),
+        CPU("CPU đang bận", "cpu"), RAM("RAM đã dùng", "ram"), HEAT("Nhiệt độ CPU", "temp"), TRIP("Quãng đường chuyến này", "route"), USED("Pin đã dùng", "battery"), IP("IP Wi-Fi", "wifi");
 
         final String label;
         final String icon;
@@ -54,9 +59,12 @@ final class QuickBar {
             this.icon = icon;
         }
 
-        boolean stepper() { return this == TEMP || this == FAN || this == VOLUME; }
+        boolean stepper() { return this == TEMP || this == FAN || this == VOLUME || this == LIGHT; }
 
         boolean radio() { return this == WIFI || this == BLUETOOTH || this == HOTSPOT; }
+
+        /** Có bật và tắt; widget tô xám khi đang tắt. */
+        boolean state() { return radio() || this == RECIRC || this == GLASS || this == REAR || this == CLIMATE || vent(this) != 0; }
 
         /** Chỉ hiện chữ, bấm không làm gì. */
         boolean info() { return ordinal() >= CLOCK.ordinal(); }
@@ -78,8 +86,8 @@ final class QuickBar {
     static final int BOTTOM = 0, TOP = 1, MAX = 14;
     static final String APP = "app:";
     static final String[] DEFAULTS = {
-        "OPEN\nCAMERA\nTEMP\nFAN\nVOLUME\nRECIRC\nPAIR",
-        "CLOCK\nSOC\nRANGE\nOUTSIDE\nAUX\nBLUETOOTH\nHOTSPOT\nWIFI\nIP"};
+        "OPEN\nAPPS\nCAMERA\nTEMP\nFAN\nVOLUME\nRECIRC\nPAIR",
+        "CLOCK\nOUTSIDE\nSOC\nRANGE\nAUX\nBLUETOOTH\nHOTSPOT\nWIFI\nCPU\nRAM\nIP"};
     /** WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL, bị ẩn trong SDK. */
     static final int PANEL = 2024;
     private static final int OVERLAY = 2038;
@@ -122,15 +130,38 @@ final class QuickBar {
 
     /** HUE-EX2 vừa hiện hoặc vừa khuất: đổi hình nút mở app ngay, không chờ vòng đọc xe. */
     static void appChanged() {
-        if (live != null) for (Cell c : live.cells) if (c.item == Item.OPEN) live.openIcon(c.icon);
+        if (live != null) live.openIcons();
+    }
+
+    private void openIcons() {
+        for (Cell c : cells) if (c.item == Item.OPEN) openIcon(c.icon);
+    }
+
+    /** Màn hình chính của xe đang ở trên cùng. */
+    private boolean atHome;
+
+    void home(boolean v) {
+        if (v == atHome) return;
+        atHome = v;
+        openIcons();
+    }
+
+    /** Ở màn hình chính thì nút này mở HUE-EX2; ở mọi app khác thì là nút về màn hình chính. */
+    boolean opensApp() { return atHome && !MainActivity.visible; }
+
+    /** Hiện lại thanh đang ẩn bằng mũi tên. */
+    static void unhide() {
+        if (live == null) return;
+        live.lifted[0] = live.lifted[1] = false;
+        live.apply();
     }
 
     private void openIcon(ImageView v) {
-        boolean open = MainActivity.visible;
+        boolean open = !opensApp();
         if (Boolean.valueOf(open).equals(v.getTag())) return;
         v.setTag(open);
         v.setImageDrawable(open ? Ui.icon(context, "home", Ui.TEXT) : context.getApplicationInfo().loadIcon(context.getPackageManager()));
-        v.setContentDescription(Lang.t(open ? "Thoát HUE-EX2" : "Mở HUE-EX2"));
+        v.setContentDescription(Lang.t(open ? "Màn hình chính" : "Mở HUE-EX2"));
     }
 
     /** Hình đang hiện được dựng từ lựa chọn nào; dựng lại khi không đổi thì hai thanh nháy. */
@@ -180,7 +211,11 @@ final class QuickBar {
         return r;
     }
 
+    /** Đang dựng thanh trên: giờ thật to, mọi thứ khác nhỏ lại. */
+    private boolean small;
+
     private void show(final int which, int height) {
+        small = which == TOP;
         LinearLayout line = new LinearLayout(context);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setBackgroundColor(Ui.BG);
@@ -262,28 +297,58 @@ final class QuickBar {
         middle.setGravity(Gravity.CENTER);
         ImageView v = new ImageView(context);
         v.setImageDrawable(Ui.icon(context, i.icon, i.info() ? Ui.MUTED : Ui.MARK));
-        int size = height * 2 / 5;
+        int size = Math.round(height * (small ? 0.28f : 0.4f));
+        // Giờ và nhiệt độ ngoài trời ở thanh trên: chữ to, dòng nhỏ ngay bên dưới.
+        boolean two = i == Item.CLOCK || small && i == Item.OUTSIDE;
+        if (two && i == Item.OUTSIDE) {
+            size = height / 2;
+            v.setImageDrawable(Ui.icon(context, "weather", Ui.TEXT));
+        }
         if (i != Item.CLOCK) middle.addView(v, new LinearLayout.LayoutParams(size, size));
         TextView t = Ui.text(context, Snapshot.NONE, 0, Ui.TEXT, true);
-        if (i == Item.CLOCK) {
-            // Giờ to, thứ ngày tháng nhỏ bên dưới.
-            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, height * 0.46f);
-            t.setMaxLines(2);
-            t.setLineSpacing(0, 0.9f);
-            t.setGravity(Gravity.CENTER);
-        } else {
-            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, height * (i.stepper() ? 0.32f : i == Item.IP ? 0.3f : 0.42f));
-            t.setSingleLine();
-            if (i == Item.IP) t.setEllipsize(TextUtils.TruncateAt.END);
+        if (two) {
+            group.setPadding(Ui.dp(context, 8), 0, Ui.dp(context, 16), 0);
+            group.addView(middle, new LinearLayout.LayoutParams(-2, -1));
+            line.addView(group, new LinearLayout.LayoutParams(-2, -1));
+            stack(middle, t, i, height);
+            cells.add(new Cell(i, v, t));
+            return;
         }
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, height * (small ? 0.29f : i.stepper() ? 0.32f : i == Item.IP ? 0.3f : 0.42f));
+        t.setSingleLine();
+        if (i == Item.IP) t.setEllipsize(TextUtils.TruncateAt.END);
         t.setPadding(Ui.dp(context, 4), 0, 0, 0);
         middle.addView(t);
         // Bấm vào số nhiệt độ là bật hoặc tắt điều hòa.
         if (i == Item.TEMP) middle.setOnClickListener(tap(i, 0));
         group.addView(middle, new LinearLayout.LayoutParams(0, -1, 1));
         if (i.stepper()) arrow(group, "right", i, 1, height);
-        line.addView(group, new LinearLayout.LayoutParams(0, -1, i.stepper() ? 2.3f : i == Item.IP ? 2f : i == Item.CLOCK ? 2.2f : 1.5f));
+        line.addView(group, new LinearLayout.LayoutParams(0, -1, i.stepper() ? 2.3f : i == Item.IP ? 2f : 1.5f));
         cells.add(new Cell(i, v, t));
+    }
+
+    /** Chữ to ở trên, dòng nhỏ ở dưới; dòng nhỏ của giờ là thứ ngày tháng, rộng gần bằng giờ. */
+    private void stack(LinearLayout middle, TextView big, Item i, int height) {
+        boolean clock = i == Item.CLOCK;
+        TextView under = Ui.text(context, clock ? viDate(new Date()) : "Ngoài trời", 0, clock ? Ui.TEXT : Ui.MUTED, clock);
+        float[] sizes = {clock ? 0.64f : 0.4f, clock ? 0.235f : 0.22f};
+        LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.CENTER);
+        TextView[] both = {big, under};
+        for (int n = 0; n < 2; n++) {
+            both[n].setTextSize(TypedValue.COMPLEX_UNIT_PX, height * sizes[n]);
+            both[n].setIncludeFontPadding(false);
+            both[n].setSingleLine();
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+            // Phông chừa chỗ trống dưới chữ số: kéo dòng dưới lên cho sát.
+            if (n == 1) p.topMargin = -Math.round(height * sizes[0] * 0.17f);
+            column.addView(both[n], p);
+        }
+        if (clock) big.setTag(under);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        if (!clock) p.leftMargin = Ui.dp(context, 12);
+        middle.addView(column, p);
     }
 
     private void arrow(LinearLayout group, String name, Item i, int delta, int height) {
@@ -332,11 +397,14 @@ final class QuickBar {
         for (Cell c : cells) {
             if (c.text != null) {
                 if (c.item == Item.CLOCK) {
-                    CharSequence v = clock();
-                    if (!v.toString().contentEquals(c.text.getText())) c.text.setText(v);
+                    Date now = new Date();
+                    TextView date = (TextView) c.text.getTag();
+                    String time = new SimpleDateFormat("HH:mm", Locale.US).format(now), day = viDate(now);
+                    if (!time.contentEquals(c.text.getText())) c.text.setText(time);
+                    if (!day.contentEquals(date.getText())) date.setText(day);
                     continue;
                 }
-                String v = c.item == Item.IP ? line() : value(c.item, s, on, volume);
+                String v = extra.containsKey(c.item) ? extra.get(c.item) : value(c.item, s, on, volume);
                 // Chưa nối Wi-Fi hay điện thoại thì nhường chỗ cho các ô khác.
                 if (c.item == Item.IP) ((View) c.text.getParent().getParent()).setVisibility(v.length() == 0 ? View.GONE : View.VISIBLE);
                 if (!v.contentEquals(c.text.getText())) c.text.setText(v);
@@ -344,6 +412,13 @@ final class QuickBar {
             }
             if (c.item == Item.OPEN) {
                 openIcon(c.icon);
+                continue;
+            }
+            String pic = pic(c.item, s);
+            if (pic != null) {
+                if (pic.equals(c.icon.getTag())) continue;
+                c.icon.setTag(pic);
+                c.icon.setImageDrawable(Ui.icon(context, pic, Ui.TEXT));
                 continue;
             }
             boolean lit = c.item.radio() ? radioOn(context, c.item) : lit(c.item, s, on);
@@ -367,30 +442,71 @@ final class QuickBar {
         }
     }
 
-    /** Giờ to, dòng thứ ngày tháng nhỏ và mờ bên dưới. */
-    private CharSequence clock() {
-        Date now = new Date();
-        String time = new SimpleDateFormat("HH:mm", Locale.US).format(now);
-        String s = time + "\n" + viDate(now);
-        SpannableString out = new SpannableString(s);
-        out.setSpan(new RelativeSizeSpan(0.42f), time.length() + 1, s.length(), 0);
-        out.setSpan(new ForegroundColorSpan(Ui.MUTED), time.length() + 1, s.length(), 0);
-        return out;
-    }
-
     /** Calendar.DAY_OF_WEEK: 1 = Chủ nhật. */
     private static final String[] WEEKDAYS = {"CN", "T2", "T3", "T4", "T5", "T6", "T7"};
 
-    private static String viDate(Date d) {
+    static String viDate(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
         return WEEKDAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + ", " + new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(d);
     }
 
     /** Có điện thoại nối Bluetooth (CarPlay, Android Auto hay nhạc) thì hiện tên nó thay cho IP. */
-    private String line() {
-        String name = btName();
-        return name != null ? name : ip();
+    /** Chữ không lấy từ tín hiệu xe. */
+    private volatile Map<Item, String> extra = new EnumMap<Item, String>(Item.class);
+    private volatile boolean playing;
+
+    /** Hình của nút đổi theo trạng thái; null nếu nút chỉ sáng hoặc tắt. */
+    private String pic(Item i, Snapshot s) {
+        if (i == Item.PLAY) return playing ? "pause" : "play";
+        if (i != Item.DRIVE) return null;
+        String m = s.driveMode();
+        return m.equals("Eco") ? "eco" : m.equals("Comfort") ? "comfort" : "sport";
+    }
+
+    /** Các ô đang có trên hai thanh. */
+    private Set<Item> shown() {
+        Set<Item> all = EnumSet.noneOf(Item.class);
+        for (int i = 0; i < 2; i++) if (look.bar(i)) for (String id : look.icons(i)) if (Item.of(id) != null) all.add(Item.of(id));
+        return all;
+    }
+
+    /** Tín hiệu xe cần đọc thêm; mỗi lần đọc đều tốn CPU nên chỉ đọc cho ô đang có. */
+    Set<Signals> needs() {
+        Set<Signals> all = EnumSet.noneOf(Signals.class);
+        for (Item i : shown()) {
+            if (i == Item.TRIP || i == Item.USED) Collections.addAll(all, Signals.ODO, Signals.SOC);
+            if (i == Item.DRIVE) all.add(Signals.DRIVE_MODE);
+            Commands.Kind k = toggle(i);
+            if (k != null) all.add(k.check);
+        }
+        return all;
+    }
+
+    static Commands.Kind toggle(Item i) {
+        return i == Item.CHARGE ? Commands.Kind.WIRELESS : i == Item.HOLD ? Commands.Kind.AUTO_HOLD : i == Item.LAMP ? Commands.Kind.AMBIENT : null;
+    }
+
+    /** Hỏi hệ thống có thể chậm: gọi trên luồng nền. */
+    void ask(Snapshot s) {
+        Map<Item, String> m = new EnumMap<Item, String>(Item.class);
+        for (Item i : shown()) {
+            switch (i) {
+                case IP:
+                    String name = btName();
+                    m.put(i, name != null ? name : ip());
+                    break;
+                case CPU: m.put(i, Load.cpu(context)); break;
+                case RAM: m.put(i, Load.ram(context)); break;
+                case HEAT: m.put(i, Load.heat(context)); break;
+                case LIGHT: m.put(i, Math.round(android.provider.Settings.System.getInt(context.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128) / 2.55f) + "%"); break;
+                case TRIP: m.put(i, new Trip(context).text(s)[0]); break;
+                case USED: m.put(i, new Trip(context).text(s)[2]); break;
+                case PLAY: playing = Player.now(context).playing; break;
+                default: break;
+            }
+        }
+        extra = m;
     }
 
     @SuppressWarnings("MissingPermission")
@@ -435,6 +551,9 @@ final class QuickBar {
     static boolean lit(Item i, Snapshot s, boolean on) {
         switch (i) {
             case CLIMATE: return on;
+            case CHARGE: return Boolean.TRUE.equals(s.wireless());
+            case HOLD: return Boolean.TRUE.equals(s.autoHold());
+            case LAMP: return Boolean.TRUE.equals(s.flag(Signals.AMBIENT));
             case RECIRC: return Boolean.TRUE.equals(s.flag(Signals.HVAC_RECIRC));
             case GLASS: return Boolean.TRUE.equals(s.flag(Signals.DEFROST_FRONT));
             case REAR: return Boolean.TRUE.equals(s.flag(Signals.DEFROST_REAR));

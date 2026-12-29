@@ -37,6 +37,8 @@ public enum Signals {
     AMBIENT("Đèn viền", 0x21051000, 0),
     LINGER("Chờ khi rời xe", 0x201B0100, 0),
     LOCK_SOUND("Âm báo khóa xe", 0x20100300, 0),
+    /** 0 = tắt, còn lại là mã thời gian sáng sau khi khóa xe. Đọc trên xe 29/12/2026. */
+    GUIDE_LIGHT("Đèn dẫn đường", 0x20040700, 0),
     AMBIENT_DRIVE("Đèn viền theo chế độ lái", 0x212001cd, 0),
     AMBIENT_HVAC("Đèn viền theo điều hòa", 0x2a070600, 0),
     AEB("Phanh khẩn cấp (AEB)", 0x2140403A, 0),
@@ -66,8 +68,8 @@ public enum Signals {
     GRID_AMP("Dòng lưới (thô)", 0x2160B055, 0),
     GRID_VOLT("Điện áp lưới (thô)", 0x2160B056, 0),
     CHARGE_LIMIT("Giới hạn sạc", 0x2140A6E2, 0),
-    /** Mã chuẩn của Android: 0 tắt, 1 bật, 2 đèn ban ngày. */
-    HEADLIGHTS("Đèn pha", 0x11400E00, 0, true),
+    /** Vị trí công tắc đèn pha: 0 tắt, 1 bật, 256 tự động. Mã 0x11400E00 luôn ra 1 trên xe 1121, không dùng được. */
+    HEADLIGHTS("Đèn pha", 0x214020A3, 0),
     TURN_LEVER("Cần xi nhan", 0x2140A205, 0, true),
     AVM_SWITCH("Lệnh camera 360 (thô)", 0x2140A654, 0),
     /** 1 = đang hiện, 3 = đã tắt; đã đối chiếu 29/12/2026. */

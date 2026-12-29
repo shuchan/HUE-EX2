@@ -17,12 +17,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Thẻ điều khiển nổi trên màn hình chính của xe: điều hòa, tốc độ gió, âm lượng, phát nhạc. Kéo để dời.
+ * Thẻ điều khiển nổi trên màn hình chính của xe: điều hòa, nhạc, chế độ lái, đồng hồ, pin... Kéo để dời.
  * Ẩn khi vào số R và khi HUE-EX2 đang mở. Gọi trên luồng giao diện.
  */
 final class HomeCards {
     enum Kind {
-        CLIMATE("Điều hòa", 580, 150), FAN("Tốc độ gió", 1230, 150), VOLUME("Âm lượng", 1230, 290), MUSIC("Phát nhạc", 580, 370);
+        CLIMATE("Điều hòa", 580, 150), FAN("Tốc độ gió", 1230, 150), VOLUME("Âm lượng", 1230, 290), MUSIC("Phát nhạc", 580, 370),
+        CLOCK("Đồng hồ", 1230, 430), WEATHER("Nhiệt độ ngoài trời", 1230, 590), BATTERY("Pin và quãng đường", 1230, 710), LIGHT("Độ sáng", 1230, 830),
+        DRIVE("Chế độ lái", 580, 530), REGEN("Phanh tái sinh", 580, 640), WINDOW("Kính", 580, 750), KEYS("Nút nhanh", 580, 860);
 
         final String label;
         /** Chỗ mặc định, nằm trong vùng trống của màn hình chính 1920x1080. */
@@ -39,6 +41,9 @@ final class HomeCards {
         void tap(QuickBar.Item i, int delta);
         /** -1 bài trước, 0 phát hoặc dừng, 1 bài sau. */
         void music(int which);
+        void send(Commands.Kind k, int value);
+        /** Độ sáng màn hình, tính bằng phần trăm. */
+        void light(int delta);
     }
 
     private static final int OVERLAY = 2038;
@@ -53,7 +58,10 @@ final class HomeCards {
     private final List<View> cards = new ArrayList<View>();
     private final Map<QuickBar.Item, TextView> numbers = new EnumMap<QuickBar.Item, TextView>(QuickBar.Item.class);
     private final Map<QuickBar.Item, ImageView> icons = new EnumMap<QuickBar.Item, ImageView>(QuickBar.Item.class);
-    private TextView song;
+    private static final QuickBar.Item[] QUICK = {QuickBar.Item.CAMERA, QuickBar.Item.PAIR, QuickBar.Item.TALK, QuickBar.Item.APPS, QuickBar.Item.DARK, QuickBar.Item.LOCK};
+    /** Ba ô chọn của chế độ lái và phanh tái sinh. */
+    private final Map<Kind, TextView[]> choices = new EnumMap<Kind, TextView[]>(Kind.class);
+    private TextView song, date, light;
     private ImageView play;
     private boolean shown;
     private float scale = 1;
@@ -106,11 +114,56 @@ final class HomeCards {
                 break;
             case FAN: stepper(c, QuickBar.Item.FAN, 380); break;
             case VOLUME: stepper(c, QuickBar.Item.VOLUME, 380); break;
-            default: music(c); break;
+            case MUSIC: music(c); break;
+            case CLOCK:
+                TextView time = words(Snapshot.NONE, 76, Ui.TEXT);
+                time.setIncludeFontPadding(false);
+                time.setGravity(Gravity.CENTER);
+                numbers.put(QuickBar.Item.CLOCK, time);
+                c.addView(time, new LinearLayout.LayoutParams(dp(380), -2));
+                date = words("", 24, Ui.TEXT);
+                date.setGravity(Gravity.CENTER);
+                c.addView(date, new LinearLayout.LayoutParams(-1, -2));
+                break;
+            case WEATHER: facts(c, QuickBar.Item.OUTSIDE); break;
+            case BATTERY: facts(c, QuickBar.Item.SOC, QuickBar.Item.RANGE); break;
+            case LIGHT:
+                LinearLayout dim = new LinearLayout(context);
+                dim.setGravity(Gravity.CENTER_VERTICAL);
+                lightKey(dim, "left", "Độ sáng giảm", -10);
+                LinearLayout sun = new LinearLayout(context);
+                sun.setGravity(Gravity.CENTER);
+                light = fact(sun, "sun");
+                dim.addView(sun, new LinearLayout.LayoutParams(0, -1, 1));
+                lightKey(dim, "right", "Độ sáng tăng", 10);
+                c.addView(dim, new LinearLayout.LayoutParams(dp(380), dp(84)));
+                break;
+            case DRIVE: choose(c, k, Commands.Kind.DRIVE, Commands.DRIVE_NAMES); break;
+            case REGEN: choose(c, k, Commands.Kind.REGEN, Commands.REGEN_NAMES); break;
+            case WINDOW:
+                LinearLayout glass = new LinearLayout(context);
+                String[] does = {"Đóng hết", "Hé kính", "Mở hết"};
+                int[] to = {0, 10, 100};
+                for (int n = 0; n < 3; n++) {
+                    final int v = to[n];
+                    pill(glass, does[n], new Runnable() {
+                        @Override public void run() { listener.send(Commands.Kind.WINDOWS, v); }
+                    });
+                }
+                c.addView(glass);
+                break;
+            default:
+                LinearLayout quick = new LinearLayout(context);
+                for (final QuickBar.Item i : QUICK) {
+                    key(quick, i.icon, i.label, 12 * AIR.length, new Runnable() {
+                        @Override public void run() { listener.tap(i, 0); }
+                    }).getDrawable().setTint(Ui.hue(i.icon));
+                }
+                c.addView(quick);
+                break;
         }
         card.addView(c);
-        card.setBackground(Ui.shape(context, Ui.CARD, Ui.CARD_RADIUS));
-        card.setAlpha(0.92f);
+        card.setBackground(Ui.glass(context, look.clear()));
         card.setVisibility(shown ? View.VISIBLE : View.GONE);
         try {
             windows.addView(card, p);
@@ -120,6 +173,84 @@ final class HomeCards {
         }
     }
 
+    private TextView words(String s, int size, int color) {
+        TextView t = Ui.text(context, s, Math.round(size * scale), color, true);
+        t.setSingleLine();
+        Ui.shadow(t);
+        return t;
+    }
+
+    /** Biểu tượng và số, chỉ để xem. */
+    private TextView fact(LinearLayout line, String icon) {
+        ImageView v = new ImageView(context);
+        v.setImageDrawable(Ui.icon(context, icon, Ui.hue(icon)));
+        line.addView(v, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        TextView t = words(Snapshot.NONE, 34, Ui.TEXT);
+        t.setPadding(dp(8), 0, 0, 0);
+        line.addView(t);
+        return t;
+    }
+
+    private void facts(LinearLayout card, QuickBar.Item... items) {
+        LinearLayout line = new LinearLayout(context);
+        for (QuickBar.Item i : items) {
+            LinearLayout one = new LinearLayout(context);
+            one.setGravity(Gravity.CENTER);
+            numbers.put(i, fact(one, i == QuickBar.Item.OUTSIDE ? "weather" : i.icon));
+            line.addView(one, new LinearLayout.LayoutParams(0, -1, 1));
+        }
+        card.addView(line, new LinearLayout.LayoutParams(dp(380), dp(84)));
+    }
+
+    private void lightKey(LinearLayout line, String icon, String name, final int delta) {
+        key(line, icon, name, 88, new Runnable() {
+            @Override public void run() {
+                listener.light(delta);
+                showLight();
+            }
+        });
+    }
+
+    private void showLight() {
+        int raw = android.provider.Settings.System.getInt(context.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128);
+        light.setText(Math.round(raw / 2.55f) + "%");
+    }
+
+    private TextView pill(LinearLayout line, String name, final Runnable go) {
+        TextView t = words(name, 26, Ui.TEXT);
+        t.setGravity(Gravity.CENTER);
+        Ui.press(context, t, Ui.RADIUS);
+        t.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View x) { go.run(); }
+        });
+        line.addView(t, new LinearLayout.LayoutParams(dp(24 * AIR.length), dp(76)));
+        return t;
+    }
+
+    private void choose(LinearLayout card, Kind k, final Commands.Kind send, String[] names) {
+        LinearLayout line = new LinearLayout(context);
+        TextView[] all = new TextView[names.length];
+        for (int n = 0; n < names.length; n++) {
+            final int value = n + 1;
+            all[n] = pill(line, names[n], new Runnable() {
+                @Override public void run() { listener.send(send, value); }
+            });
+        }
+        choices.put(k, all);
+        card.addView(line);
+    }
+
+    /** Các mã xe chỉ cần đọc khi có widget dùng tới. */
+    static List<Signals> signals(Look look) {
+        List<Signals> out = new ArrayList<Signals>();
+        if (look.card(Kind.DRIVE)) {
+            out.add(Signals.DRIVE_MODE);
+            out.add(Signals.DRIVE_MODE_ALT);
+        }
+        if (look.card(Kind.REGEN)) out.add(Signals.REGEN);
+        return out;
+    }
+
     private void stepper(LinearLayout card, final QuickBar.Item i, int width) {
         LinearLayout line = new LinearLayout(context);
         line.setGravity(Gravity.CENTER_VERTICAL);
@@ -127,10 +258,9 @@ final class HomeCards {
         LinearLayout middle = new LinearLayout(context);
         middle.setGravity(Gravity.CENTER);
         ImageView v = new ImageView(context);
-        v.setImageDrawable(Ui.icon(context, i.icon, Ui.MARK));
+        v.setImageDrawable(Ui.icon(context, i.icon, Ui.hue(i.icon)));
         middle.addView(v, new LinearLayout.LayoutParams(dp(44), dp(44)));
-        TextView t = Ui.text(context, Snapshot.NONE, Math.round(38 * scale), Ui.TEXT, true);
-        t.setSingleLine();
+        TextView t = words(Snapshot.NONE, 38, Ui.TEXT);
         t.setPadding(dp(8), 0, 0, 0);
         middle.addView(t);
         line.addView(middle, new LinearLayout.LayoutParams(0, -1, 1));
@@ -146,9 +276,8 @@ final class HomeCards {
     }
 
     private void music(LinearLayout card) {
-        song = Ui.text(context, "", Math.round(22 * scale), Ui.TEXT, true);
+        song = words("", 22, Ui.TEXT);
         ((Ui.Words) song).name = true;
-        song.setSingleLine();
         song.setEllipsize(TextUtils.TruncateAt.END);
         song.setGravity(Gravity.CENTER);
         card.addView(song, new LinearLayout.LayoutParams(dp(72 * AIR.length), -2));
@@ -192,11 +321,22 @@ final class HomeCards {
             if (!v.contentEquals(e.getValue().getText())) e.getValue().setText(v);
         }
         for (Map.Entry<QuickBar.Item, ImageView> e : icons.entrySet()) {
-            boolean lit = QuickBar.lit(e.getKey(), s, on);
+            boolean lit = !e.getKey().state() || QuickBar.lit(e.getKey(), s, on);
             if (Boolean.valueOf(lit).equals(e.getValue().getTag())) continue;
             e.getValue().setTag(lit);
-            e.getValue().setImageDrawable(Ui.icon(context, e.getKey().icon(lit), lit ? Ui.MARK : Ui.TEXT));
+            e.getValue().setImageDrawable(Ui.icon(context, e.getKey().icon(lit), lit ? Ui.hue(e.getKey().icon) : Ui.MUTED));
         }
+        for (Map.Entry<Kind, TextView[]> e : choices.entrySet()) {
+            boolean drive = e.getKey() == Kind.DRIVE;
+            String now = drive ? s.driveMode() : s.regen();
+            String[] names = drive ? Commands.DRIVE_NAMES : Commands.REGEN_NAMES;
+            for (int n = 0; n < names.length; n++) e.getValue()[n].setTextColor(names[n].equals(now) ? Ui.MARK : Ui.TEXT);
+        }
+        if (date != null) {
+            String day = QuickBar.viDate(new java.util.Date());
+            if (!day.contentEquals(date.getText())) date.setText(day);
+        }
+        if (light != null) showLight();
         if (song == null) return;
         if (!player.title.contentEquals(song.getText())) song.setText(player.title);
         play.getDrawable().setTint(player.playing ? Ui.MARK : Ui.TEXT);
@@ -208,7 +348,8 @@ final class HomeCards {
         cards.clear();
         numbers.clear();
         icons.clear();
-        song = null;
+        choices.clear();
+        song = date = light = null;
         play = null;
     }
 

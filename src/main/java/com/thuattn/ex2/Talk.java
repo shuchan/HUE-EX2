@@ -4,7 +4,7 @@ package com.thuattn.ex2;
 final class Talk {
     interface Host {
         void send(Commands.Kind kind, int value);
-        /** Cốp, kính và rời xe phải bấm xác nhận trên màn hình. */
+        /** Cốp và rời xe phải bấm xác nhận trên màn hình. Kính thì không (anh Thuật chọn 29/12/2026). */
         void confirm(VoiceIntent v);
         String eq(boolean on);
         String preset(int i);
@@ -44,6 +44,7 @@ final class Talk {
                 return v == 0 ? "Đã đóng kính" : v == 100 ? "Đã hạ kính" : "Đã hé kính";
             case LINGER: return v == 0 ? "Đã tắt chờ khi rời xe" : "Đã bật chờ khi rời xe " + Snapshot.lingerName(v);
             case LOCK_SOUND: return v == 1 ? "Đã bật âm báo khóa xe" : "Đã tắt âm báo khóa xe";
+            case GUIDE_LIGHT: return v > 0 ? "Đã bật đèn dẫn đường" : "Đã tắt đèn dẫn đường";
             case AMBIENT_DRIVE: return v == 1 ? "Đèn viền theo chế độ lái" : "Đã tắt đèn viền theo chế độ lái";
             case AMBIENT_HVAC: return v == 1 ? "Đèn viền theo điều hòa" : "Đã tắt đèn viền theo điều hòa";
             default: return "Xong";
@@ -52,7 +53,7 @@ final class Talk {
 
     static boolean needsConfirm(VoiceIntent v) {
         return v.type == VoiceIntent.Type.LEAVE || v.type == VoiceIntent.Type.COMMAND
-            && (v.kind == Commands.Kind.HOOD || v.kind == Commands.Kind.TRUNK || v.kind.window() || v.kind == Commands.Kind.LINGER && v.value > 0);
+            && (v.kind == Commands.Kind.HOOD || v.kind == Commands.Kind.TRUNK || v.kind == Commands.Kind.LINGER && v.value > 0);
     }
 
     static void obey(String heard, VoiceIntent v, Snapshot car, Host h) {
@@ -77,7 +78,10 @@ final class Talk {
             case ASK_BATTERY: h.answer("Pin còn " + car.soc().replace("%", " phần trăm") + ", đi được " + car.range()); break;
             case ASK_OUTSIDE: h.answer("Bên ngoài " + car.outside().replace("°C", " độ")); break;
             case ASK_OPEN: h.answer(open(car)); break;
-            case CAMERA: h.camera(); break;
+            case CAMERA:
+                h.camera();
+                h.answer("Đang mở camera");
+                break;
             case VOLUME: h.answer(h.volume(v.value)); break;
             case BRIGHT: h.answer(h.bright(v.value, false)); break;
             case BRIGHT_STEP: h.answer(h.bright(v.value, true)); break;
@@ -87,10 +91,14 @@ final class Talk {
                     h.answer("Chưa có nhạc để điều khiển");
                 } else if (v.value == 1) {
                     p.next();
+                    h.answer("Đã chuyển bài");
                 } else if (v.value == -1) {
                     p.previous();
-                } else if (p.playing != (v.value == 2)) {
-                    p.toggle();
+                    h.answer("Đã về bài trước");
+                } else {
+                    // Lúc nghe câu nói nhạc đang tạm ngắt nên không tin được trạng thái: luôn gửi lệnh. Luôn trả lời, không thì vòng sáng đứng mãi.
+                    p.play(v.value == 2);
+                    h.answer(v.value == 2 ? "Đang phát nhạc" : "Đã dừng nhạc");
                 }
                 break;
             case UNSUPPORTED: h.answer("Xe không cho đóng cốp bằng lệnh"); break;

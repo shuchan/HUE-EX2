@@ -10,6 +10,10 @@ javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath
 javac -nowarn -encoding UTF-8 -cp out/classes:"$SDK":$JU -d out/test $(find src/test -name '*.java')
 java -cp out/test:out/classes:$JU:"$SDK" org.junit.runner.JUnitCore com.thuattn.ex2.Ex2Test
 dalvik-exchange --dex --min-sdk-version=26 --output=out/dex/classes.dex out/classes
+# Gói phủ giữ app chạy nền, nằm trong APK chính.
+aapt package -f -M giu-app/AndroidManifest.xml -S giu-app/res -I "$SDK" -F out/giu-raw.apk
+zipalign -f 4 out/giu-raw.apk out/giu-aligned.apk
+apksigner sign --key keys/platform.pk8 --cert keys/platform.x509.pem --min-sdk-version 28 --out res/raw/keep_apps.apk out/giu-aligned.apk
 aapt package -f -M AndroidManifest.xml -S res -I "$SDK" -F out/raw.apk out/dex
 zipalign -f 4 out/raw.apk out/aligned.apk
 apksigner sign --key keys/platform.pk8 --cert keys/platform.x509.pem --min-sdk-version 28 --out out/dist/HUE-EX2.apk out/aligned.apk

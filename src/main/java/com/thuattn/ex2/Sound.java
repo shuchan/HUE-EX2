@@ -114,11 +114,13 @@ final class Sound {
         java.util.regex.Pattern.compile("^\\D*\\d+\\s+yes\\s+(\\d+)\\s+(\\d+)\\s.*");
 
     /** Phiên của mọi luồng đang thật sự phát trong bảng của AudioFlinger, gồm cả nhạc Bluetooth. */
-    static int[] playing(String dump, int ownPid) {
+    static int[] playing(String dump, int ownPid) { return playing(dump, java.util.Collections.singleton(ownPid)); }
+
+    static int[] playing(String dump, java.util.Set<Integer> skip) {
         java.util.TreeSet<Integer> out = new java.util.TreeSet<Integer>();
         for (String line : dump.split("\n")) {
             java.util.regex.Matcher m = TRACK.matcher(line);
-            if (m.matches() && Integer.parseInt(m.group(1)) != ownPid) out.add(Integer.valueOf(m.group(2)));
+            if (m.matches() && !skip.contains(Integer.valueOf(m.group(1)))) out.add(Integer.valueOf(m.group(2)));
         }
         return array(out);
     }

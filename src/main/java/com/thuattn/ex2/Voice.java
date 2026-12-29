@@ -75,6 +75,12 @@ final class Voice {
                     out.heard(s);
                     return;
                 }
+                // Dịch vụ giọng nói chết giữa chừng thì không báo gì: tự thôi, không thì nhạc bị tắt tiếng mãi.
+                if (early.text().length() == 0 && SystemClock.elapsedRealtime() - began > 12000) {
+                    stop();
+                    out.failed("Không nghe thấy gì");
+                    return;
+                }
                 ui.postDelayed(this, 80);
             }
         };
@@ -143,6 +149,8 @@ final class Voice {
             case SpeechRecognizer.ERROR_NO_MATCH: case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: return "Không nghe thấy gì";
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "Chưa có quyền micro";
             case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "Dịch vụ giọng nói đang bận";
+            // 12, 13: Google không có tiếng Việt trên máy, chỉ gặp khi không ra được Internet.
+            case 12: case 13: return "Cần Internet để nhận giọng nói";
             default: return "Lỗi nhận giọng nói (" + e + ")";
         }
     }

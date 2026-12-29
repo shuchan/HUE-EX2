@@ -41,7 +41,7 @@ final class SoundTest {
             log.append("Không đọc được EQ xe: ").append(SoundEngine.reason(e)).append('\n');
         }
         engine.report(true);
-        for (int r = 0; r < Route.NAMES.length && !cancelled; r++) {
+        for (int r = 0; r < Route.AUTO && !cancelled; r++) {
             p.step(r, true);
             try {
                 if (Route.isCar(r)) {

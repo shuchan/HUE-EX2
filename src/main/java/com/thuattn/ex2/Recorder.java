@@ -158,16 +158,21 @@ final class Recorder {
     /** Gọi mỗi vòng đọc xe của dịch vụ nền. */
     synchronized void tick(boolean reverse, Double speed) {
         kmh = speed;
-        long now = System.currentTimeMillis();
+        // Không dùng giờ trên đồng hồ: xe chỉnh giờ lùi lại là ngừng chia đoạn.
+        long now = android.os.SystemClock.elapsedRealtime();
         lastTick = now;
         if (reverse) {
             leftReverse = now;
+            CameraLink.close();
             if (running) stop("Tạm dừng khi lùi");
             return;
         }
         if (!on() || running || now - leftReverse < AFTER_REVERSE_MS) return;
         // Lần trước hỏng thì chờ 1 phút mới thử lại, trừ khi vừa lùi xong hoặc vừa đổi cài đặt.
         if (lastTry > 0 && now - lastTry < RETRY_MS && leftReverse < lastTry) return;
+        Thread t = thread;
+        // USB chậm: lần ghi trước còn đang đóng file.
+        if (t != null && t.isAlive()) return;
         lastTry = now;
         start();
     }
@@ -177,21 +182,24 @@ final class Recorder {
         if (dir == null) { state = "Chưa thấy thẻ nhớ hoặc USB đã chọn"; return; }
         if (!dir.isDirectory() && !dir.mkdirs()) { state = "Không ghi được vào " + storeName(); return; }
         new File(dir, KEEP).mkdirs();
-        final MediaCodec codec;
+        MediaCodec made = null;
         try {
-            codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
+            made = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
             MediaFormat f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, WIDTH, HEIGHT);
             f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
             f.setInteger(MediaFormat.KEY_BIT_RATE, BITRATE);
             f.setInteger(MediaFormat.KEY_FRAME_RATE, FPS);
             f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
-            codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
-            input = codec.createInputSurface();
-            codec.start();
+            made.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+            input = made.createInputSurface();
+            made.start();
         } catch (Exception e) {
             state = "Đầu xe không mã hóa được video: " + e.getMessage();
+            input = null;
+            if (made != null) made.release();
             return;
         }
+        final MediaCodec codec = made;
         running = true;
         state = "Đang nối camera";
         attachAgain();
@@ -205,21 +213,28 @@ final class Recorder {
     /** Nối lại khung nhận hình, ví dụ sau khi ô camera bên (dùng chung khung "dvr") vừa đóng. */
     void attachAgain() {
         final Surface s = input;
-        if (!running || s == null) return;
+        if (!running || s == null || BackgroundService.reversing) return;
         SideCamera.get(context).post(new Runnable() {
             @Override public void run() {
+                if (!running || input != s || BackgroundService.reversing) return;
                 String error = CameraLink.attach(context, s, true);
-                if (error != null) stop("Không nối được camera: " + error);
+                if (error != null && running && input == s) stop("Không nối được camera: " + error);
             }
         });
     }
 
     /** Từ luồng giao diện: USB chậm thì đóng file mất vài giây, không được làm đứng màn hình. */
-    private void stopSoon(final String why) {
+    void stopSoon(final String why) {
         state = why;
         new Thread(new Runnable() {
             @Override public void run() { stop(why); }
         }, "dung-ghi").start();
+    }
+
+    /** Dừng và chưa ghi lại trong 1 phút, đủ để cài bản mới. */
+    synchronized void rest(String why) {
+        lastTry = android.os.SystemClock.elapsedRealtime();
+        stop(why);
     }
 
     synchronized void stop(String why) {
@@ -230,7 +245,6 @@ final class Recorder {
         Surface s = input;
         if (s != null) CameraLink.stop(s);
         Thread t = thread;
-        thread = null;
         if (t != null && t != Thread.currentThread()) {
             try { t.join(3000); } catch (InterruptedException ignored) { }
         }
@@ -255,7 +269,7 @@ final class Recorder {
         MediaFormat format = null;
         MediaMuxer muxer = null;
         int track = -1;
-        long started = System.currentTimeMillis(), segment = 0, frame = 0;
+        long started = android.os.SystemClock.elapsedRealtime(), segment = 0, frame = 0;
         int second = -1;
         final boolean subtitles = subtitles();
         final SimpleDateFormat day = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US);
@@ -264,10 +278,9 @@ final class Recorder {
         String error = null;
         try {
             while (running) {
-                long now = System.currentTimeMillis();
+                long now = android.os.SystemClock.elapsedRealtime();
                 if (now - lastTick > 15000) { error = "Tạm dừng: xe đang nghỉ"; break; }
-                // Ô camera bên dùng chung khung "dvr" nên lúc nó mở, bộ ghi không có hình: không tính là mất hình.
-                if (now - (frame > 0 ? frame : started) > NO_PICTURE_MS && !SideCamera.showing) {
+                if (now - (frame > 0 ? frame : started) > NO_PICTURE_MS) {
                     error = frame > 0 ? "Mất hình từ camera" : "Không nhận được hình từ camera";
                     break;
                 }
@@ -294,6 +307,8 @@ final class Recorder {
                         muxer.setOrientationHint(180);
                         track = muxer.addTrack(format);
                         muxer.start();
+                        // Đóng đoạn cũ trên USB chậm mất vài giây, không phải mất hình.
+                        frame = android.os.SystemClock.elapsedRealtime();
                         current = f;
                         segment = now;
                         second = -1;
@@ -307,7 +322,7 @@ final class Recorder {
                         if (subtitles && s > second) {
                             second = s;
                             Double v = kmh;
-                            words.append(cue(s, day.format(new Date(now)) + (v == null ? "" : "   " + Math.round(v) + " km/h")));
+                            words.append(cue(s, day.format(new Date()) + (v == null ? "" : "   " + Math.round(v) + " km/h")));
                         }
                     }
                 }
@@ -404,7 +419,22 @@ final class Recorder {
         return out;
     }
 
-    String usage() {
+    private volatile String usage = "";
+    private long usageAt = -1;
+
+    /** Giao diện hỏi mỗi 2 giây; USB có hàng trăm file nên đếm ở luồng khác, 10 giây một lần. */
+    synchronized String usage() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (usageAt < 0 || now - usageAt > 10000) {
+            usageAt = now;
+            new Thread("dung-luong") {
+                @Override public void run() { usage = count(); }
+            }.start();
+        }
+        return usage;
+    }
+
+    private String count() {
         File dir = folder();
         if (dir == null) return "";
         long loose = size(files(dir)), kept = size(files(new File(dir, KEEP)));

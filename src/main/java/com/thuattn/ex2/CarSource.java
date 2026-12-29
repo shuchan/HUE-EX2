@@ -27,6 +27,8 @@ public final class CarSource {
         this.context = context;
     }
 
+    static final String CONNECTED = "Đã kết nối xe";
+
     public String status() {
         return status;
     }
@@ -42,7 +44,7 @@ public final class CarSource {
         }
         if (connected) {
             deadRounds = any ? 0 : deadRounds + 1;
-            status = any ? "Đã kết nối xe" : "Có dịch vụ xe nhưng chưa đọc được tín hiệu nào";
+            status = any ? CONNECTED : "Có dịch vụ xe nhưng chưa đọc được tín hiệu nào";
             if (deadRounds >= DEAD_LIMIT) close();
         }
         return out;

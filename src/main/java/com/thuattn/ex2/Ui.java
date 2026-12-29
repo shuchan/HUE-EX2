@@ -28,22 +28,26 @@ final class Ui {
     /** Màu mức pin: trên 50% xanh lá, 20–50% cam, dưới 20% đỏ. Cố định, không đổi theo màu xe. */
     static final int SOC_GOOD = Color.rgb(76, 200, 120), SOC_WARN = Color.rgb(240, 170, 60), SOC_LOW = Color.rgb(230, 100, 90);
 
+    /** Nền nút, chữ trắng đọc rõ trên cả hai. */
+    static final int GREEN = Color.rgb(30, 132, 73), RED = Color.rgb(200, 40, 45);
+
     static int soc(Double pct) {
         if (pct == null) return MUTED;
         double p = pct;
         return p > 50 ? SOC_GOOD : p >= 20 ? SOC_WARN : SOC_LOW;
     }
 
+    // Nền nút tối vẫn tươi nhưng đậm hơn màu chữ: màu nhạt thì chói trên nền đen, màu pha xám thì xỉn.
     // Màu theo Look.ACCENTS: {tối: nền nút, chữ nổi bật; sáng: nền nút, chữ nổi bật}.
     private static final int[][] ACCENTS = {
-        {0xFF7E8590, 0xFFA4ABB6, 0xFF6B727D, 0xFF59606B},
-        {0xFFDCC8A5, 0xFFDCC8A5, 0xFFD3BD96, 0xFF7E6535},
-        {0xFFFF7AA8, 0xFFFF7AA8, 0xFFC81E64, 0xFFC81E64},
-        {0xFFB9BEC6, 0xFFC6CBD2, 0xFFA3A9B2, 0xFF5C636D},
-        {0xFF000000, 0xFFE6E6EA, 0xFF1C1C1E, 0xFF1C1C1E},
-        {0xFFF2F2F5, 0xFFF2F2F5, 0xFFFFFFFF, 0xFF1C1C1E},
-        {0xFF30D158, 0xFF30D158, 0xFF188038, 0xFF188038},
-        {0xFF409CFF, 0xFF409CFF, 0xFF0064D2, 0xFF0064D2},
+        {0xFF747C8A, 0xFFA4ABB6, 0xFF6B727D, 0xFF59606B},
+        {0xFFCDB68C, 0xFFDCC8A5, 0xFFD3BD96, 0xFF7E6535},
+        {0xFFE8497F, 0xFFFF6F9E, 0xFFC81E64, 0xFFC81E64},
+        {0xFFA6ADB8, 0xFFC6CBD2, 0xFFA3A9B2, 0xFF5C636D},
+        {0xFF8560D6, 0xFFB094F5, 0xFF6B46C1, 0xFF6B46C1},
+        {0xFFE2E2E7, 0xFFF2F2F5, 0xFFFFFFFF, 0xFF1C1C1E},
+        {0xFF1E9A4B, 0xFF3CC96B, 0xFF188038, 0xFF188038},
+        {0xFF2478E0, 0xFF4FA0FF, 0xFF0064D2, 0xFF0064D2},
     };
     /** Bo góc: thẻ, nút. */
     static final int CARD_RADIUS = 24, RADIUS = 16;
@@ -106,12 +110,46 @@ final class Ui {
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
+    /** Nền widget. clear: 0 là kín, 100 là trong suốt hẳn. */
+    static GradientDrawable glass(Context c, int clear) {
+        int a = 255 * (100 - clear) / 100;
+        GradientDrawable g = shape(c, light ? Color.argb(a, 255, 255, 255) : Color.argb(a, 34, 37, 46), CARD_RADIUS);
+        int line = light ? 0 : 255;
+        g.setStroke(Math.max(1, dp(c, 1)), Color.argb(a / 4, line, line, line));
+        return g;
+    }
+
+    /** Chữ trên nền trong suốt cần bóng để đọc được trên mọi hình nền. */
+    static void shadow(TextView t) { t.setShadowLayer(dp(t.getContext(), 5), 0, dp(t.getContext(), 1), light ? 0xE6FFFFFF : 0xE6000000); }
+
     static GradientDrawable shape(Context c, int color, int radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(dp(c, radius));
         if (color == CARD && !light) g.setStroke(Math.max(1, dp(c, 1)), Color.rgb(46, 46, 50));
         return g;
+    }
+
+    /** Biểu tượng trong trang và widget, mỗi loại một màu tươi; menu và hai thanh trên dưới không dùng. {tên..., màu nền tối, màu nền sáng}. */
+    private static final Object[][] HUES = {
+        {" home m_home bluetooth pair m_pair window comfort trunk route ", 0xFF4DA3FF, 0xFF0A6CDB},
+        {" fan recirc ac face face_feet feet feet_glass window_up m_climate camera m_camera wifi m_screen ", 0xFF45C8DC, 0xFF0B7F93},
+        {" battery charge eco fresh phone m_phone hold power car m_car m_drive ", 0xFF4CD471, 0xFF1C8A3C},
+        {" temp glass rear hood linger clock leave m_apps m_door ", 0xFFFFA63D, 0xFFB86200},
+        {" sun weather regen lock ", 0xFFFFD24A, 0xFF9A6F00},
+        {" sport video m_video aeb ", 0xFFFF6A61, 0xFFC9302C},
+        {" volume m_sound m_music play next prev ", 0xFFFF7BAC, 0xFFC2306B},
+        {" cpu ram ambient grid dark hotspot mic m_mic m_speech m_eq ", 0xFFBE8CFF, 0xFF7A3FC4},
+    };
+
+    static int hue(String icon) {
+        for (Object[] h : HUES) if (((String) h[0]).contains(" " + icon + " ")) return (Integer) h[light ? 2 : 1];
+        return TEXT;
+    }
+
+    /** P theo màu nút; R đỏ, N vàng, D xanh lá, chữ trắng. */
+    static int gear(String g) {
+        return g.equals("R") ? 0xFFD93A34 : g.equals("N") ? 0xFFB07A00 : g.equals("D") ? 0xFF1E9A4B : ACCENT;
     }
 
     /** Biểu tượng res/drawable/ic_*.xml (Material Symbols, Apache-2.0), tô một màu. */

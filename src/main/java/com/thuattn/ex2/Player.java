@@ -55,9 +55,25 @@ final class Player {
     void next() { if (usable()) controller.getTransportControls().skipToNext(); }
     void previous() { if (usable()) controller.getTransportControls().skipToPrevious(); }
 
-    void toggle() {
+    void toggle() { play(!playing); }
+
+    void play(boolean on) {
         if (!usable()) return;
-        if (playing) controller.getTransportControls().pause();
-        else controller.getTransportControls().play();
+        if (on) controller.getTransportControls().play();
+        else controller.getTransportControls().pause();
+    }
+
+    /** Đang phát từ app cài thêm. Hệ thống của xe không chuyển nút bài trước, bài sau cho các app này. */
+    boolean fromAdded(Context c) {
+        if (!usable()) return false;
+        PlaybackState s = controller.getPlaybackState();
+        int now = s == null ? PlaybackState.STATE_NONE : s.getState();
+        // Đang tải hay đang chuyển bài cũng tính là đang phát.
+        if (now == PlaybackState.STATE_NONE || now == PlaybackState.STATE_STOPPED || now == PlaybackState.STATE_PAUSED || now == PlaybackState.STATE_ERROR) return false;
+        try {
+            return (c.getPackageManager().getApplicationInfo(controller.getPackageName(), 0).flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 }

@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /** Hiểu câu lệnh tiếng Việt bằng luật cố định, chạy ngay trên xe. Không chắc thì trả UNKNOWN chứ không đoán. */
 final class VoiceIntent {
-    enum Type { COMMAND, STEP, LEAVE, EQ, PRESET, ASK_BATTERY, ASK_OPEN, ASK_OUTSIDE, CAMERA, VOLUME, BRIGHT, BRIGHT_STEP, MUSIC, UNSUPPORTED, UNKNOWN }
+    enum Type { COMMAND, STEP, LEAVE, EQ, PRESET, ASK_BATTERY, ASK_OPEN, ASK_OUTSIDE, CAMERA, VOLUME, BRIGHT, BRIGHT_STEP, MUSIC, SONG, UNSUPPORTED, UNKNOWN }
 
     final Type type;
     /** Chỉ có với COMMAND và STEP. */
@@ -48,6 +48,7 @@ final class VoiceIntent {
     }
 
     static VoiceIntent parse(String spoken) {
+        if (Songs.wanted(spoken) != null) return of(Type.SONG, 0);
         // "của" và "cửa" cũng vậy; "đô la" không phải nhiệt độ.
         // "đóng kính lại" và "đóng kính lái" chỉ khác nhau ở dấu.
         String s = plain(Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replace("kính lại", "kính").replace("của", " ").replace("đô la", " "));

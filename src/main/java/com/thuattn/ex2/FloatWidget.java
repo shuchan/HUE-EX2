@@ -27,7 +27,7 @@ final class FloatWidget {
     private String built;
 
     void sync() {
-        String now = look.stamp("widget", "size");
+        String now = look.stamp("widget", "size", "the-trong");
         if (now.equals(built)) return;
         hide();
         built = now;
@@ -37,8 +37,8 @@ final class FloatWidget {
     private void show() {
         final TextView t = Ui.text(context, "Đang đọc dữ liệu xe", Look.SIZES[look.size()], Ui.TEXT, true);
         t.setPadding(Ui.dp(context, 24), Ui.dp(context, 12), Ui.dp(context, 24), Ui.dp(context, 12));
-        t.setBackground(Ui.shape(context, Ui.CARD, Ui.CARD_RADIUS));
-        t.setAlpha(0.92f);
+        t.setBackground(Ui.glass(context, look.clear()));
+        Ui.shadow(t);
         place = new WindowManager.LayoutParams(-2, -2, OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
         place.gravity = Gravity.TOP | Gravity.START;

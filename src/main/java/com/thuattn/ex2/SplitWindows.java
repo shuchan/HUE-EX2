@@ -1,6 +1,7 @@
 package com.thuattn.ex2;
 
 import android.app.ActivityOptions;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -8,10 +9,15 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.WindowManager;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Hai app cạnh nhau bằng cửa sổ tự do. Không dùng chia đôi chuẩn của Android vì trên IHU629G
@@ -26,10 +32,12 @@ final class SplitWindows {
     private static final class Pair {
         final String[] pkg;
         final Rect[] half;
+        final Set<String> single;
 
-        Pair(String[] pkg, Rect[] half) {
+        Pair(String[] pkg, Rect[] half, Set<String> single) {
             this.pkg = pkg;
             this.half = half;
+            this.single = single;
         }
 
         int side(String p) { return pkg[0].equals(p) ? 0 : pkg[1].equals(p) ? 1 : -1; }
@@ -37,10 +45,17 @@ final class SplitWindows {
 
     private static volatile Pair pair;
     private static boolean watching;
+    private static volatile boolean opening;
+
+    /** Màn hình do chính ta mở, không chặn lần nữa. */
+    private static volatile ComponentName ours;
+    private static final ExecutorService starter = Executors.newSingleThreadExecutor();
 
     /**
      * SmartTube mở mỗi màn hình (danh sách, video, tìm kiếm) thành một cửa sổ mới toàn màn hình, và tự thoát nếu bị
-     * thu nhỏ khi đã vẽ. Nên phải thu nhỏ ngay lúc cửa sổ vừa tạo, trước khi app chạy.
+     * thu nhỏ khi đã vẽ. Lúc đang mở cặp thì thu nhỏ ngay khi cửa sổ vừa tạo, trước khi app chạy.
+     * App đã chạy sẵn (bấm vào video, kênh) thì không kịp và app sập; đóng rồi mở lại thì mất dữ liệu, ra màn đen
+     * (đã gặp trên xe 29/12/2026). Vì vậy starting() chặn trước khi màn hình được tạo.
      */
     private static synchronized void watch(final Context c) {
         if (watching) return;
@@ -52,6 +67,7 @@ final class SplitWindows {
                     if (t.id != id) continue;
                     int side = p.side(t.pkg);
                     if (side < 0 || t.mode == Tasks.FREEFORM) return;
+                    if (!opening) return;
                     if (t.running > 0) {
                         Log.w("HueEx2", "Không kịp thu nhỏ " + t.top);
                         return;
@@ -73,6 +89,50 @@ final class SplitWindows {
         });
         watching = error == null;
         if (error != null) Log.w("HueEx2", error);
+    }
+
+    /**
+     * Hệ thống hỏi trước khi mở một màn hình. false: chặn lại, ta mở thay ngay trong ô của app.
+     * Phải trả lời ngay vì cả hệ thống đang đợi.
+     */
+    private static boolean starting(final Context c, Intent i) {
+        Pair p = pair;
+        final ComponentName name = i.getComponent();
+        if (p == null || name == null) return true;
+        if (name.equals(ours)) {
+            ours = null;
+            return true;
+        }
+        int side = p.side(name.getPackageName());
+        if (side < 0 || !p.single.contains(name.getClassName())) return true;
+        final Intent again = new Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        final Rect r = p.half[side];
+        starter.execute(new Runnable() {
+            @Override public void run() {
+                ours = name;
+                try {
+                    c.startActivity(again, inside(r));
+                } catch (RuntimeException e) {
+                    Log.w("HueEx2", "Không mở được " + name + " trong ô: " + e);
+                }
+                ours = null;
+            }
+        });
+        return false;
+    }
+
+    /** Các màn hình kiểu singleInstance: Android luôn mở thành cửa sổ mới toàn màn hình. */
+    private static Set<String> singles(Context c, String... pkgs) {
+        Set<String> out = new HashSet<String>();
+        for (String pkg : pkgs) {
+            try {
+                ActivityInfo[] all = c.getPackageManager().getPackageInfo(pkg, PackageManager.GET_ACTIVITIES).activities;
+                if (all != null) for (ActivityInfo a : all) if (a.launchMode == ActivityInfo.LAUNCH_SINGLE_INSTANCE) out.add(a.name);
+            } catch (PackageManager.NameNotFoundException e) {
+                // launch() báo thiếu app.
+            }
+        }
+        return out;
     }
 
     /** Mở lại một app của cặp từ màn hình chính: trả về cửa sổ app kia nếu nó đang bị che, -1 nếu không cần làm gì. */
@@ -116,6 +176,16 @@ final class SplitWindows {
 
     /** Chạy trên luồng nền. Trả về kết quả đọc lại từ hệ thống. */
     static String open(Context c, String left, String right, int percent) {
+        if (BackgroundService.reversing) return "Chưa mở được, xe đang lùi";
+        opening = true;
+        try {
+            return launchPair(c, left, right, percent);
+        } finally {
+            opening = false;
+        }
+    }
+
+    private static String launchPair(Context c, String left, String right, int percent) {
         Resources res = c.getResources();
         float d = res.getDisplayMetrics().density;
         int id = res.getIdentifier("status_bar_height", "dimen", "android");
@@ -125,9 +195,14 @@ final class SplitWindows {
         int middle = width * percent / 100;
         Rect a = new Rect(0, top, middle, bottom);
         Rect b = new Rect(middle, top, width, bottom);
-        Pair p = new Pair(new String[]{left, right}, new Rect[]{a, b});
+        Pair p = new Pair(new String[]{left, right}, new Rect[]{a, b}, singles(c, left, right));
         pair = p;
         watch(c);
+        final Context app = c.getApplicationContext();
+        String guard = Tasks.guard(p.single.isEmpty() ? null : new Tasks.Guard() {
+            @Override public boolean starting(Intent i) { return SplitWindows.starting(app, i); }
+        });
+        if (guard != null) Log.w("HueEx2", guard);
         for (Tasks.Task t : Tasks.list(c)) {
             if (p.side(t.pkg) >= 0 && t.mode != Tasks.FREEFORM && single(c, t)) Tasks.remove(t.id);
         }
@@ -135,6 +210,7 @@ final class SplitWindows {
         if (error == null) error = launch(c, right, b);
         if (error != null) {
             pair = null;
+            Tasks.guard(null);
             return error;
         }
         // App đang mở sẵn không tự vào cửa sổ, nên đặt lại hai lần.
@@ -163,6 +239,11 @@ final class SplitWindows {
     private static String launch(Context c, String pkg, Rect r) {
         Intent i = Phone.open(c, pkg);
         if (i == null) return "Không tìm thấy app " + pkg;
+        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), inside(r));
+        return null;
+    }
+
+    private static Bundle inside(Rect r) {
         ActivityOptions o = ActivityOptions.makeBasic();
         try {
             ActivityOptions.class.getMethod("setLaunchBounds", Rect.class).invoke(o, r);
@@ -170,8 +251,7 @@ final class SplitWindows {
         } catch (Exception ignored) {
             // Bước place bên dưới vẫn chuyển được app vào cửa sổ.
         }
-        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), o.toBundle());
-        return null;
+        return o.toBundle();
     }
 
     private static String place(Context c, String pkg, Rect r) {
@@ -188,6 +268,7 @@ final class SplitWindows {
     /** Phóng to trước rồi mới đổi chế độ, vì cửa sổ toàn màn hình không cho đổi cỡ nữa. */
     static String close(Context c, Memory m) {
         pair = null;
+        Tasks.guard(null);
         Point p = new Point();
         ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealSize(p);
         Rect full = new Rect(0, 0, p.x, p.y);

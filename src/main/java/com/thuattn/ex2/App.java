@@ -7,9 +7,12 @@ import java.io.FileOutputStream;
 
 /** Ghi lỗi làm app dừng vào loi.txt để máy tính chép về, rồi để Android xử lý như thường. */
 public final class App extends Application {
+    @Override protected void attachBaseContext(android.content.Context c) { super.attachBaseContext(Dpi.fixed(c)); }
+
     @Override public void onCreate() {
         super.onCreate();
         Lang.load(this);
+        Report.init(this);
         final Thread.UncaughtExceptionHandler system = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
             @Override public void uncaughtException(Thread t, Throwable e) {
@@ -26,6 +29,11 @@ public final class App extends Application {
                     }
                 } catch (Throwable ignored) {
                     // Không ghi được thì vẫn phải để Android báo lỗi gốc.
+                }
+                try {
+                    Report.crashed(e);
+                } catch (Throwable ignored) {
+                    // Như trên.
                 }
                 if (system != null) system.uncaughtException(t, e);
             }

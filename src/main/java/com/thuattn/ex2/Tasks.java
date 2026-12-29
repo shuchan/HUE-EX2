@@ -116,6 +116,39 @@ final class Tasks {
         }
     }
 
+    interface Guard {
+        /** false: không cho mở màn hình này. */
+        boolean starting(Intent i);
+    }
+
+    /**
+     * Được hệ thống hỏi trước mỗi lần mở màn hình (IActivityController); null thì thôi hỏi.
+     * Các câu hỏi khác (app sập, app treo, hệ thống treo) trả lời như khi không có ai nghe.
+     */
+    static String guard(final Guard g) {
+        try {
+            final Class<?> type = Class.forName("android.app.IActivityController");
+            Class<?> stub = Class.forName("android.app.IActivityController$Stub");
+            final int starting = code(stub, "activityStarting"), resuming = code(stub, "activityResuming"),
+                crashed = code(stub, "appCrashed"), stuck = code(stub, "systemNotResponding");
+            Binder b = g == null ? null : new Binder() {
+                @Override protected boolean onTransact(int code, Parcel in, Parcel out, int flags) throws RemoteException {
+                    if (code > LAST_CALL_TRANSACTION) return super.onTransact(code, in, out, flags);
+                    in.enforceInterface(type.getName());
+                    int answer = code == resuming || code == crashed ? 1 : code == stuck ? -1 : 0;
+                    if (code == starting) answer = in.readInt() == 0 || g.starting(Intent.CREATOR.createFromParcel(in)) ? 1 : 0;
+                    out.writeNoException();
+                    out.writeInt(answer);
+                    return true;
+                }
+            };
+            return call("setActivityController", new Class<?>[]{type, boolean.class},
+                b == null ? null : stub.getMethod("asInterface", IBinder.class).invoke(null, b), false);
+        } catch (Exception e) {
+            return "setActivityController: " + e;
+        }
+    }
+
     private static int code(Class<?> stub, String name) throws Exception {
         java.lang.reflect.Field f = stub.getDeclaredField("TRANSACTION_" + name);
         f.setAccessible(true);

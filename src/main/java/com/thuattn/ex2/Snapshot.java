@@ -41,7 +41,9 @@ public final class Snapshot {
         return fmt(kmh(), 0, " km/h");
     }
 
-    public String odometer() { return fmt(num(Signals.ODO, 0, 2000000), 0, " km"); }
+    Double odoValue() { return num(Signals.ODO, 0, 2000000); }
+
+    public String odometer() { return fmt(odoValue(), 0, " km"); }
 
     public String gear() {
         String g = gearOf(num(Signals.GEAR, 1, 4096));
@@ -133,6 +135,14 @@ public final class Snapshot {
         return v == 0 ? 0 : code == 2 ? 1 : code >= 4 && code <= 18 ? code - 2 : -1;
     }
 
+    /** 0 = tắt, 1..12 = mã thời gian đèn dẫn đường, null = chưa đọc được. */
+    public Integer guideLight() {
+        Double v = num(Signals.GUIDE_LIGHT, 0, 0x2004070C);
+        if (v == null) return null;
+        int code = v.intValue() - 0x20040700;
+        return v == 0 ? Integer.valueOf(0) : code >= 1 ? Integer.valueOf(code) : null;
+    }
+
     static String lingerName(Integer v) {
         if (v == null) return NONE;
         if (v == 0) return "Tắt";
@@ -140,15 +150,10 @@ public final class Snapshot {
         return v == 1 ? "30 phút" : v / 2 + (v % 2 == 0 ? "" : ",5") + " giờ";
     }
 
-    /** Xe báo 1 = bật, 2 = tắt. */
+    /** Xe báo true/false (đối chiếu 29/12/2026: tắt trong cài đặt gốc thì false, khởi động lại thì true). */
     public Boolean aeb() {
-        Double v = num(Signals.AEB, 1, 2);
+        Double v = num(Signals.AEB, 0, 1);
         return v == null ? null : Boolean.valueOf(v == 1);
-    }
-
-    /** Hỗ trợ an toàn đang tắt, để nhắc trên màn hình; rỗng nếu không có. */
-    public String safetyOff() {
-        return Boolean.FALSE.equals(aeb()) ? "AEB" : "";
     }
 
     /** 1 = trái, 2 = phải, 0 = không bật. */
@@ -260,7 +265,9 @@ public final class Snapshot {
 
     public boolean windowNear(Signals s, int target) {
         Double v = num(s, 0, 100);
-        return v != null && Math.abs(v - target) <= (target == 0 ? 3 : 6);
+        // Hé: kính vừa nhúc nhích là xe đã nhận, chờ đúng số thì lệnh kéo lên bị giữ lại phía sau.
+        if (target == DoorVent.LEVEL) return v != null && v > DoorVent.SHUT && v <= DoorVent.MOST;
+        return v != null && Math.abs(v - target) <= (target == 0 ? DoorVent.SHUT : 6);
     }
 
     /** Những gì còn mở khi rời xe; rỗng nếu đã đóng hết. */

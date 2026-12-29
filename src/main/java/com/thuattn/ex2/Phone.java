@@ -63,6 +63,14 @@ final class Phone {
         return new State(yes, seen.toString());
     }
 
+    /** Có thiết bị Apple đang cắm cổng USB. */
+    static boolean cable(Context c) {
+        android.hardware.usb.UsbManager m = (android.hardware.usb.UsbManager) c.getSystemService(Context.USB_SERVICE);
+        if (m == null) return false;
+        for (android.hardware.usb.UsbDevice d : m.getDeviceList().values()) if (d.getVendorId() == 0x05AC) return true;
+        return false;
+    }
+
     static String name(String pkg) { return AUTO.equals(pkg) ? "Android Auto" : "CarPlay"; }
 
     /** App chiếu không có biểu tượng trong danh sách app, chỉ mở được qua app nối của hãng. null nếu xe không có. */

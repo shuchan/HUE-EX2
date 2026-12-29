@@ -9,6 +9,7 @@ final class CarEq {
     private final SoundStore store;
     private final SoundEngine.Logger logger;
     private String applied = "";
+    String state = "Đang tắt";
 
     CarEq(CarSound car, SoundStore store, SoundEngine.Logger logger) {
         this.car = car;
@@ -18,19 +19,19 @@ final class CarEq {
 
     void update(Sound s) {
         int[] want = s.carBands();
-        String key = Route.NAMES[store.route()] + Arrays.toString(want);
+        String key = Route.NAMES[Route.car(store.route())] + Arrays.toString(want);
         if (key.equals(applied)) return;
         try {
             if (store.before() == null) store.before(encode(car.eqMode(), car.eqBands()));
-            car.eq(store.route(), CUSTOM, want);
+            car.eq(Route.car(store.route()), CUSTOM, want);
             int[] now = car.eqBands();
             boolean ok = Arrays.equals(want, now) && car.eqMode() == CUSTOM;
             applied = key;
-            SoundEngine.status = ok ? "Đang chạy bằng EQ của xe" : "Xe không nhận mức EQ";
+            SoundEngine.status = state = ok ? "Đang chạy bằng EQ của xe" : "Xe không nhận mức EQ";
             logger.note("EQ xe: gửi " + key + ", đọc lại " + Arrays.toString(now) + ", kiểu " + car.eqMode());
         } catch (Exception e) {
             applied = key;
-            SoundEngine.status = "Lỗi EQ của xe";
+            SoundEngine.status = state = "Lỗi EQ của xe";
             logger.note("EQ xe lỗi: " + SoundEngine.reason(e));
             car.close();
         }

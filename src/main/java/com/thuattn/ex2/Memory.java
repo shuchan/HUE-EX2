@@ -3,7 +3,7 @@ package com.thuattn.ex2;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Chế độ cần nhớ. Mặc định tắt; chỉ lưu lựa chọn bấm trong HUE-EX2. */
+/** Chế độ cần nhớ: lựa chọn cuối cùng bấm hoặc nói trong HUE-EX2. Chưa chọn lần nào thì không đặt lại gì. */
 final class Memory {
     private final SharedPreferences p;
 
@@ -11,7 +11,7 @@ final class Memory {
         p = c.getSharedPreferences("nho", Context.MODE_PRIVATE);
     }
 
-    boolean on() { return p.getBoolean("on", false); }
+    boolean on() { return p.getBoolean("on", true); }
     int drive() { return p.getInt("drive", 0); }
     int regen() { return p.getInt("regen", 0); }
 
@@ -21,6 +21,37 @@ final class Memory {
 
     void stop() { p.edit().putBoolean("on", false).apply(); }
     void drive(int v) { p.edit().putInt("drive", v).apply(); }
+    /** Người dùng đã tắt có xác nhận: xe tự bật lại mỗi lần khởi động nên phải tắt lại (anh Thuật chọn 29/12/2026). */
+    boolean aebOff() { return p.getBoolean("aebOff", false); }
+    boolean avasOff() { return p.getBoolean("avasOff", false); }
+    void avasOff(boolean v) { p.edit().putBoolean("avasOff", v).apply(); }
+    /** Mọi mục bật tắt của xe đổi trong app: xe quên khi tắt máy thì đặt lại (anh Thuật chọn 29/12/2026). Không có điều hòa, kính, cốp. */
+    static final Commands.Kind[] KEPT = {Commands.Kind.AUTO_HOLD, Commands.Kind.WIRELESS, Commands.Kind.AMBIENT, Commands.Kind.LINGER,
+        Commands.Kind.LOCK_SOUND, Commands.Kind.GUIDE_LIGHT, Commands.Kind.AMBIENT_DRIVE, Commands.Kind.AMBIENT_HVAC};
+
+    /** -1 nếu chưa chọn lần nào trong app. "denOff" là khóa cũ của đèn dẫn đường. */
+    int kept(Commands.Kind k) {
+        // Đèn viền đang theo đèn pha thì không có mức cố định.
+        if (k == Commands.Kind.AMBIENT && ambientAuto()) return -1;
+        return p.getInt("xe" + k, k == Commands.Kind.GUIDE_LIGHT && p.getBoolean("denOff", false) ? 0 : -1);
+    }
+    /** Thời gian đèn dẫn đường trước khi tắt, 1 = 30 giây. */
+    int guideBefore() { return p.getInt("den", 1); }
+    void guideBefore(int v) { p.edit().putInt("den", v).apply(); }
+    boolean restores() {
+        for (Commands.Kind k : KEPT) if (kept(k) >= 0) return true;
+        return on() || aebOff() || avasOff();
+    }
+    /** Xe đã nhận lệnh: lưu nếu là chế độ cần nhớ. */
+    void chosen(Commands.Kind k, int v) {
+        if (k == Commands.Kind.DRIVE) drive(v);
+        if (k == Commands.Kind.REGEN) regen(v);
+        if (java.util.Arrays.asList(KEPT).contains(k)) p.edit().putInt("xe" + k, v).apply();
+        if (k == Commands.Kind.AEB) p.edit().putBoolean("aebOff", v == 0).apply();
+    }
+    /** Tự dừng app chạy ngầm không phát tiếng. */
+    boolean smooth() { return p.getBoolean("muot", true); }
+    void smooth(boolean v) { p.edit().putBoolean("muot", v).apply(); }
     boolean camera() { return p.getBoolean("camera", false); }
     void camera(boolean v) { p.edit().putBoolean("camera", v).apply(); }
     boolean turn() { return p.getBoolean("turn", false); }
@@ -70,6 +101,9 @@ final class Memory {
     void toldKit(boolean v) { p.edit().putBoolean("toldKit", v).apply(); }
     int shot() { return p.getInt("shot", 0); }
     void shot(int v) { p.edit().putInt("shot", v).apply(); }
+    /** Tự chạy nền khi bật xe; tắt thì chỉ chạy từ lúc người dùng mở app. */
+    boolean autoStart() { return p.getBoolean("cungXe", true); }
+    void autoStart(boolean v) { p.edit().putBoolean("cungXe", v).apply(); }
     /** Có việc nào cần theo dõi tín hiệu xe liên tục không. */
     boolean watching() { return camera() || turn() || recirc() || doorPause() || gear() || fresh() || doorVent() || bright(); }
     String left() { return p.getString("left", ""); }
@@ -88,7 +122,13 @@ final class Memory {
     /** Bật cờ không dây của app CarPlay gốc mỗi lần bật xe. */
     /** Từ 0.22.4 bật sẵn; khóa cũ "carplayWifi" tắt sẵn nên không dùng lại. */
     boolean wireless() { return p.getBoolean("carplayKhongDay", true); }
-    void wireless(boolean v) { p.edit().putBoolean("carplayKhongDay", v).apply(); }
+    void wireless(boolean v) { p.edit().putBoolean("carplayKhongDay", v).putBoolean("wifiDienThoai", false).apply(); }
+    /** Lần cuối xe vào mạng bằng Wi-Fi do điện thoại phát, chứ không phải CarPlay không dây: bật xe thì nối lại đúng cách đó. */
+    boolean phoneWifi() { return p.getBoolean("wifiDienThoai", false); }
+    void phoneWifi(boolean v) { if (v != phoneWifi()) p.edit().putBoolean("wifiDienThoai", v).apply(); }
+    /** Địa chỉ Bluetooth của điện thoại nối CarPlay lần cuối. Chỉ nằm trên xe, không chép vào sao lưu. */
+    String phone() { return p.getString("dienThoai", ""); }
+    void phone(String v) { p.edit().putString("dienThoai", v).apply(); }
     /** Câu nói không phải lệnh xe thì hỏi Google. */
     boolean google() { return p.getBoolean("google", true); }
     void google(boolean v) { p.edit().putBoolean("google", v).apply(); }

@@ -30,9 +30,9 @@ public class Ex2Test {
         assertEquals(ok,c.send(Commands.Kind.POWER,0)); assertEquals(ok,c.send(Commands.Kind.AC,0)); assertEquals(ok,c.send(Commands.Kind.RECIRC,0));
         assertEquals(ok,c.send(Commands.Kind.FAN,4)); assertEquals(ok,c.send(Commands.Kind.TEMP,26)); assertEquals(26f,r.temp,0);
         for(int i=1;i<=3;i++){ assertEquals(ok,c.send(Commands.Kind.DRIVE,i)); assertEquals(ok,c.send(Commands.Kind.REGEN,i)); } }
-    @Test public void blockedUnlessParked(){ Real r=new Real(); r.put(Signals.GEAR,8,0); Commands c=cmd(r); for(Commands.Kind k:new Commands.Kind[]{Commands.Kind.DRIVE,Commands.Kind.REGEN,Commands.Kind.HOOD,Commands.Kind.TRUNK}) assertTrue(c.send(k,1).startsWith("Chưa gửi")); assertTrue(c.send(Commands.Kind.WINDOWS,0).startsWith("Chưa gửi"));
-        r.put(Signals.GEAR,4,0); r.put(Signals.SPEED_PANEL,40,0); assertTrue(c.send(Commands.Kind.DRIVE,1).startsWith("Chưa gửi"));
-        r.m.remove(Signals.SPEED_PANEL.id*4096L); assertTrue(c.send(Commands.Kind.DRIVE,1).startsWith("Chưa gửi")); assertEquals(0,r.writes); }
+    @Test public void blockedUnlessParked(){ Real r=new Real(); r.put(Signals.GEAR,8,0); Commands c=cmd(r); for(Commands.Kind k:new Commands.Kind[]{Commands.Kind.HOOD,Commands.Kind.TRUNK,Commands.Kind.AMBIENT}) assertTrue(c.send(k,1).startsWith("Chưa gửi"));
+        r.put(Signals.GEAR,4,0); r.put(Signals.SPEED_PANEL,40,0); assertTrue(c.send(Commands.Kind.HOOD,1).startsWith("Chưa gửi"));
+        r.m.remove(Signals.SPEED_PANEL.id*4096L); assertTrue(c.send(Commands.Kind.HOOD,1).startsWith("Chưa gửi")); assertEquals(0,r.writes); }
     @Test public void reportsIgnoredCommand(){ Real r=new Real(); r.deaf=true; assertEquals("Đã gửi nhưng xe không đổi",cmd(r).send(Commands.Kind.FAN,5)); }
     @Test public void rejectsBadValues(){ Real r=new Real(); Commands c=cmd(r); assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.TEMP,40)); assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.DRIVE,4)); assertEquals(0,r.writes); }
     public static class Dead { public Val getProperty(int id,int a){ throw new IllegalStateException("dead"); } }
@@ -58,6 +58,7 @@ public class Ex2Test {
     @Test public void doorsNeedAllFour(){ assertEquals("--",snap(Signals.DOOR_FL,2).doors()); assertEquals("Mở 1",snap(Signals.DOOR_FL,1).doors()); }
     @Test public void logBoundedAndOnlyChanges(){ SignalLog l=new SignalLog(2); for(int i=0;i<5;i++){ Map<Signals,Reading> m=new EnumMap<>(Signals.class); m.put(Signals.TURN_LEVER,Reading.of(i/1,0)); l.record("t"+i,m); l.record("same",m);} 
         String r=l.report("h"); assertFalse(r.contains("same")); assertFalse(r.contains("t2 ")); assertTrue(r.contains("t4 TURN_LEVER: 3 -> 4")); }
+    @Test public void modesAndClosingWindowsWorkWhileDriving(){ Real r=new Real(); r.put(Signals.GEAR,8,0); r.put(Signals.SPEED_PANEL,900,0); Commands c=cmd(r); assertEquals(Commands.DONE,c.send(Commands.Kind.DRIVE,3)); assertEquals(Commands.DONE,c.send(Commands.Kind.REGEN,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,0)); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,100)); }
     @Test public void climateWorksWhileDriving(){ Real r=new Real(); r.put(Signals.GEAR,8,0); r.put(Signals.SPEED_PANEL,900,0); assertEquals(Commands.DONE,cmd(r).send(Commands.Kind.FAN,3)); }
     @Test public void windowsAndTrunks(){ Real r=new Real(); Commands c=cmd(r); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,10)); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,0));
         assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.WINDOWS,50)); assertEquals(Commands.DONE,c.send(Commands.Kind.HOOD,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.TRUNK,1));
@@ -106,7 +107,7 @@ public class Ex2Test {
     @Test public void listensAndStops(){ Bus b=new Bus(); Car.manager=b; CarSource c=new CarSource(null); final List<Object> got=new ArrayList<>(); CarSource.Listener l=new CarSource.Listener(){ public void changed(Object v){ got.add(v); } };
         assertNull(c.listen(7,l)); b.cb.onChangeEvent(new Ev(7,1)); b.cb.onChangeEvent(new Ev(8,1)); b.cb.onErrorEvent(7,0); assertEquals(Arrays.<Object>asList(1),got);
         c.close(); assertTrue(b.removed); b.cb.onChangeEvent(new Ev(7,2)); assertEquals(1,got.size()); b.accept=false; assertNotNull(c.listen(7,l)); }
-    @Test public void voiceNeedsConfirmForDoorsOnly(){ for(String x:new String[]{"mở cốp sau","mở cốp trước","đóng kính","rời xe"}) assertTrue(x,Talk.needsConfirm(VoiceIntent.parse(x))); for(String x:new String[]{"bật điều hòa","chuyển sang Eco","tắt EQ","pin còn bao nhiêu","linh tinh"}) assertFalse(x,Talk.needsConfirm(VoiceIntent.parse(x))); }
+    @Test public void voiceNeedsConfirmForDoorsOnly(){ for(String x:new String[]{"mở cốp sau","mở cốp trước","rời xe"}) assertTrue(x,Talk.needsConfirm(VoiceIntent.parse(x))); for(String x:new String[]{"đóng kính","bật điều hòa","chuyển sang Eco","tắt EQ","pin còn bao nhiêu","linh tinh"}) assertFalse(x,Talk.needsConfirm(VoiceIntent.parse(x))); }
     @Test public void turnCamera(){ TurnTrigger t=new TurnTrigger(); DriveTrigger.Action N=DriveTrigger.Action.NONE,O=DriveTrigger.Action.OPEN,C=DriveTrigger.Action.CLOSE;
         assertEquals(N,t.update(null,10.0,true,true,0)); assertEquals(N,t.update(true,50.0,true,true,0)); assertEquals(N,t.update(true,null,true,true,0)); assertEquals(O,t.update(true,20.0,true,true,100)); assertEquals(N,t.update(true,20.0,true,true,200));
         assertEquals(N,t.update(false,20.0,true,true,1000)); assertEquals(N,t.update(true,20.0,true,true,3000)); assertEquals(N,t.update(false,20.0,true,true,4000)); assertEquals(N,t.update(false,20.0,true,true,8000)); assertEquals(C,t.update(false,20.0,true,true,9000)); assertEquals(N,t.update(false,20.0,true,true,9500));
@@ -125,14 +126,15 @@ public class Ex2Test {
     @Test public void newCommands(){ Real r=new Real(); r.put(Signals.HVAC_VENT,1,0); r.put(Signals.DEFROST_REAR,false,0); r.put(Signals.AUTO_HOLD,2,0); r.put(Signals.WIRELESS,0,0); Commands c=cmd(r); assertFalse(new Snapshot(new CarSource(null).readAll()).wireless());
         assertEquals(Commands.DONE,c.send(Commands.Kind.VENT,3)); assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.VENT,5)); assertEquals(Commands.DONE,c.send(Commands.Kind.REAR_DEFROST,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.AUTO_HOLD,0)); c.send(Commands.Kind.WIRELESS,1); assertEquals(1,((Number)r.getProperty(Signals.WIRELESS.id,5).getValue()).intValue()); r.put(Signals.WIRELESS,1,0);
         assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOW_FL,100)); Snapshot s=new Snapshot(new CarSource(null).readAll()); assertEquals(100,s.windowValue(Signals.WIN_FL),0); assertEquals(0,s.windowValue(Signals.WIN_RL),0); assertTrue(s.wireless()); assertFalse(s.autoHold());
-        r.put(Signals.GEAR,8,0); assertTrue(c.send(Commands.Kind.WINDOW_FL,0).startsWith("Chưa gửi")); assertTrue(c.send(Commands.Kind.AUTO_HOLD,1).startsWith("Chưa gửi")); assertEquals(Commands.DONE,c.send(Commands.Kind.VENT,1)); }
+        r.put(Signals.GEAR,8,0); assertTrue(c.send(Commands.Kind.AUTO_HOLD,1).startsWith("Chưa gửi")); assertEquals(Commands.DONE,c.send(Commands.Kind.VENT,1)); }
     @Test public void heldKey(){ WheelTap t=new WheelTap(); assertEquals(WheelTap.Gesture.NONE,t.held()); t.press(0); assertEquals(WheelTap.Gesture.HOLD,t.held()); assertEquals(WheelTap.Gesture.NONE,t.release(3000)); assertEquals(WheelTap.Gesture.NONE,t.settle(4000)); }
     @Test public void safetySwitches(){ Real r=new Real(); r.put(Signals.AEB,1,0); Commands c=cmd(r);
-        assertEquals(Commands.DONE,c.send(Commands.Kind.AEB,0)); assertEquals("AEB",new Snapshot(new CarSource(null).readAll()).safetyOff()); assertEquals(Commands.DONE,c.send(Commands.Kind.AEB,1)); assertEquals("",new Snapshot(new CarSource(null).readAll()).safetyOff());
-        r.put(Signals.GEAR,8,0); int n=r.writes; assertTrue(c.send(Commands.Kind.AEB,0).startsWith("Chưa gửi")); assertEquals(n,r.writes); }
+        assertEquals(Commands.DONE,c.send(Commands.Kind.AEB,0)); assertEquals(Boolean.FALSE,new Snapshot(new CarSource(null).readAll()).aeb()); assertEquals(Commands.DONE,c.send(Commands.Kind.AEB,1)); assertNotEquals(Boolean.FALSE,new Snapshot(new CarSource(null).readAll()).aeb());
+        r.put(Signals.GEAR,8,0); int n=r.writes; assertFalse(c.aebOffAgain(new SignalLog(10),"t")); assertEquals(n,r.writes); assertEquals(Commands.DONE,c.send(Commands.Kind.AEB,0)); }
+    @Test public void batteryLooksFull(){ assertEquals(100,BatteryLink.value(4)); assertEquals(5,BatteryLink.value(6)); assertEquals(0,BatteryLink.value(1)); }
     @Test public void holdKeyFiresOnce(){ HoldKey h=new HoldKey(); assertFalse(h.release()); assertFalse(h.held(5000,true));
-        assertTrue(h.press(0)); assertFalse(h.press(500)); assertFalse(h.held(1100,false)); assertTrue(h.held(1200,false)); assertFalse(h.held(2000,true)); assertTrue(h.release()); assertFalse(h.held(9000,false));
-        assertTrue(h.press(10000)); assertFalse(h.release()); assertTrue(h.press(10300)); assertFalse(h.held(11220,false)); assertTrue(h.held(11300,true));
+        assertTrue(h.press(0)); assertFalse(h.press(500)); assertFalse(h.held(550,false)); assertTrue(h.held(600,false)); assertFalse(h.held(2000,true)); assertTrue(h.release()); assertFalse(h.held(9000,false));
+        assertTrue(h.press(10000)); assertFalse(h.release()); assertTrue(h.press(10300)); assertFalse(h.held(10850,false)); assertTrue(h.held(10860,true));
         assertFalse(h.press(12000)); assertTrue(h.press(13500)); assertTrue(h.held(14700,false)); }
     @Test public void listensToFourKeys(){ Bus b=new Bus(); Car.manager=b; CarSource c=new CarSource(null); final List<String> got=new ArrayList<>();
         assertNull(c.listen(WheelStore.Key.ids(),new CarSource.Keys(){ public void changed(int id,Object v){ got.add(WheelStore.Key.of(id)+"="+v); } }));
@@ -155,6 +157,52 @@ public class Ex2Test {
         assertEquals(0, Recorder.files(dir).size());
         assertEquals(1, Recorder.files(keep).size());
     }
+    @Test public void swipeStopsAtTheEnds() {
+        assertEquals(1, Swipe.target(0, 3, -200, 800));
+        assertEquals(0, Swipe.target(0, 3, -50, 800));
+        assertEquals(0, Swipe.target(0, 3, 200, 800));
+        assertEquals(1, Swipe.target(2, 3, 200, 800));
+        assertEquals(2, Swipe.target(2, 3, -200, 800));
+    }
+
+    @Test public void lampsFollowTheKnob() {
+        assertFalse(BackgroundService.lampsOn(0, 22));
+        assertTrue(BackgroundService.lampsOn(1, 12));
+        assertTrue(BackgroundService.lampsOn(256, 19));
+        assertFalse(BackgroundService.lampsOn(256, 12));
+    }
+
+    @Test public void guideLightReadsAndWrites() {
+        java.util.Map<Signals, Reading> m = new java.util.EnumMap<Signals, Reading>(Signals.class);
+        assertNull(new Snapshot(m).guideLight());
+        m.put(Signals.GUIDE_LIGHT, Reading.of(537134849, 0, false));
+        assertEquals(Integer.valueOf(1), new Snapshot(m).guideLight());
+        m.put(Signals.GUIDE_LIGHT, Reading.of(0, 0, false));
+        assertEquals(Integer.valueOf(0), new Snapshot(m).guideLight());
+        assertTrue(Commands.valid(Commands.Kind.GUIDE_LIGHT, 12));
+        assertFalse(Commands.valid(Commands.Kind.GUIDE_LIGHT, 13));
+    }
+
+    @Test public void shopReadsPagesAndPicksAPhone() {
+        assertEquals("https://play-lh.googleusercontent.com/ab=s128", Shop.pictureIn("<meta property=\"og:image\" content=\"https://play-lh.googleusercontent.com/ab=w9\">"));
+        assertNull(Shop.pictureIn(""));
+        assertEquals("3.5.0", Shop.versionIn("x[[[\"3.5.0\"]],y"));
+        assertEquals("", Shop.versionIn("Varies"));
+        java.util.Properties old = phone(27, ""), good = phone(29, ""), newer = phone(33, ""), car = phone(28, "android.hardware.type.automotive");
+        assertFalse(Shop.better(old, null, 28));
+        assertFalse(Shop.better(car, null, 28));
+        assertTrue(Shop.better(good, newer, 28));
+        assertFalse(Shop.better(newer, good, 28));
+    }
+
+    private static java.util.Properties phone(int sdk, String features) {
+        java.util.Properties p = new java.util.Properties();
+        p.setProperty("Build.VERSION.SDK_INT", String.valueOf(sdk));
+        p.setProperty("Platforms", "arm64-v8a,armeabi-v7a,armeabi");
+        p.setProperty("Features", features);
+        return p;
+    }
+
     @Test public void doorVentOpensThenCloses() {
         DoorVent v = new DoorVent();
         Boolean[] shut = {false, false, false, false};
@@ -163,9 +211,9 @@ public class Ex2Test {
         Double[] vent = {10.0, 0.0, 0.0, 0.0};
         assertEquals(DoorVent.NONE, v.step(true, shut, down, 0)[0]);
         assertEquals(DoorVent.VENT, v.step(true, fl, down, 100)[0]);
-        assertEquals(DoorVent.NONE, v.step(true, shut, vent, 200)[0]);
-        assertEquals(DoorVent.NONE, v.step(true, shut, vent, 1000)[0]);
-        assertEquals(DoorVent.CLOSE, v.step(true, shut, vent, 2300)[0]);
+        assertEquals(DoorVent.CLOSE, v.step(true, shut, vent, 200)[0]);
+        // Chỉ kéo một lần.
+        assertEquals(DoorVent.NONE, v.step(true, shut, vent, 1600)[0]);
         assertEquals(DoorVent.NONE, v.step(true, shut, down, 5000)[0]);
         // Không ở P: không hé.
         assertEquals(DoorVent.NONE, v.step(false, fl, down, 6000)[0]);
@@ -175,6 +223,49 @@ public class Ex2Test {
         w.step(true, fl, down, 100);
         w.step(true, shut, new Double[]{60.0, 0.0, 0.0, 0.0}, 200);
         assertEquals(DoorVent.NONE, w.step(true, shut, new Double[]{60.0, 0.0, 0.0, 0.0}, 3000)[0]);
+    }
+
+    @Test public void doorVentStillClosesWhenReadingsAreRough() {
+        Boolean[] shut = {false, false, false, false}, open = {true, false, false, false};
+        Double[] down = {0.0, 0.0, 0.0, 0.0}, late = {18.0, 0.0, 0.0, 0.0};
+        DoorVent v = new DoorVent();
+        v.step(true, shut, down, 0);
+        assertEquals(DoorVent.VENT, v.step(true, open, down, 100)[0]);
+        // Xuống xe: mất số một lúc, màn hình sáng lại, kính dừng quá mức hé.
+        assertEquals(DoorVent.NONE, v.step(null, open, late, 800)[0]);
+        v.wake(1000);
+        assertEquals(DoorVent.NONE, v.step(null, shut, late, 1500)[0]);
+        assertEquals(DoorVent.NONE, v.step(null, shut, late, 2500)[0]);
+        assertEquals(DoorVent.CLOSE, v.step(true, shut, late, 3200)[0]);
+        // Mở rồi đóng thật nhanh: kính chưa kịp hé thì chờ nó hé rồi mới kéo.
+        DoorVent q = new DoorVent();
+        q.step(true, shut, down, 0);
+        q.step(true, open, down, 100);
+        q.step(true, shut, down, 200);
+        assertEquals(DoorVent.NONE, q.step(true, shut, down, 1200)[0]);
+        assertEquals(DoorVent.CLOSE, q.step(true, shut, late, 1900)[0]);
+        // Xe đã chạy thì thôi.
+        DoorVent r = new DoorVent();
+        r.step(true, shut, down, 0);
+        r.step(true, open, down, 100);
+        r.step(false, shut, late, 200);
+        assertEquals(DoorVent.NONE, r.step(true, shut, late, 2000)[0]);
+    }
+
+    @Test public void aebTurnsOffAgainOnlyWhenCarTurnedItOn() {
+        Real r = new Real(); Commands c = cmd(r); SignalLog l = new SignalLog(10);
+        r.put(Signals.GEAR, 4, 0);
+        assertFalse(c.aebOffAgain(l, "t"));
+        r.put(Signals.AEB, 0, 0);
+        assertFalse(c.aebOffAgain(l, "t"));
+        assertEquals(0, r.writes);
+        r.put(Signals.AEB, 1, 0);
+        assertTrue(c.aebOffAgain(l, "t"));
+        assertEquals(1, r.writes);
+        // Đang chạy thì không động vào.
+        r.put(Signals.AEB, 1, 0); r.put(Signals.GEAR, 8, 0);
+        assertFalse(c.aebOffAgain(l, "t"));
+        assertEquals(1, r.writes);
     }
 
     @Test public void barSlotsAndIp() {
@@ -371,9 +462,72 @@ public class Ex2Test {
         assertTrue(h.press(0));
     }
 
+    @Test public void autoEqSkipsAddedApps() {
+        String d = "             21    yes   1500     441      12 A  0x000\n             22    yes   1501     449      13 A  0x000\n";
+        assertArrayEquals(new int[]{449}, Sound.playing(d, new HashSet<>(Arrays.asList(1500, 9))));
+        assertFalse(Route.isCar(Route.AUTO));
+        assertEquals(Route.CAR_REOPEN_MODE, Route.car(Route.AUTO));
+        assertEquals("Tự động", Route.NAMES[Route.AUTO]);
+        assertEquals(Route.AUTO, Backup.route(""));
+    }
+
+    @Test public void songsAreNotPlayCommands() {
+        assertEquals("nhạc sơn tùng", Songs.wanted("Mở nhạc của Sơn Tùng"));
+        assertEquals("anh không muốn nó dễ dàng", Songs.wanted("phát bài hát Anh Không Muốn Nó Dễ Dàng."));
+        assertEquals("nhạc trẻ", Songs.wanted("cho tôi nghe nhạc trẻ"));
+        for (String s : new String[]{"mở nhạc", "phát nhạc", "phát nhạc lên", "mở bài tiếp theo", "phát bài sau", "dừng nhạc", "đừng mở nhạc", "mở nhạc trên Spotify", "bật nhạc to lên", "bật điều hòa"}) assertNull(s, Songs.wanted(s));
+        assertEquals("SONG:0", v("mở nhạc của Sơn Tùng"));
+        assertEquals("2eY7-8U4ug8", Songs.first("x{\"videoRenderer\":{\"videoId\":\"2eY7-8U4ug8\",\"a\":1}}"));
+        assertNull(Songs.first("trống"));
+    }
+
+    @Test public void onlySilentHiddenAppsAreStopped() {
+        java.util.Map<String, Integer> now = new java.util.HashMap<String, Integer>();
+        now.put("tiktok", 400); now.put("video", 100); now.put("nhac", 400); now.put("moi", 400);
+        java.util.Set<String> before = new java.util.TreeSet<String>(java.util.Arrays.asList("tiktok", "video", "nhac"));
+        assertEquals(java.util.Collections.singleton("tiktok"), Smooth.stale(before, now, java.util.Collections.singleton("nhac")));
+        assertTrue(Smooth.spared("vn.vietmap.live", "") && Smooth.spared("com.google.android.tts", "") && Smooth.spared("ban.phim", "ban.phim/.Ime"));
+        assertFalse(Smooth.spared("com.zhiliaoapp.musically", "null null null"));
+    }
+
     @Test public void newestAppOnGitHub() {
         assertEquals("r/download/32.99s/SmartTube_stable_32.99_arm64-v8a.apk", Shop.latest("r/", "https://github.com/a/b/releases/tag/32.99s", "SmartTube_stable_{v}_arm64-v8a.apk"));
         assertEquals("r/download/v32.1/app-release.apk", Shop.latest("r/", "https://github.com/a/b/releases/tag/v32.1", "app-release.apk"));
+    }
+
+    @Test public void reportsCarryNoPrivateText() {
+        String s = Report.trace(new RuntimeException("iPhone của A", new java.io.IOException("/storage/anh")));
+        assertTrue(s.startsWith("java.lang.RuntimeException\n") && s.contains("do java.io.IOException\n") && s.contains("reportsCarryNoPrivateText"));
+        assertFalse(s.contains("iPhone") || s.contains("storage"));
+        assertEquals("ok", Report.outcome(Commands.DONE)); assertEquals("khong-doi", Report.outcome(Commands.UNCHANGED));
+        assertEquals("tu-choi", Report.outcome(Commands.REFUSED + "x")); assertNull(Report.outcome("Chưa gửi: xe phải ở số P và đứng yên"));
+    }
+
+    @Test public void reconnectsTheLastPhoneFirst() {
+        java.util.List<String> all = Arrays.asList("A", "B");
+        assertEquals("B", WirelessCarPlay.next(all, "B", 0));
+        assertEquals("A", WirelessCarPlay.next(all, "", 0));
+        assertEquals("B", WirelessCarPlay.next(all, "A", 1));
+        assertNull(WirelessCarPlay.next(new java.util.ArrayList<String>(), "A", 0));
+        // WifiInfo xếp byte thấp trước.
+        int iphone = 172 | 20 << 8 | 10 << 16 | 5 << 24, home = 192 | 168 << 8 | 2 << 16 | 9 << 24;
+        assertTrue(WirelessCarPlay.phoneNet(iphone, false) && WirelessCarPlay.phoneNet(home, true));
+        assertFalse(WirelessCarPlay.phoneNet(home, false) || WirelessCarPlay.phoneNet(0, true));
+    }
+
+    @Test public void loadIsAPercentage() {
+        assertEquals("25%", Load.percent(1, 4));
+        assertEquals("100%", Load.percent(5, 4));
+        // Chưa có lần đo trước, hoặc bộ đếm vừa về 0.
+        assertEquals(Snapshot.NONE, Load.percent(0, 0));
+        assertEquals(Snapshot.NONE, Load.percent(-3, 10));
+    }
+
+    @Test public void tripShowsDistanceTimeAndBattery() {
+        assertArrayEquals(new String[]{"12,3 km", "59 phút", "4,1%"}, Trip.text(1348.1f, 68.7f, 1360.4, 64.6, 59 * 60000 + 5));
+        // Sạc giữa chuyến không hiện số âm; chưa có mốc đầu thì để trống.
+        assertArrayEquals(new String[]{"0,0 km", "1:05", "0,0%"}, Trip.text(10f, 50f, 10.0, 70.0, 65 * 60000));
+        assertArrayEquals(new String[]{Snapshot.NONE, "0 phút", Snapshot.NONE}, Trip.text(null, null, 10.0, 70.0, 0));
     }
 
     @Test public void lingerCodes() {

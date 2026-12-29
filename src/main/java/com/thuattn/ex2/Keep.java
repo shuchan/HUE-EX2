@@ -20,7 +20,7 @@ final class Keep {
     private static final String HEADER = "HUE-EX2 cai dat 1";
     private static final String[] FILES = {"nho", "giao-dien", "ghi-hinh", "camera-ben", "am", "doc", "volang", "cap-nhat"};
     /** "am/before" là EQ gốc của xe, không được chép. Các khóa còn lại chỉ đúng với lần cài này. */
-    private static final String[] SKIP = {"am/before", "nho/splitBoot", "nho/shot"};
+    private static final String[] SKIP = {"am/before", "nho/splitBoot", "nho/shot", "nho/aebOff", "nho/avasOff", "nho/dienThoai", "nho/wifiDienThoai"};
 
     private Keep() { }
 

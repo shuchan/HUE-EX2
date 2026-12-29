@@ -38,7 +38,7 @@ public final class Workshop extends Service {
 
     static void enter(Context c) {
         on(c, true);
-        Recorder.get(c).stop("Chế độ xưởng");
+        Recorder.get(c).stopSoon("Chế độ xưởng");
         icon(c, false);
         // Dịch vụ nền tự dừng khi thấy cờ, và trả EQ gốc trong onDestroy.
         BackgroundService.sync(c, new Memory(c));

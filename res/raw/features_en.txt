@@ -3,12 +3,16 @@
 - Car picture shows open doors, windows and trunks; tap the hood or trunk to open
 - Close all windows, ambient light, stay on when leaving, screen brightness
 * Shortcuts you choose and arrange, including apps
+- Swipe the Drive mode card for climate, ambient light and brightness; swipe the Shortcuts card for every app
+- Swipe the speed card for music controls, swipe the car card for this trip and the cameras around the car
+- Shows this trip while driving: distance, time, battery used
 # Driving and safety
 - Eco, Comfort and Sport modes, three regenerative braking levels
-- Remembers drive mode and regenerative braking at every start
+- Remembers drive mode, regenerative braking and every switch in the app at every start
 - Large gear letter when shifting
-- Turn automatic emergency braking (AEB) off or on, off asks first
-- Turn the pedestrian warning sound (AVAS) off or on, off asks first
+- Turn automatic emergency braking (AEB) off or on, off asks first and stays off after a restart
+- Turn the pedestrian warning sound (AVAS) off or on, off asks first and stays off after a restart
+- Turn the Follow Me Home lights off or on, stays off after a restart
 - Auto Hold, wireless charging
 - Alert when charged to 70, 80, 90 or 100%
 # Climate
@@ -20,11 +24,11 @@
 - One tap: quick cool, gentle cool, quick heat, nap
 - Auto-cycle airflow
 # Doors and windows
-- Window cracks open with its door, closes 2 seconds after the door shuts
+- Window cracks open with its door, closes as soon as the door shuts
 - Lower, crack or close windows by voice; Close all button on Home
 - Open the hood or trunk: tap the car on Home, or ask by voice
 - One-tap leave
-- Lock chime on or off (experimental)
+- Lock chime on or off
 # Cameras
 - 360 camera opens in D and gives the app back once moving
 - Camera opens with the turn signal, stays 5 seconds after
@@ -41,9 +45,10 @@
 # Sound
 - Music pauses when a door opens
 - Volume limit at start
-* EQ for CarPlay music, several saved styles, backup and restore
+* EQ for CarPlay and apps on the head unit (SmartTube...), several saved styles, backup and restore
 # Voice
 * Vietnamese voice assistant: car control, apps, settings
+- Say "mở nhạc của Sơn Tùng" and SmartTube plays it
 - Ask Google and hear the answer, free
 - Spoken replies in Vietnamese, choice of voice and audio channel
 * Double-press the steering wheel mic button for the 360 camera or another action
@@ -51,6 +56,7 @@
 # Apps
 - CarPlay and Android Auto: open, restart on a black screen
 - Wireless CarPlay (experimental)
+- Reconnects the phone the way you last used it: phone hotspot or wireless CarPlay
 * Open an app when the car starts
 * Two apps side by side, adjustable split
 * 3 saved app pairs for quick opening
@@ -62,12 +68,15 @@
 # Display
 - Light, dark or automatic theme; button colour to match the car; Vietnamese and English
 - Brightness by headlights, screen off, wallpaper from USB
-- Ambient light by headlights, drive mode or climate (experimental)
-- Widgets for climate, fan, volume, music, gear and speed; drag, resize, lock
+- Ambient light by headlights, drive mode or climate
+- 13 widgets: climate, fan, volume, music, clock, outside temperature, battery, brightness, drive mode, regen, windows, quick buttons, gear and speed; adjustable transparency, drag, resize
+- Stops idle background apps, keeps music and navigation running, adjustable DPI
 * Bottom bar with icons you choose
-- Top bar with icons you choose
+- Top bar with icons you choose, including CPU load, RAM, trip, drive mode and track keys
 # Settings
 - Updates itself from GitHub, turns Wi-Fi on when the car opens
+- Start with the car on or off; opening the app shows both bars
+- Anonymous error reports to improve the app: off by default, contents shown first
 * Workshop mode: hides HUE-EX2 before a service visit
 - Back up and restore all settings on USB
 - Search functions

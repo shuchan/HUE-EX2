@@ -84,7 +84,7 @@ final class ChildLock {
                 return true;
             }
         });
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, OVERLAY,
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, QuickBar.PANEL, // Phải nằm trên hai thanh.
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
         ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).addView(f, p);

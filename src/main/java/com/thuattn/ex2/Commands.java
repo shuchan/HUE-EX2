@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Các lệnh được phép gửi tới xe. Mã và giá trị theo EX2ToolsIV (MIT), Meu EX2 (MIT)
- * và Energia EX2 (Apache-2.0). Chỉ gửi khi xe ở P và đứng yên, rồi đọc lại để xác nhận.
+ * và Energia EX2 (Apache-2.0). Lệnh ngoài needsPark gửi được cả khi chạy; mọi lệnh đều đọc lại để xác nhận.
  */
 public final class Commands {
     public enum Kind {
@@ -35,9 +35,11 @@ public final class Commands {
         AMBIENT(Signals.AMBIENT, 0x21051000, 0),
         /** Giữ điện sau khi rời và khóa xe. Giá trị là số nửa giờ, 0 = tắt. */
         LINGER(Signals.LINGER, 0x201B0100, 0),
-        /** Tiếng bíp khi khóa xe. Mã lấy từ bản đồ tín hiệu 1121, chưa thử ghi trên xe. */
+        /** Tiếng bíp khi khóa xe. Đã ghi được trên xe 29/12/2026. */
         LOCK_SOUND(Signals.LOCK_SOUND, 0x20100300, 0),
-        /** Xe tự đổi đèn viền theo chế độ lái và theo điều hòa. Mã từ bản đồ tín hiệu 1121, chưa thử ghi trên xe. */
+        /** Xe tự đổi đèn viền theo chế độ lái và theo điều hòa. Đã ghi được trên xe 29/12/2026. */
+        /** Đèn pha còn sáng một lúc sau khi khóa xe. 0 = tắt, còn lại là byte cuối của mã thời gian (1 = 30 giây). */
+        GUIDE_LIGHT(Signals.GUIDE_LIGHT, 0x20040700, 0),
         AMBIENT_DRIVE(Signals.AMBIENT_DRIVE, 0x212001cd, 0),
         AMBIENT_HVAC(Signals.AMBIENT_HVAC, 0x2a070600, 0);
 
@@ -51,11 +53,13 @@ public final class Commands {
             this.areas = areas;
         }
 
-        /** Điều hòa dùng được khi xe chạy; mọi thứ khác phải ở số P. */
+        /** Dùng được khi xe chạy: điều hòa, sạc không dây, chế độ lái, phanh tái sinh, kính, AEB. Mọi thứ khác phải ở số P. */
         boolean needsPark() {
+            if (window()) return false;
             switch (this) {
                 case POWER: case AC: case RECIRC: case FAN: case TEMP:
-                case VENT: case FRONT_DEFROST: case REAR_DEFROST: case WIRELESS: return false;
+                case VENT: case FRONT_DEFROST: case REAR_DEFROST: case WIRELESS:
+                case DRIVE: case REGEN: case AEB: return false;
                 default: return true;
             }
         }
@@ -71,6 +75,7 @@ public final class Commands {
     }
 
     public static final String DONE = "Xe đã nhận lệnh";
+    static final String UNCHANGED = "Đã gửi nhưng xe không đổi", REFUSED = "Xe từ chối lệnh: ";
     public static final String[] DRIVE_NAMES = {"Eco", "Comfort", "Sport"};
     public static final String[] REGEN_NAMES = {"Thấp", "Vừa", "Cao"};
 
@@ -90,6 +95,12 @@ public final class Commands {
 
     /** value: 0/1 cho nút bật tắt, số thật cho quạt và nhiệt độ, 1..3 cho chế độ. */
     public String send(Kind k, int value) {
+        String answer = trySend(k, value);
+        Report.tally(k, answer);
+        return answer;
+    }
+
+    private String trySend(Kind k, int value) {
         if (!valid(k, value)) return "Giá trị không hợp lệ";
         if (k.needsPark() && !look(Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL).parked()) {
             return "Chưa gửi: xe phải ở số P và đứng yên";
@@ -106,14 +117,14 @@ public final class Commands {
             if (e == null) sent = true;
             else error = e;
         }
-        if (!sent) return "Xe từ chối lệnh: " + error;
+        if (!sent) return REFUSED + error;
         // Kính và cốp chạy bằng mô tơ nên cần chờ lâu hơn.
         int tries = k.slow() ? 100 : 20;
         for (int i = 0; i < tries; i++) {
             pause();
             if (matches(k, value, look(k == Kind.WINDOWS ? WINDOW_SIGNALS : new Signals[]{k.check}))) return DONE;
         }
-        return "Đã gửi nhưng xe không đổi";
+        return UNCHANGED;
     }
 
     boolean cameraShown() {
@@ -144,6 +155,38 @@ public final class Commands {
         return true;
     }
 
+    /** Xe tự bật lại AEB khi khởi động: tắt lại. true = vừa tắt. */
+    boolean aebOffAgain(SignalLog log, String time) {
+        // Người lái bấm thì tắt được cả khi chạy, còn app tự tắt thì chỉ ở P.
+        if (!parkedNow() || !Boolean.TRUE.equals(look(Signals.AEB).aeb())) return false;
+        String answer = send(Kind.AEB, 0);
+        log.add(time + " NHỚ AEB=0: " + answer);
+        return answer.equals(DONE);
+    }
+
+    /** Đặt lại một mục bật tắt đã chọn trong app nếu xe đang khác. Không đọc được thì không gửi. */
+    void keep(Kind k, int v, SignalLog log, String time) {
+        Object now = state(k, look(k.check));
+        if (v < 0 || now == null || same(now, v)) return;
+        log.add(time + " NHỚ " + k + "=" + v + ": " + send(k, v));
+    }
+
+    /** Mục bật tắt đang bật hay tắt, null nếu không đọc được. */
+    Boolean on(Kind k) { return (Boolean) state(k, look(k.check)); }
+
+    private static Object state(Kind k, Snapshot s) {
+        switch (k) {
+            case AUTO_HOLD: return s.autoHold();
+            case WIRELESS: return s.wireless();
+            case AEB: return s.aeb();
+            case LINGER: return s.linger();
+            case GUIDE_LIGHT: return s.guideLight();
+            default: return s.flag(k.check);
+        }
+    }
+
+    private static boolean same(Object now, int v) { return now instanceof Integer ? (Integer) now == v : Boolean.valueOf(v == 1).equals(now); }
+
     static int indexOf(String[] names, String v) {
         for (int i = 0; i < names.length; i++) if (names[i].equals(v)) return i + 1;
         return 0;
@@ -158,6 +201,7 @@ public final class Commands {
             case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR: return v == 0 || v == 10 || v == 100;
             case VENT: return v == 1 || v == 2 || v == 3 || v == 4 || v == 6;
             case LINGER: return v >= 0 && v <= 16;
+            case GUIDE_LIGHT: return v >= 0 && v <= 12;
             default: return v == 0 || v == 1;
         }
     }
@@ -165,10 +209,10 @@ public final class Commands {
     private static Object payload(Kind k, int v) {
         switch (k) {
             case FAN: case TRUNK: case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR:
-            case VENT: case AUTO_HOLD: case WIRELESS: return Integer.valueOf(v);
-            case AEB: return Integer.valueOf(v == 1 ? 1 : 2);
+            case VENT: case AUTO_HOLD: case WIRELESS: case AEB: return Integer.valueOf(v);
             // Mã của xe: 30 phút là 2, từ 1 giờ trở lên là số nửa giờ cộng 2.
             case LINGER: return Integer.valueOf(v == 0 ? 0 : k.id + (v == 1 ? 2 : v + 2));
+            case GUIDE_LIGHT: return Integer.valueOf(v == 0 ? 0 : k.id + v);
             case TEMP: return Float.valueOf(v);
             case DRIVE: case REGEN: return Integer.valueOf(k.id + v);
             default: return Boolean.valueOf(v == 1);
@@ -185,11 +229,7 @@ public final class Commands {
             case WINDOWS: return s.windowsNear(v);
             case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR: return s.windowNear(k.check, v);
             case VENT: return s.vent() != null && s.vent() == v;
-            case AUTO_HOLD: return Boolean.valueOf(v == 1).equals(s.autoHold());
-            case WIRELESS: return Boolean.valueOf(v == 1).equals(s.wireless());
-            case AEB: return Boolean.valueOf(v == 1).equals(s.aeb());
-            case LINGER: return Integer.valueOf(v).equals(s.linger());
-            default: return Boolean.valueOf(v == 1).equals(s.flag(k.check));
+            default: return same(state(k, s), v);
         }
     }
 

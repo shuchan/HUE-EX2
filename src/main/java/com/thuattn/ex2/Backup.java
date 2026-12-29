@@ -37,7 +37,7 @@ final class Backup {
 
     static int route(String text) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^route=(\\d)\\s*$").matcher(text);
-        int r = m.find() ? Integer.parseInt(m.group(1)) : Route.TRACKS;
-        return r < Route.NAMES.length ? r : Route.TRACKS;
+        int r = m.find() ? Integer.parseInt(m.group(1)) : Route.AUTO;
+        return r < Route.NAMES.length ? r : Route.AUTO;
     }
 }

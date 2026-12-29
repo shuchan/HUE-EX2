@@ -187,7 +187,6 @@ final class SoundPage {
         add(list, "Lưu", 0, new View.OnClickListener() {
             @Override public void onClick(View v) { chooseSlot(); }
         });
-        root.addView(list);
 
         LinearLayout middle = panel();
         middle.setOrientation(LinearLayout.HORIZONTAL);
@@ -200,6 +199,7 @@ final class SoundPage {
         meter.setMax(60);
         meter.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.MARK));
         root.addView(meter, new LinearLayout.LayoutParams(-1, dp(20)));
+        root.addView(list);
 
         LinearLayout sliders = panel();
         sliders.setOrientation(LinearLayout.HORIZONTAL);
@@ -366,6 +366,9 @@ final class SoundPage {
                                     return;
                                 }
                                 BackgroundService.testing = false;
+                                // Hủy hộp hỏi hay rời trang thì EQ vẫn như trước khi dò.
+                                store.on(was);
+                                BackgroundService.sync(host, memory);
                                 if (host.isDestroyed()) return;
                                 d.dismiss();
                                 askResult(t, was);
@@ -380,7 +383,7 @@ final class SoundPage {
     private void askResult(final SoundTest t, final boolean was) {
         final String[] names = java.util.Arrays.copyOf(Route.NAMES, Route.NAMES.length + 1);
         names[Route.NAMES.length] = "Không";
-        dialog("Cách nào làm tiếng nhỏ hẳn?", "Nếu nhiều cách có tác dụng, chọn cách đầu tiên.", names, new Change() {
+        dialog("Cách nào làm tiếng nhỏ hẳn?", "Tự động dùng EQ của xe cho app trên xe và App A cho CarPlay, nên chọn trước. Nếu nghe không đổi thì chọn cách đã làm tiếng nhỏ đi.", names, new Change() {
             @Override public void to(int v) {
                 t.chosen(names[v]);
                 if (v < Route.NAMES.length) store.route(v);

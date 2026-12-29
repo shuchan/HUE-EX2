@@ -17,8 +17,9 @@ final class SoundStore {
     void meter(boolean v) { p.edit().putBoolean("meter", v).apply(); }
 
     /** Cách chỉnh, xem Route. */
-    int route() { return p.getInt("route", Route.TRACKS); }
-    void route(int v) { p.edit().putInt("route", v).apply(); }
+    // Khóa mới: bản cũ chưa có cách Tự động nên lựa chọn cũ chỉ đúng cho một nguồn nhạc.
+    int route() { return p.getInt("cach", Route.AUTO); }
+    void route(int v) { p.edit().putInt("cach", v).apply(); }
     boolean useCar() { return Route.isCar(route()); }
     /** Kiểu và mức EQ của xe trước khi HUE-EX2 đổi; null nếu chưa đổi. */
     String before() { return p.getString("before", null); }

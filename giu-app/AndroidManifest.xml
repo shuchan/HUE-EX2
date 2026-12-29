@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.thuattn.ex2.giuapp" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+    <overlay android:targetPackage="com.flyme.auto.launcher" android:priority="1" />
+    <application android:label="HUE-EX2 giữ app chạy nền" android:hasCode="false" android:allowBackup="false" />
+</manifest>

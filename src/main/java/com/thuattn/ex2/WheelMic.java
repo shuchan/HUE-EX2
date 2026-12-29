@@ -222,6 +222,17 @@ final class WheelMic {
     }
 
     /** Giữ một trong 4 nút. Bấm nhanh thì không làm gì thêm. */
+    private WheelStore.Key pressed;
+
+    /** Bấm ngắn bài trước, bài sau: xe chỉ gửi cho trình phát của xe, SmartTube không nhận được. */
+    private void skip(boolean next) {
+        Player p = Player.now(context);
+        if (!p.fromAdded(context)) return;
+        if (next) p.next();
+        else p.previous();
+        seen(next ? "chuyển bài sau" : "về bài trước");
+    }
+
     private void four(final WheelStore.Key k, Object value) {
         if (!running || k == null || !(value instanceof Integer)) return;
         int v = (Integer) value;
@@ -230,6 +241,7 @@ final class WheelMic {
         // Lúc vừa đăng ký, xe gửi lại giá trị cũ của nút, có khi chậm vài giây; "nhấn" khi đó không phải là đang nhấn.
         if (h.replayed()) return;
         if (v == 1) {
+            pressed = k;
             if (store.action(k) == WheelStore.NOTHING || !h.press(SystemClock.uptimeMillis())) return;
             if (k.volume()) worker.post(new Runnable() {
                 @Override public void run() { volume = sound.volume(); }
@@ -242,9 +254,12 @@ final class WheelMic {
         } else {
             ui.removeCallbacksAndMessages(HOLD);
             // Giữ nút âm lượng có thể làm xe chỉnh âm lượng liên tục: trả về mức lúc bắt đầu nhấn.
-            if (h.release() && k.volume()) worker.postDelayed(new Runnable() {
+            boolean fired = h.release();
+            if (fired && k.volume()) worker.postDelayed(new Runnable() {
                 @Override public void run() { restoreVolume(); }
             }, 300);
+            if (!fired && pressed == k && (k == WheelStore.Key.NEXT || k == WheelStore.Key.PREVIOUS)) skip(k == WheelStore.Key.NEXT);
+            pressed = null;
         }
     }
 
@@ -338,7 +353,8 @@ final class WheelMic {
             say(why);
             return;
         }
-        worker.post(new Runnable() {
+        // Mở hai app mất hơn 2 giây: không chạy trên luồng theo dõi số R.
+        side(new Runnable() {
             @Override public void run() { logger.note("Hai app (vô lăng): " + SplitWindows.open(context, memory.left(), memory.right(), memory.split())); }
         });
     }
@@ -398,7 +414,7 @@ final class WheelMic {
             @Override public void level(float rms) { orb.level(rms); }
             @Override public void failed(String why) { orb.show(Orb.FAIL, why, 3000); }
             @Override public void heard(final String s) {
-                orb.show(Orb.THINK, s, 0);
+                orb.show(Orb.THINK, s, 60000);
                 worker.post(new Runnable() {
                     @Override public void run() { obey(s); }
                 });
@@ -409,6 +425,12 @@ final class WheelMic {
     private void obey(final String heard) {
         logger.note("NÓI (vô lăng): " + heard + " [" + voice.timing() + "]");
         final VoiceIntent intent = VoiceIntent.parse(heard);
+        if (intent.type == VoiceIntent.Type.SONG) {
+            Songs.play(context, Songs.wanted(heard), new AskGoogle.Said() {
+                @Override public void answer(String a) { say(a); }
+            });
+            return;
+        }
         if (intent.type == VoiceIntent.Type.UNKNOWN || intent.type == VoiceIntent.Type.MUSIC) {
             String app = Apps.open(context, heard, true);
             if (app != null) {
@@ -505,13 +527,30 @@ final class WheelMic {
         });
     }
 
+    private static void side(Runnable r) { new Thread(r, "vo-lang").start(); }
+
     /** Gọi trên worker. */
-    private void command(Commands.Kind k, int v) {
-        String answer = commands.send(k, v);
-        if (answer.equals(Commands.DONE)) {
-            if (k == Commands.Kind.DRIVE) memory.drive(v);
-            if (k == Commands.Kind.REGEN) memory.regen(v);
+    private void command(final Commands.Kind k, final int v) {
+        if (!k.slow()) {
+            command(commands, k, v);
+            return;
         }
+        // Kính chờ tới 12 giây mới xong: chạy trên luồng riêng, không thì vào số R lúc đó các lớp nổi vẫn che camera lùi.
+        side(new Runnable() {
+            @Override public void run() {
+                CarSource own = new CarSource(context);
+                try {
+                    command(new Commands(own, 120), k, v);
+                } finally {
+                    own.close();
+                }
+            }
+        });
+    }
+
+    private void command(Commands to, Commands.Kind k, int v) {
+        String answer = to.send(k, v);
+        if (answer.equals(Commands.DONE)) memory.chosen(k, v);
         logger.note("LỆNH (vô lăng) " + k + "=" + v + ": " + answer);
         say(Talk.reply(k, v, answer));
     }
@@ -519,7 +558,8 @@ final class WheelMic {
     private void say(final String s) {
         ui.post(new Runnable() {
             @Override public void run() {
-                if (!running) return;
+                // Câu trả lời cũ tới lúc đang nghe câu mới: nói ra là micro nghe nhầm.
+                if (!running || voice.listening()) return;
                 orb.show(s.startsWith("Chưa") || s.startsWith("Không") || s.startsWith("Lỗi") ? Orb.FAIL : Orb.DONE, s, Orb.time(s));
                 voice.say(s);
             }

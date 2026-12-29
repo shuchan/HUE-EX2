@@ -9,6 +9,7 @@ public final class BootReceiver extends BroadcastReceiver {
         // Sau khi tự cập nhật, hệ thống đóng app; chạy lại dịch vụ nền.
         if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) {
             if (Workshop.on(c)) Workshop.start(c);
+            else if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) && !new Memory(c).autoStart()) return;
             else BackgroundService.sync(c, new Memory(c));
         }
     }

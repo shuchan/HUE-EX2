@@ -2,7 +2,7 @@ package com.thuattn.ex2;
 
 /** Giữ một nút vô lăng: báo đúng một lần cho mỗi lần giữ. Tách riêng để kiểm thử. */
 final class HoldKey {
-    static final long HOLD_MS = 1200;
+    static final long HOLD_MS = 600;
     private long down = -1;
     private boolean fired;
     private volatile boolean replay;

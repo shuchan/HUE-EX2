@@ -22,7 +22,7 @@ final class Look {
     int theme() { return limit(p.getInt("theme", 0), THEMES.length); }
     void nextTheme() { p.edit().putInt("theme", (theme() + 1) % THEMES.length).apply(); }
     /** Theo màu sơn của xe. */
-    static final String[] ACCENTS = {"Xám", "Be", "Hồng", "Ghi", "Đen", "Trắng", "Xanh lá", "Xanh dương"};
+    static final String[] ACCENTS = {"Xám", "Be", "Hồng", "Ghi", "Tím", "Trắng", "Xanh lá", "Xanh dương"};
     /** Trước 0.22.0 lưu ở khóa "accent" theo thứ tự Xanh lá, Xanh dương, Hồng, Tím, Cam. */
     private static final int[] OLD = {6, 7, 2, 2, 1};
     int accent() { return limit(p.getInt("mau", p.contains("accent") ? OLD[limit(p.getInt("accent", 0), OLD.length)] : 2), ACCENTS.length); }
@@ -59,6 +59,7 @@ final class Look {
     void addNew() {
         add("co-ip", "IP");
         add("co-song", "BLUETOOTH", "HOTSPOT", "WIFI");
+        add("co-cpu", "CPU", "RAM");
         if (!p.getBoolean("co-carplay", false)) {
             // Chưa sửa phím tắt thì danh sách mặc định đã có sẵn.
             if (p.contains("phim-tat")) {
@@ -83,6 +84,18 @@ final class Look {
             }
             p.edit().putBoolean("doi-phim-tat", true).apply();
         }
+        if (!p.getBoolean("co-luoi", false)) {
+            List<String> below = icons(QuickBar.BOTTOM);
+            if (!below.contains("APPS") && below.size() < QuickBar.MAX) below.add(below.indexOf("OPEN") + 1, "APPS");
+            icons(QuickBar.BOTTOM, below);
+            p.edit().putBoolean("co-luoi", true).apply();
+        }
+        if (!p.getBoolean("ngoai-troi-canh-gio", false)) {
+            List<String> above = icons(QuickBar.TOP);
+            if (above.contains("CLOCK") && above.remove("OUTSIDE")) above.add(above.indexOf("CLOCK") + 1, "OUTSIDE");
+            icons(QuickBar.TOP, above);
+            p.edit().putBoolean("ngoai-troi-canh-gio", true).apply();
+        }
         // Từ 0.22.3 chỗ của nút ngôi nhà ở thanh dưới là mũi tên ẩn thanh; nút HUE-EX2 đưa về màn hình chính.
         if (p.getBoolean("bo-nha", false)) return;
         List<String> bottom = icons(QuickBar.BOTTOM);
@@ -106,6 +119,9 @@ final class Look {
         for (HomeCards.Kind k : HomeCards.Kind.values()) if (card(k)) return true;
         return false;
     }
+    /** Độ trong suốt của nền widget: 0 là kín, 100 là chỉ còn chữ. */
+    int clear() { return Math.max(0, Math.min(100, p.getInt("the-trong", 60))); }
+    void clear(int v) { p.edit().putInt("the-trong", v).apply(); }
     boolean everywhere() { return p.getBoolean("the-moi-app", false); }
     void everywhere(boolean v) { p.edit().putBoolean("the-moi-app", v).apply(); }
     boolean locked() { return p.getBoolean("khoa-widget", false); }

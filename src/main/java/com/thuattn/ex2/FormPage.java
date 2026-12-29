@@ -199,6 +199,40 @@ final class FormPage {
         return this;
     }
 
+    interface Picture {
+        /** null khi chưa có hình. */
+        android.graphics.drawable.Drawable get();
+    }
+
+    interface Shade {
+        /** Màu nền nút, 0 là màu thường. */
+        int get();
+    }
+
+    /** Thêm hình bên trái, một dòng chữ tự cập nhật và màu nút cho dòng vừa thêm. */
+    FormPage detail(final Picture picture, final Label label, final Shade shade) {
+        LinearLayout line = (LinearLayout) rows.get(rows.size() - 1);
+        final TextView t = Ui.text(context, "", 19, Ui.MARK, false);
+        final Button b = (Button) line.getChildAt(line.getChildCount() - 1);
+        ((LinearLayout) line.getChildAt(0)).addView(t);
+        final android.widget.ImageView v = new android.widget.ImageView(context);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(68), dp(68));
+        p.rightMargin = dp(24);
+        line.addView(v, 0, p);
+        updates.add(new Runnable() {
+            @Override public void run() {
+                int color = shade.get();
+                b.setBackground(Ui.shape(context, color == 0 ? Ui.BUTTON : color, Ui.RADIUS));
+                b.setTextColor(color == 0 ? Ui.TEXT : android.graphics.Color.WHITE);
+                if (v.getDrawable() == null) v.setImageDrawable(picture.get());
+                String s = label.get();
+                set(t, s);
+                t.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+            }
+        });
+        return this;
+    }
+
     /** Dòng chữ tự cập nhật, chỉ để đọc. */
     FormPage note(final Label label) {
         divider();
