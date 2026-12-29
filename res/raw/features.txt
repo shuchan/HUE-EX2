@@ -1,0 +1,49 @@
+# Trang chủ
+- Số P R N D, tốc độ, pin, quãng đường còn đi được, nhiệt độ ngoài, ắc quy 12V
+- Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp sau để mở
+- Đóng hết kính, đèn viền, chờ khi rời xe, độ sáng màn hình
+* Phím tắt tự chọn, tự xếp, thêm được cả app
+# Lái xe
+- Chế độ lái và phanh tái sinh, nhớ chế độ mỗi lần bật xe
+- Hiện số P R N D lớn khi chuyển số, Auto Hold, sạc không dây
+- Bật tắt phanh khẩn cấp (AEB) và âm báo người đi bộ (AVAS)
+* Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh
+- Chỉnh nhiệt độ, quạt, hướng gió, sấy kính
+- Gió trong khi khởi động xe, giữ gió trong, lấy gió ngoài khi mở kính
+- Mở cốp, hạ hoặc đóng từng kính, rời xe một chạm
+- Mở cửa tự hé kính, đóng cửa xong tự kéo lên
+- Camera 360 khi vào số D, camera theo xi nhan, xem camera từng bên
+- Ghi hình cả bốn camera, giới hạn dung lượng, giữ đoạn quan trọng, kèm giờ và tốc độ, xem lại trên xe
+# Âm thanh
+* Bộ chỉnh âm EQ cho nhạc CarPlay, lưu nhiều kiểu, sao lưu và khôi phục
+- Dừng nhạc khi mở cửa
+- Giới hạn âm lượng lúc bật xe
+# Giọng nói
+* Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt
+- Hỏi Google rồi đọc câu trả lời, miễn phí
+- Đọc trả lời bằng giọng tiếng Việt, chọn giọng và kênh phát
+* Bấm đúp nút mic trên vô lăng để mở camera 360 hoặc việc khác
+- Giữ nút âm lượng, chuyển bài để gọi việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2
+# Ứng dụng
+- CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
+- CarPlay không dây (thử nghiệm)
+* Tự mở app khi bật xe
+* Hai app cạnh nhau, chỉnh tỉ lệ
+* Lưu 6 cặp app, chạm một lần là mở
+* Cài app từ file APK trên USB
+- Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
+* Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
+- Kho app: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Cài đặt Android và mọi app miễn phí qua Aurora Store
+- Khóa màn hình cho trẻ em
+# Màn hình
+- Giao diện sáng, tối, theo xe; màu nút theo màu xe; tiếng Việt và tiếng Anh
+- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
+- Widget điều hòa, quạt, âm lượng, nhạc, số và tốc độ; kéo để dời, đổi cỡ, khóa vị trí
+* Thanh dưới tự chọn icon
+- Thanh trên tự chọn icon
+# Cài đặt
+- Tự cập nhật từ GitHub, tự bật Wi-Fi khi mở xe
+* Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng
+- Sao lưu và khôi phục mọi cài đặt qua USB
+- Tìm chức năng bằng chữ không dấu
+- Nhật ký để tìm lỗi, xem tín hiệu xe

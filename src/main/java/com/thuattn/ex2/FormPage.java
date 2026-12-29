@@ -84,7 +84,7 @@ final class FormPage {
         {"Chế độ lái", "m_drive", BLUE}, {"Điều hòa", "m_climate", TEAL}, {"Cửa và kính", "m_door", ORANGE}, {"Camera", "m_camera", GRAY},
         {"Ghi hình", "m_video", RED}, {"Bộ chỉnh âm", "m_eq", PURPLE}, {"Nhạc và âm lượng", "m_music", PINK},
         {"Nút vô lăng", "m_wheel", GRAY}, {"Giọng đọc", "m_speech", ORANGE}, {"CarPlay", "m_phone", GREEN},
-        {"Hai app", "m_pair", BLUE}, {"Quản lý app", "m_manage", GRAY}, {"Giao diện", "m_look", PINK}, {"Widget", "m_widget", BLUE},
+        {"Hai app", "m_pair", BLUE}, {"Quản lý app", "m_manage", GRAY}, {"Kho app", "m_apps", GREEN}, {"Giao diện", "m_look", PINK}, {"Widget", "m_widget", BLUE},
         {"Thanh trên, dưới", "m_bars", TEAL}, {"Cập nhật", "m_update", GREEN}, {"Bảo trì", "m_service", ORANGE},
         {"Giới thiệu", "m_info", GRAY}, {"Tín hiệu", "m_signal", PURPLE},
     };

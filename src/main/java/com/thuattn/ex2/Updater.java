@@ -88,7 +88,7 @@ final class Updater {
     String install(Release r) {
         File f = new File(context.getCacheDir(), "cap-nhat.apk");
         try {
-            download(r.url, f);
+            download(r.url, f, MAX_BYTES);
             String bad = verify(f);
             if (bad != null) return bad;
             installFile(context, f);
@@ -187,18 +187,39 @@ final class Updater {
         return h;
     }
 
-    private static void download(String url, File to) throws IOException {
+    static void download(String url, File to, long max) throws IOException {
         HttpURLConnection h = open(url);
         try {
             if (h.getResponseCode() != 200) throw new IOException("tải APK lỗi " + h.getResponseCode());
             InputStream in = h.getInputStream();
             OutputStream o = new FileOutputStream(to);
             try {
-                copy(in, o, MAX_BYTES);
+                copy(in, o, max);
             } finally {
                 o.close();
                 in.close();
             }
+        } finally {
+            h.disconnect();
+        }
+    }
+
+    /** Địa chỉ cuối cùng sau khi trang chuyển hướng. */
+    static String landing(String url) throws IOException {
+        HttpURLConnection h = open(url);
+        try {
+            if (h.getResponseCode() != 200) throw new IOException("máy chủ trả về " + h.getResponseCode());
+            return h.getURL().toString();
+        } finally {
+            h.disconnect();
+        }
+    }
+
+    static String fetch(String url) throws IOException {
+        HttpURLConnection h = open(url);
+        try {
+            if (h.getResponseCode() != 200) throw new IOException("máy chủ trả về " + h.getResponseCode());
+            return read(h.getInputStream());
         } finally {
             h.disconnect();
         }

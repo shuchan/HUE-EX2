@@ -53,9 +53,9 @@ public final class MainActivity extends Activity {
     private TextView rawText;
     private static final String[] TABS = {"Trang chủ", "Lái xe", "Âm thanh", "Giọng nói", "Ứng dụng", "Màn hình", "Cài đặt"};
     /** Trang đầu tiên của mỗi nhóm; vuốt ngang đi lần lượt qua mọi trang. */
-    private static final int[] FIRST = {0, 1, 6, 8, 10, 13, 16};
-    private static final int DRIVE = 1, EQ = 6, MUSIC = 7, CARPLAY = 10, APPS = 11, RAW = 19;
-    private static final String[][] SUBS = {{}, {"Chế độ lái", "Điều hòa", "Cửa và kính", "Camera", "Ghi hình"}, {"Bộ chỉnh âm", "Nhạc và âm lượng"}, {"Nút vô lăng", "Giọng đọc"}, {"CarPlay", "Hai app", "Quản lý app"}, {"Giao diện", "Widget", "Thanh trên, dưới"}, {"Cập nhật", "Bảo trì", "Giới thiệu", "Tín hiệu"}};
+    private static final int[] FIRST = {0, 1, 6, 8, 10, 14, 17};
+    private static final int DRIVE = 1, EQ = 6, MUSIC = 7, CARPLAY = 10, APPS = 11, RAW = 20;
+    private static final String[][] SUBS = {{}, {"Chế độ lái", "Điều hòa", "Cửa và kính", "Camera", "Ghi hình"}, {"Bộ chỉnh âm", "Nhạc và âm lượng"}, {"Nút vô lăng", "Giọng đọc"}, {"CarPlay", "Hai app", "Quản lý app", "Kho app"}, {"Giao diện", "Widget", "Thanh trên, dưới"}, {"Cập nhật", "Bảo trì", "Giới thiệu", "Tín hiệu"}};
     private static final String[] TAB_ICONS = {"m_home", "m_car", "m_sound", "m_speech", "m_apps", "m_screen", "m_settings"};
     private final Button[] tabs = new Button[TABS.length];
     private Pager pager;
@@ -331,6 +331,7 @@ public final class MainActivity extends Activity {
         pager.add(carPlayPage());
         pager.add(appsPage);
         pager.add(managePage());
+        pager.add(shopPage());
         pager.add(lookPage());
         pager.add(widgetPage());
         pager.add(barPage());
@@ -380,7 +381,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Bật CarPlay không dây là xe phát Hotspot ngay; tắt thì tắt Hotspot và bật lại Wi-Fi. Mở cửa dừng được nhạc đang phát qua CarPlay.";
+    private static final String NEWS = "Kho app: Cài đặt Android, microG, SmartTube và app YouTube không quảng cáo, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, Netflix, VTVgo, Tìm Trạm Sạc và app khác ngay trên xe. Trang chủ có nút đóng hết kính, tốc độ nằm giữa số và quãng đường còn lại.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -460,8 +461,9 @@ public final class MainActivity extends Activity {
         values[3].setIncludeFontPadding(false);
         values[3].setBackground(Ui.shape(this, Ui.ACCENT, Ui.RADIUS));
         LinearLayout.LayoutParams gear = new LinearLayout.LayoutParams(dp(104), dp(104));
-        gear.rightMargin = dp(28);
         values[3].setLayoutParams(gear);
+        // Hai khoảng trống bằng nhau: tốc độ nằm giữa số và quãng đường.
+        line.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         value(line, 2, 96);
         ((Ui.Words) values[2]).unit = true;
         line.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
@@ -495,12 +497,13 @@ public final class MainActivity extends Activity {
         notes[1].setTextSize(18);
         go.addView(more);
         LinearLayout keys = new LinearLayout(this);
+        Button shut = tile(copy(keys, "Đóng hết kính", closeAll), "window_up");
         ambient = tile(control(keys, "Đèn viền"), "ambient");
         linger = tile(control(keys, "Chờ khi rời xe"), "linger");
-        for (Button b : new Button[]{ambient, linger}) {
+        for (Button b : new Button[]{shut, ambient, linger}) {
             LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) b.getLayoutParams();
             p.height = dp(80);
-            p.setMargins(b == ambient ? 0 : dp(5), 0, b == ambient ? dp(5) : 0, 0);
+            p.setMargins(b == shut ? 0 : dp(5), 0, b == linger ? 0 : dp(5), 0);
         }
         ambient.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -1847,7 +1850,7 @@ public final class MainActivity extends Activity {
 
     private void settings(String action) {
         try {
-            startActivity(new Intent(action));
+            startActivity(Shop.setting(this, action));
         } catch (android.content.ActivityNotFoundException e) {
             set(result, "Không mở được cài đặt gốc của xe");
         }
@@ -2073,6 +2076,70 @@ public final class MainActivity extends Activity {
             })).view;
     }
 
+    private View shopPage() {
+        FormPage f = form(4, 3);
+        for (String[] app : Shop.APPS) if (app.length > 3) shopRow(f, app);
+        f.action("Kho Aurora Store", "Tìm và tải mọi app miễn phí như trên CH Play, tự chọn đúng bản cho xe. App mã nguồn mở, không phải của Google.", new FormPage.Label() {
+                @Override public String get() { return Apps.installed(MainActivity.this, Shop.STORE) ? "Mở" : "Cài"; }
+            }, new Runnable() {
+                @Override public void run() {
+                    if (Apps.installed(MainActivity.this, Shop.STORE)) openApp(Shop.STORE);
+                    else askShop();
+                }
+            })
+            .note(label("Lần đầu mở kho: bấm Next, Finish rồi Anonymous (không cần tài khoản). Sau đó chọn app bên dưới, bấm Open, Install, rồi Install lần nữa khi máy hỏi."));
+        for (String[] app : Shop.APPS) if (app.length == 3) shopRow(f, app);
+        return f.view;
+    }
+
+    private void shopRow(FormPage f, final String[] app) {
+        f.action(app[0], app[1], new FormPage.Label() {
+            @Override public String get() { return Apps.installed(MainActivity.this, app[2]) ? "Mở" : "Tải"; }
+        }, new Runnable() {
+            @Override public void run() {
+                if (Apps.installed(MainActivity.this, app[2])) openApp(app[2]);
+                else if (app.length > 3) askDirect(app);
+                else if (Apps.installed(MainActivity.this, Shop.STORE)) startActivity(Shop.page(app[2]));
+                else askShop();
+            }
+        });
+    }
+
+    private void askShop() {
+        dialog("Cài kho app?", "Tải Aurora Store (khoảng 10 MB) từ F-Droid. Kho lấy app thẳng từ máy chủ Google Play mà không cần dịch vụ Google. Nên dùng chế độ Anonymous: đăng nhập tài khoản Google vào app ngoài có thể bị Google hạn chế tài khoản.", "Cài", new Runnable() {
+            @Override public void run() {
+                download("Aurora Store", new Job() {
+                    @Override public String run() { return Shop.install(getApplicationContext()); }
+                });
+            }
+        });
+    }
+
+    /** App không có trên CH Play: tải thẳng từ nguồn đã ghim chữ ký. */
+    private void askDirect(final String[] app) {
+        dialog("Cài " + app[0] + "?", Shop.SETTINGS.equals(app[2]) ? "App này có quyền hệ thống. Đổi nhầm mạng, quyền hoặc xóa dữ liệu app gốc có thể làm đầu xe lỗi. Đừng bấm đặt lại về mặc định. Không thích thì gỡ ở Quản lý app." : "Tải thẳng từ trang GitHub chính thức của app. HUE-EX2 kiểm tra chữ ký rồi mới cài.", "Cài", new Runnable() {
+            @Override public void run() {
+                download(app[0], new Job() {
+                    @Override public String run() { return Shop.install(getApplicationContext(), app[2], app[3], app[4]); }
+                });
+            }
+        });
+    }
+
+    /** Tải file lớn trên luồng riêng để luồng đọc xe không phải đợi. */
+    private void download(final String name, final Job job) {
+        set(result, "Đang tải " + name);
+        new Thread("kho-app") {
+            @Override public void run() {
+                final String said = job.run();
+                log.add(stamp("HH:mm:ss") + " KHO APP " + name + ": " + said);
+                runOnUiThread(new Runnable() {
+                    @Override public void run() { MainActivity.set(result, said); }
+                });
+            }
+        }.start();
+    }
+
     private void manage() {
         final List<android.content.pm.ApplicationInfo> all = Apps.added(this);
         String[] names = new String[all.size()];
@@ -2108,7 +2175,10 @@ public final class MainActivity extends Activity {
             String msg = i.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE);
             boolean gone = i.getBooleanExtra(Apps.REMOVED, false);
             worker.post(new Runnable() {
-                @Override public void run() { Kit.allowMic(getApplicationContext()); }
+                @Override public void run() {
+                    Kit.allowMic(getApplicationContext());
+                    Shop.allow(getApplicationContext());
+                }
             });
             set(result, status == android.content.pm.PackageInstaller.STATUS_SUCCESS ? (gone ? "Đã gỡ app" : "Cài xong") : (gone ? "Gỡ" : "Cài") + " không thành công: " + msg);
         }
@@ -2366,14 +2436,39 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < parts.length; i += 2) {
             b.append(i > 0 ? "\n\n" : "").append(Lang.t(parts[i]).toUpperCase(Locale.ROOT)).append('\n').append(Lang.t(parts[i + 1]));
         }
-        dialog(title, b.toString(), null, null);
+        // Đã dịch từng phần ở trên; để String thì bị dịch lần nữa.
+        dialog(title, new android.text.SpannableString(b), null, null);
+    }
+
+    /** res/raw/features.txt: dòng bắt đầu bằng # là nhóm, * là tính năng app khác thu phí, - là còn lại. */
+    private void features() {
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
+        try {
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(getResources().openRawResource(
+                getResources().getIdentifier(Lang.english ? "features_en" : "features", "raw", getPackageName())), "UTF-8"));
+            try {
+                for (String s = r.readLine(); s != null; s = r.readLine()) {
+                    int from = b.length();
+                    boolean group = s.startsWith("#");
+                    b.append(group ? (from == 0 ? "" : "\n") : "• ").append(s, 2, s.length());
+                    if (!s.startsWith("-")) b.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), from, b.length(), 0);
+                    if (group) b.setSpan(new android.text.style.ForegroundColorSpan(Ui.MARK), from, b.length(), 0);
+                    b.append('\n');
+                }
+            } finally {
+                r.close();
+            }
+        } catch (IOException e) {
+            b.append(e.getMessage());
+        }
+        dialog("Tất cả tính năng", b, null, null);
     }
 
     private void privacy() {
         read("Riêng tư",
             "Không thu thập dữ liệu", "HUE-EX2 không thu thập, không bán và không gửi dữ liệu xe hay thông tin của bạn cho bất kỳ ai, kể cả tác giả. Không quảng cáo, không theo dõi, không cần tài khoản.",
             "Mọi thứ nằm trên xe", "Cài đặt, bản sao lưu và nhật ký chỉ lưu trong bộ nhớ đầu xe và USB bạn cắm. Gỡ app là xóa hết.",
-            "Kết nối mạng duy nhất", "App chỉ hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Cập nhật). Không gửi đi dữ liệu xe hay dữ liệu người dùng.",
+            "Kết nối mạng", "App hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Cập nhật). Khi bạn bấm cài kho app, app tải Aurora Store từ F-Droid; các app ở đầu danh sách tải từ GitHub. Không gửi đi dữ liệu xe hay dữ liệu người dùng. Aurora Store là app riêng, có chính sách riêng.",
             "Giọng nói", "Câu bạn nói do dịch vụ nhận giọng nói có sẵn trên đầu xe chuyển thành chữ, theo chính sách của nhà cung cấp dịch vụ đó. HUE-EX2 không ghi âm, chỉ ghi chữ của lệnh vào nhật ký trên xe.",
             "Mã nguồn công khai", "Ai cũng kiểm tra được tại github.com/shuchan/HUE-EX2.");
     }
@@ -2444,6 +2539,9 @@ public final class MainActivity extends Activity {
 
     private View aboutPage() {
         return form(6, 2)
+            .action("Tất cả tính năng", "Danh sách đầy đủ. Chữ đậm là tính năng mà app khác cho EX2 thu phí.", label("Xem"), new Runnable() {
+                @Override public void run() { features(); }
+            })
             .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
                 @Override public void run() { saveLog(); }
             })
@@ -2468,7 +2566,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Bấm Lưu nhật ký ở trên rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 45;
+    static final int VERSION = 46;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -2850,14 +2948,15 @@ public final class MainActivity extends Activity {
     }
 
     /** Hộp thoại tự vẽ vì giao diện mặc định trên xe chữ chìm và nút quá nhỏ. yes = null thì chỉ có nút Đóng. */
-    private void dialog(String title, String message, String yes, final Runnable go) {
+    private void dialog(String title, CharSequence message, String yes, final Runnable go) {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout c = panel();
         c.setPadding(dp(40), dp(32), dp(40), dp(32));
         ((GradientDrawable) c.getBackground()).setStroke(dp(2), Ui.BUTTON);
         c.addView(text(title, 34, Ui.TEXT, true));
-        TextView m = text(message, 26, Ui.TEXT, false);
+        TextView m = text("", 26, Ui.TEXT, false);
+        m.setText(message);
         m.setPadding(0, dp(16), 0, dp(24));
         // Chữ dài thì cuộn, nút luôn nằm trong màn hình.
         ScrollView box = new ScrollView(this);

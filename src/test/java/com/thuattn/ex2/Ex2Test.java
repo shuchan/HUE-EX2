@@ -375,6 +375,11 @@ public class Ex2Test {
         assertTrue(h.press(0));
     }
 
+    @Test public void newestAppOnGitHub() {
+        assertEquals("r/download/32.99s/SmartTube_stable_32.99_arm64-v8a.apk", Shop.latest("r/", "https://github.com/a/b/releases/tag/32.99s", "SmartTube_stable_{v}_arm64-v8a.apk"));
+        assertEquals("r/download/v32.1/app-release.apk", Shop.latest("r/", "https://github.com/a/b/releases/tag/v32.1", "app-release.apk"));
+    }
+
     @Test public void lingerCodes() {
         int[][] codes = {{0, 0}, {0x201B0102, 1}, {0x201B0104, 2}, {0x201B0106, 4}, {0x201B0112, 16}, {0x201B0114, -1}};
         for (int[] c : codes) assertEquals(Integer.valueOf(c[1]), new Snapshot(java.util.Collections.singletonMap(Signals.LINGER, Reading.of(c[0], 0))).linger());

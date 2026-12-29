@@ -697,7 +697,7 @@ public final class BackgroundService extends Service {
     /** Bảng chi tiết kết nối có sẵn của xe. */
     private void details(String action) {
         try {
-            startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(Shop.setting(this, action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
             quickBubble.show("Xe không có bảng này", 2500);
         }

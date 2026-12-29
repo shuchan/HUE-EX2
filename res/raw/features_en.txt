@@ -1,0 +1,49 @@
+# Home
+- Gear, speed, battery, remaining range, outside temperature, 12V battery
+- Car picture shows open doors, windows and trunks; tap the hood or trunk to open
+- Close all windows, ambient light, stay on when leaving, screen brightness
+* Shortcuts you choose and arrange, including apps
+# Driving
+- Drive mode and regenerative braking, remembered at every start
+- Large gear letter when shifting, Auto Hold, wireless charging
+- Emergency braking (AEB) and pedestrian sound (AVAS) switches
+* Climate starts by itself when you get in, with separate hot and cold weather settings
+- Temperature, fan, air direction, defrost
+- Recirculation at start, keep recirculation, fresh air when windows open
+- Open trunks, lower or close each window, one-tap leave
+- Windows crack open when a door opens and close again afterwards
+- 360 camera in D, camera by turn signal, single side cameras
+- Records all four cameras, storage limit, keep important clips, time and speed, playback in the car
+# Sound
+* EQ for CarPlay music, several saved styles, backup and restore
+- Pause music when a door opens
+- Volume limit at start
+# Voice
+* Vietnamese voice assistant: car control, apps, settings
+- Ask Google and hear the answer, free
+- Spoken replies in Vietnamese, choice of voice and audio channel
+* Double-press the steering wheel mic button for the 360 camera or another action
+- Hold the volume and track buttons for your own actions; mic button for Siri or HUE-EX2
+# Apps
+- CarPlay and Android Auto: open, restart on a black screen
+- Wireless CarPlay (experimental)
+* Open an app when the car starts
+* Two apps side by side, adjustable split
+* 6 saved app pairs, one tap to open
+* Install apps from APK files on USB
+- Open, stop and uninstall added apps, stop background apps
+* App store: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
+- App store: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Android Settings and any free app through Aurora Store
+- Child screen lock
+# Display
+- Light, dark or automatic theme; button colour to match the car; Vietnamese and English
+- Brightness by headlights, screen off, wallpaper from USB
+- Widgets for climate, fan, volume, music, gear and speed; drag, resize, lock
+* Bottom bar with icons you choose
+- Top bar with icons you choose
+# Settings
+- Updates itself from GitHub, turns Wi-Fi on when the car opens
+* Workshop mode: hides HUE-EX2 before a service visit
+- Back up and restore all settings on USB
+- Search functions
+- Log for troubleshooting, live car signals
