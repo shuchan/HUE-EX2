@@ -1,17 +1,23 @@
-# HUE-EX2 0.23.1
+# HUE-EX2 0.23.2
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
 > App không chính thức, không liên quan tới Geely hay nhà phân phối. Được viết và thử nghiệm trên Geely EX2 Max, phần mềm đầu xe 1121; xe đời khác có thể không tương thích. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.
 
 ## Tính năng
+Ảnh chụp trực tiếp trên xe.
+
 ### Trang chủ
+![Trang chủ](anh/trang-chu.png)
+
 - Số P R N D, tốc độ, pin, quãng đường còn đi được, nhiệt độ ngoài, ắc quy 12V
 - Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp sau để mở
 - Đóng hết kính, đèn viền, chờ khi rời xe, độ sáng màn hình
 - **Phím tắt tự chọn, tự xếp, thêm được cả app**
 
 ### Chế độ lái và an toàn
+![Chế độ lái và an toàn](anh/che-do-lai.png)
+
 - Chế độ lái Eco, Comfort, Sport và ba mức phanh tái sinh
 - Nhớ chế độ lái và phanh tái sinh mỗi lần bật xe
 - Hiện số P R N D lớn khi chuyển số
@@ -20,6 +26,8 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Auto Hold, sạc không dây
 
 ### Điều hòa
+![Điều hòa](anh/dieu-hoa.png)
+
 - **Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh**
 - Chỉnh nhiệt độ, quạt, hướng gió
 - Sấy kính trước và sau
@@ -28,12 +36,16 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Tự lấy gió ngoài khi mở kính
 
 ### Cửa và kính
+![Cửa và kính](anh/cua-kinh.png)
+
 - Mở cửa tự hé kính cho nhẹ cửa, đóng cửa xong 2 giây tự kéo lên
 - Hạ, hé hoặc đóng cả bốn kính; hạ hoặc đóng từng kính
 - Mở cốp trước, cốp sau
 - Rời xe một chạm
 
 ### Camera
+![Camera](anh/camera.png)
+
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
 - Chỉ hiện camera bên đang rẽ trong một ô nhỏ
@@ -49,11 +61,15 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Kèm ngày giờ và tốc độ, xem lại trên xe
 
 ### Âm thanh
+![Âm thanh](anh/am-thanh.png)
+
 - Tự dừng nhạc khi mở cửa
 - Giới hạn âm lượng lúc bật xe
 - **Bộ chỉnh âm EQ cho nhạc CarPlay, lưu nhiều kiểu, sao lưu và khôi phục**
 
 ### Giọng nói
+![Giọng nói](anh/giong-noi.png)
+
 - **Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt**
 - Hỏi Google rồi đọc câu trả lời, miễn phí
 - Đọc trả lời bằng giọng tiếng Việt, chọn giọng và kênh phát
@@ -61,6 +77,8 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Giữ nút âm lượng, chuyển bài để gọi việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2
 
 ### Ứng dụng
+![Ứng dụng](anh/ung-dung.png)
+
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
 - CarPlay không dây (thử nghiệm)
 - **Tự mở app khi bật xe**
@@ -73,6 +91,8 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Khóa màn hình cho trẻ em
 
 ### Màn hình
+![Màn hình](anh/man-hinh.png)
+
 - Giao diện sáng, tối, theo xe; màu nút theo màu xe; tiếng Việt và tiếng Anh
 - Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
 - Widget điều hòa, quạt, âm lượng, nhạc, số và tốc độ; kéo để dời, đổi cỡ, khóa vị trí
@@ -80,6 +100,8 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 - Thanh trên tự chọn icon
 
 ### Cài đặt
+![Cài đặt](anh/cai-dat.png)
+
 - Tự cập nhật từ GitHub, tự bật Wi-Fi khi mở xe
 - **Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng**
 - Sao lưu và khôi phục mọi cài đặt qua USB
@@ -124,4 +146,4 @@ Mã tín hiệu và cách gọi dịch vụ của xe dựa trên các dự án m
 Ex2-Energia (Apache-2.0), jelly-open-source (MIT), EX2ToolsIV (MIT), meu-ex2 (MIT). Biểu tượng: Material Symbols của Google (Apache-2.0).
 
 ## Giấy phép
-[MIT](LICENSE) · Dev: Thuat IT
+[MIT](LICENSE) · Dev: Thuat Ice Tea (Shuchan)
