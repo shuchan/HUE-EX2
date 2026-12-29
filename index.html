@@ -72,6 +72,23 @@
   summary::before{content:"+";color:var(--accent);font-weight:800;font-size:20px;width:16px}
   details[open] summary::before{content:"\2212"}
   details .body{padding:0 18px 16px;color:var(--muted)}
+  section{scroll-margin-top:60px}
+  .guide .body b,.calc b{color:var(--text)}
+  .guide ol,.guide ul{margin:0;padding-left:22px}
+  .guide li{margin-bottom:8px}
+  code{background:var(--chip);border-radius:5px;padding:1px 6px;font-size:.92em;overflow-wrap:anywhere}
+  pre{background:var(--chip);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+  pre code{background:none;padding:0;overflow-wrap:normal}
+  .warn{border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+  .calc{scroll-margin-top:76px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;color:var(--muted)}
+  .calc h3{margin:0;color:var(--text);font-size:16px}
+  .calc p{margin:6px 0 12px}
+  .calc label{display:block;font-size:14px;margin-bottom:4px}
+  .calc input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%;color-scheme:dark}
+  [data-theme="light"] .calc input{color-scheme:light}
+  .calc dl{display:flex;flex-wrap:wrap;gap:12px 40px;margin:14px 0}
+  .calc dt{font-size:14px}
+  .calc dd{margin:0;color:var(--text);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
   .free{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;
     font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
   footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
@@ -84,6 +101,7 @@
   <nav>
     <a href="#tinh-nang">Tính năng</a>
     <a href="#anh">Ảnh</a>
+    <a href="#cai-dat">Cài đặt</a>
     <a href="#faq">Hỏi đáp</a>
     <a href="https://github.com/shuchan/HUE-EX2">GitHub</a>
     <button class="toggle" id="themeBtn" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
@@ -97,7 +115,7 @@
     <p>Ứng dụng miễn phí cho đầu xe <b>Geely EX2</b> (IHU629G, Android 9 / Flyme Auto): điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay và nhiều hơn.</p>
     <div class="btns">
       <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải app (.apk)</a>
-      <a class="btn ghost" href="https://github.com/shuchan/HUE-EX2/blob/main/HUONG-DAN-ADB.md">Hướng dẫn cài</a>
+      <a class="btn ghost" href="#cai-dat">Hướng dẫn cài</a>
     </div>
     <p class="note">App không chính thức, không liên quan tới Geely hay nhà phân phối. Thử nghiệm trên Geely EX2 Max phần mềm 1121; xe đời khác có thể không tương thích. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh chỉ gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.</p>
   </section>
@@ -190,6 +208,69 @@
     </div>
   </section>
 
+  <section id="cai-dat">
+    <h2>Hướng dẫn cài</h2>
+    <p class="sub">Chỉ dành cho màn hình <b>IHU629G</b> chạy Flyme Auto. Xem phiên bản ở Cài đặt xe › Xe của tôi, mục cuối. Chỉ làm khi xe đỗ, ở số P. Đây là cách của cộng đồng, không phải của Geely; bạn tự chịu trách nhiệm.</p>
+
+    <details class="guide" open><summary>Cách 1: xe đã mở khóa ADB (khoảng 2 phút, cần máy tính)</summary><div class="body">
+      <ol>
+        <li><a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải HUE-EX2.apk</a> và <a href="https://developer.android.com/tools/releases/platform-tools">Android Platform Tools</a> về máy tính.</li>
+        <li>Cho xe và máy tính vào cùng một Wi-Fi. Trên xe, mở Điện thoại, nhập mã <b>Dialer Mode</b> (<a href="#ma-menu">tính mã</a>), bấm nút <b>ADB</b> một lần.</li>
+        <li>Trên máy tính, chạy hai lệnh sau. Thay <code>192.168.1.50</code> bằng IP của xe.
+<pre><code>adb connect 192.168.1.50:5555
+adb install -r HUE-EX2.apk</code></pre></li>
+        <li>Thấy <code>Success</code> là xong. Từ lần sau app tự cập nhật khi xe ở số P.</li>
+      </ol>
+      <p>Không quen gõ lệnh: dùng <a href="https://adbappcontrol.com/en/">ADB AppControl</a>, nhập IP, kết nối, chọn Install rồi chọn file APK.</p>
+    </div></details>
+
+    <details class="guide"><summary>Cách 2: xe chưa mở khóa ADB (khoảng 15 phút, dùng USB)</summary><div class="body">
+      <p class="warn"><b>Phần tự cài app của gói này chưa được thử trên xe thật.</b> Nếu app không hiện sau vài phút, làm Cách 1 một lần.</p>
+      <ol>
+        <li>Tải gói đúng phiên bản phần mềm của xe:
+          <ul>
+            <li>Xe 1111: <a href="https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1111.zip">tải gói 1111</a></li>
+            <li>Xe 1114, 1121: <a href="https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1114-1121.zip">tải gói 1114, 1121</a></li>
+          </ul></li>
+        <li>Giải nén, chép <b>nguyên thư mục</b> <code>3C6025_…</code> vào gốc USB định dạng <b>FAT32</b>. Giữ nguyên file <code>update.zip</code> bên trong, không giải nén.</li>
+        <li>Cắm USB vào xe, chờ xe nhận. <b>Tắt Bluetooth</b>.</li>
+        <li>Mở Điện thoại, nhập mã <b>Engineering Mode</b> (<a href="#ma-menu">tính mã</a>). Bấm mục <b>tô màu xanh lá</b> để cài.</li>
+        <li>Gần cuối, màn hình báo <b>"Installation aborted"</b>. Đây là chuyện bình thường. Bấm giữ nút <b>bài trước</b> trên vô lăng tới khi xe khởi động lại.</li>
+        <li>Chờ 1 tới 2 phút, HUE-EX2 hiện trong danh sách app. ADB cũng đã mở sẵn.</li>
+      </ol>
+    </div></details>
+
+    <div class="calc" id="ma-menu">
+      <h3>Tính mã mở menu ẩn</h3>
+      <p>Nhập ngày giờ <b>đang hiện trên màn hình xe</b>.</p>
+      <label for="carTime">Ngày giờ trên xe</label>
+      <input type="datetime-local" id="carTime">
+      <dl aria-live="polite">
+        <div><dt>Engineering Mode</dt><dd id="codeEng">–</dd></div>
+        <div><dt>Dialer Mode</dt><dd id="codeDial">–</dd></div>
+      </dl>
+      <p>Cách tính: <code>#*</code>, rồi tháng + 10 (Engineering) hoặc tháng + 5 (Dialer), ngày, giờ kiểu 12 giờ. Mỗi phần 2 chữ số.</p>
+    </div>
+
+    <details class="guide"><summary>Tìm IP của xe, bật lại ADB khi mất kết nối</summary><div class="body">
+      <ol>
+        <li>Nhập mã <b>Engineering Mode</b>, bấm mục <b>tô màu xanh dương</b> để vào Wi-Fi và kết nối.</li>
+        <li>Ghi lại địa chỉ IP ở cột bên trái.</li>
+        <li>Bấm Home, mở Điện thoại, nhập mã <b>Dialer Mode</b>, bấm nút <b>ADB</b> một lần.</li>
+      </ol>
+      <p>Hotspot và CarPlay không dây làm xe rời Wi-Fi, nên ADB cũng mất.</p>
+    </div></details>
+
+    <details class="guide"><summary>Gặp lỗi khi cài</summary><div class="body"><ul>
+      <li><b>Nhập mã không mở menu:</b> tính lại theo đồng hồ trên xe, không phải trên điện thoại.</li>
+      <li><b>Xe không nhận gói:</b> USB phải là FAT32, thư mục gói nằm ở gốc USB, <code>update.zip</code> còn nguyên.</li>
+      <li><b>Không <code>adb connect</code> được:</b> máy tính và xe phải cùng Wi-Fi; bấm lại nút ADB trong Dialer Mode.</li>
+      <li><b>Trả xe về như cũ:</b> Cài đặt xe › Xe của tôi › Khôi phục cài đặt gốc. Việc này xóa hết app đã cài và khóa lại ADB.</li>
+    </ul></div></details>
+
+    <p class="sub" style="margin-top:18px">Mã SHA-256 của gói và nguồn tham khảo có trong <a href="https://github.com/shuchan/HUE-EX2/blob/main/HUONG-DAN-ADB.md">bản đầy đủ trên GitHub</a>. Gói miễn phí: ai bán file này cho bạn là lừa.</p>
+  </section>
+
   <section id="faq">
     <h2>Hỏi đáp</h2>
     <p class="sub">Những câu hay gặp.</p>
@@ -197,7 +278,7 @@
     <details><summary>Cài trên điện thoại được không?</summary><div class="body">Không. App chỉ chạy trên đầu xe Geely EX2 (IHU629G, Android 9). Điện thoại không cài được.</div></details>
     <details><summary>Có ảnh hưởng bảo hành hay sửa phần mềm gốc không?</summary><div class="body">App không ghi vào phân vùng hệ thống (/system). Cài lần đầu cần bật ADB trên xe; CarPlay không dây, camera từng bên và ghi hình dùng quyền root qua ADB khi chạy. Chưa rõ hãng xử lý bảo hành thế nào, bạn tự cân nhắc. Gỡ app là xe trở lại như cũ; cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe.</div></details>
     <details><summary>An toàn khi xe đang chạy thế nào?</summary><div class="body">Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ gửi khi xe ở số P và đứng yên. Cốp, kính và rời xe luôn hỏi xác nhận trên màn hình.</div></details>
-    <details><summary>Làm sao cài đặt?</summary><div class="body">Xem <a href="https://github.com/shuchan/HUE-EX2/blob/main/HUONG-DAN-ADB.md">hướng dẫn cài</a> (có 2 cách: đã mở ADB, hoặc gói USB cho người chưa mở ADB) và tải ở <a href="https://github.com/shuchan/HUE-EX2/releases/latest">trang phát hành</a>.</div></details>
+    <details><summary>Làm sao cài đặt?</summary><div class="body">Xem <a href="#cai-dat">hướng dẫn cài</a> ngay trên trang này: Cách 1 cho xe đã mở ADB, Cách 2 dùng gói USB cho xe chưa mở ADB.</div></details>
     <details><summary>Báo lỗi, góp ý ở đâu?</summary><div class="body">Mở trang <a href="https://github.com/shuchan/HUE-EX2/issues">GitHub Issues</a>, hoặc nhắn Zalo cho tác giả (mã QR trong app: Cài đặt › Giới thiệu › Liên hệ tác giả).</div></details>
   </section>
 </main>
@@ -214,6 +295,14 @@
     try{localStorage.setItem('hue-theme',t)}catch(e){}}
   try{var s=localStorage.getItem('hue-theme');if(s)set(s)}catch(e){}
   btn.onclick=function(){set(root.getAttribute('data-theme')==='dark'?'light':'dark')};
+
+  // Mã menu ẩn: #* + (tháng + 10 hoặc + 5) + ngày + giờ kiểu 12 giờ.
+  var ct=document.getElementById('carTime');
+  function two(n){return (n<10?'0':'')+n}
+  function menuCode(v,add){var m=/^\d+-(\d+)-(\d+)T(\d+)/.exec(v);return m?'#*'+two(+m[1]+add)+m[2]+two(+m[3]%12||12):'–'}
+  function codes(){document.getElementById('codeEng').textContent=menuCode(ct.value,10);document.getElementById('codeDial').textContent=menuCode(ct.value,5)}
+  var now=new Date();ct.value=now.getFullYear()+'-'+two(now.getMonth()+1)+'-'+two(now.getDate())+'T'+two(now.getHours())+':'+two(now.getMinutes());
+  ct.oninput=codes;codes();
 
   // Phóng to ảnh: bấm ảnh mở lớn, bấm nền hoặc Esc để đóng.
   var lb=document.createElement('div');lb.id='lb';var li=document.createElement('img');lb.appendChild(li);document.body.appendChild(lb);
