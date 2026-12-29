@@ -272,25 +272,6 @@ public final class Snapshot {
         return b.length() == 0 ? "" : b.substring(0, b.length() - 2);
     }
 
-    /** Dữ liệu gửi Home Assistant; mục không đọc được là null. Không có tốc độ hay số khung. */
-    public String json() {
-        Double soc = socValue();
-        Double out = num(Signals.TEMP_OUT, 0, 220);
-        String w = windows();
-        String dr = doors();
-        Double plug = num(Signals.PLUG_FUNC, 1, Integer.MAX_VALUE);
-        Boolean plugged = plug == null || "Sạc --".equals(plug()) ? null : Boolean.valueOf(plug.intValue() != 605225490);
-        return "{\"soc\":" + js(soc, 1) + ",\"range\":" + js(num(Signals.RANGE, 0, 1000), 0)
-            + ",\"odometer\":" + js(num(Signals.ODO, 0, 2000000), 0) + ",\"outside\":" + js(out == null ? null : (out - 80) / 2, 1)
-            + ",\"aux\":" + js(div10(num(Signals.AUX_BATTERY, 80, 180)), 1)
-            + ",\"doors\":" + (NONE.equals(dr) ? null : String.valueOf(!"Đóng hết".equals(dr)))
-            + ",\"windows\":" + (NONE.equals(w) ? null : String.valueOf(!"Đóng hết".equals(w)))
-            + ",\"hood\":" + isOpen(Signals.HOOD) + ",\"trunk\":" + isOpen(Signals.TRUNK)
-            + ",\"plugged\":" + plugged + ",\"climate\":" + flag(Signals.HVAC_POWER) + "}";
-    }
-
-    private static String js(Double v, int decimals) { return v == null ? "null" : String.format(Locale.US, "%." + decimals + "f", v); }
-
     private String openWord(Signals s) {
         Double v = num(s, 0, 100);
         return v == null ? NONE : v > 0 ? "mở" : "đóng";

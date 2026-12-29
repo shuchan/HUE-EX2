@@ -95,8 +95,6 @@ public class Ex2Test {
         {"pin còn bao nhiêu","ASK_BATTERY:0"},{"kính còn mở không","ASK_OPEN:0"},{"cốp đóng chưa","ASK_OPEN:0"},{"còn mở cửa nào","ASK_OPEN:0"},{"ngoài trời bao nhiêu độ","ASK_OUTSIDE:0"}};
         for(String[] x:c) assertEquals(x[0],x[1],v(x[0])); }
     @Test public void refusesUnclearVoice(){ for(String x:new String[]{"","hôm nay ăn gì","đừng mở cốp sau","không mở kính","đặt nhiệt độ 50 độ","quạt mức 9","kính"}) assertEquals(x,"UNKNOWN:0",v(x)); }
-    @Test public void jsonAndUrl(){ Car.manager=new Real(); String j=new Snapshot(new CarSource(null).readAll()).json(); assertTrue(j,j.startsWith("{\"soc\":30.7,\"range\":124,\"odometer\":null,\"outside\":15.5,\"aux\":13.8,\"doors\":false,\"windows\":true,\"hood\":false,\"trunk\":false,\"plugged\":false,\"climate\":true}"));
-        assertEquals("https://ha.thuattn.com",HomeLink.clean(" https://ha.thuattn.com/ ")); for(String b:new String[]{"http://ha.thuattn.com","ha.thuattn.com","https://a b","https://x.com/path"}) assertNull(HomeLink.clean(b)); }
     @Test public void backupRoundTrip(){ Sound a=Sound.preset(1),b=Sound.preset(2); String t=Backup.write(a,new Sound[]{null,b,null},Route.ALL_SESSIONS); Map<String,Sound> m=Backup.read(t.replace("\n","\r\n"));
         assertEquals(a.encode(),m.get("now").encode()); assertEquals(b.encode(),m.get("slot1").encode()); assertFalse(m.containsKey("slot0")); assertEquals(Route.ALL_SESSIONS,Backup.route(t)); assertNull(Backup.read("")); assertNull(Backup.read(t+"slot2=1,2")); }
     @Test public void wheelGestures(){ WheelTap t=new WheelTap(); WheelTap.Gesture N=WheelTap.Gesture.NONE;

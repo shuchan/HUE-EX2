@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Chỉ chạy khi bật "Nhớ chế độ", "Camera khi vào D", EQ, Home Assistant hoặc nút mic trên vô lăng.
+ * Chỉ chạy khi bật "Nhớ chế độ", "Camera khi vào D", EQ hoặc nút mic trên vô lăng.
  * Nhớ chế độ: đặt lại đúng một lần sau khi đầu xe khởi động hoặc thức dậy, trong 2 phút đầu, chỉ khi còn ở P.
  */
 public final class BackgroundService extends Service {
@@ -43,8 +43,7 @@ public final class BackgroundService extends Service {
     private SoundEngine engine;
     private CarEq carEq;
     private CarSound carSound;
-    private HomeLink home;
-    private CarSource homeSource;
+    private CarSource netSource;
     private WheelMic wheel;
     private Habits habits;
     private final Handler ui = new Handler(android.os.Looper.getMainLooper());
@@ -62,16 +61,6 @@ public final class BackgroundService extends Service {
     private final TurnTrigger turn = new TurnTrigger();
     private int capTries;
 
-    private final Runnable report = new Runnable() {
-        @Override public void run() {
-            if (!home.on()) return;
-            Map<Signals, Reading> m = homeSource.readAll();
-            if (new Snapshot(m).socValue() != null) {
-                home.update(new Snapshot(m), SystemClock.elapsedRealtime(), now().substring(11));
-            }
-            network.postDelayed(this, 20000);
-        }
-    };
     private HandlerThread netThread;
     private Handler network;
 
@@ -169,7 +158,7 @@ public final class BackgroundService extends Service {
                 if (waiting == null) return;
             }
             Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
-            for (Signals s : new Signals[]{Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL}) m.put(s, homeSource.read(s));
+            for (Signals s : new Signals[]{Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL}) m.put(s, netSource.read(s));
             if (!new Snapshot(m).parked()) {
                 note("Có bản " + waiting.version + ", chờ xe về số P để cài");
                 network.postDelayed(this, 5 * 60000);
@@ -259,7 +248,7 @@ public final class BackgroundService extends Service {
             c.stopService(i);
             return;
         }
-        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.recircStart() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new HomeLink(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
+        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.recircStart() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -288,11 +277,10 @@ public final class BackgroundService extends Service {
         thread = new HandlerThread("background");
         thread.start();
         worker = new Handler(thread.getLooper());
-        home = new HomeLink(this);
         updater = new Updater(this);
-        homeSource = new CarSource(getApplicationContext());
+        netSource = new CarSource(getApplicationContext());
         // Mạng chậm không được làm trễ việc theo dõi số và camera.
-        netThread = new HandlerThread("home");
+        netThread = new HandlerThread("mang");
         netThread.start();
         network = new Handler(netThread.getLooper());
         Ui.theme(this);
@@ -337,8 +325,6 @@ public final class BackgroundService extends Service {
         worker.post(watch);
         worker.removeCallbacks(equalize);
         worker.post(equalize);
-        network.removeCallbacks(report);
-        network.post(report);
         wheel.sync();
         widget.sync();
         cards.sync();
@@ -776,7 +762,7 @@ public final class BackgroundService extends Service {
         side.hide();
         network.removeCallbacksAndMessages(null);
         network.post(new Runnable() {
-            @Override public void run() { homeSource.close(); }
+            @Override public void run() { netSource.close(); }
         });
         netThread.quitSafely();
         worker.post(new Runnable() {

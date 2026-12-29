@@ -18,7 +18,6 @@ import java.util.UUID;
 final class Keep {
     static final String FILE = "hue-ex2-cai-dat.txt";
     private static final String HEADER = "HUE-EX2 cai dat 1";
-    /** Không có "ha": file đó chứa mã bí mật của Home Assistant. */
     private static final String[] FILES = {"nho", "giao-dien", "ghi-hinh", "camera-ben", "am", "doc", "volang", "cap-nhat"};
     /** "am/before" là EQ gốc của xe, không được chép. Các khóa còn lại chỉ đúng với lần cài này. */
     private static final String[] SKIP = {"am/before", "nho/splitBoot", "nho/shot"};

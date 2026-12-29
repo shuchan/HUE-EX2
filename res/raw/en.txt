@@ -858,3 +858,7 @@ Tải thẳng từ trang GitHub chính thức của app. HUE-EX2 kiểm tra ch�
 Đang tải = Downloading
 Tất cả tính năng = All features
 Danh sách đầy đủ. Chữ đậm là tính năng mà app khác cho EX2 thu phí. = The full list. Bold items are paid features in another EX2 app.
+Liên hệ tác giả = Contact the author
+Quét mã Zalo để báo lỗi hoặc hỏi về app. = Scan the Zalo code to report a bug or ask about the app.
+Quét mã Zalo để báo lỗi hoặc hỏi về app = Scan the Zalo code to report a bug or ask about the app
+Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues. = Message Zalo above, or tap Save log and send it with a description at github.com/shuchan/HUE-EX2/issues.

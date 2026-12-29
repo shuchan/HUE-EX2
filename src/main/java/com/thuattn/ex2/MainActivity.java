@@ -2496,6 +2496,28 @@ public final class MainActivity extends Activity {
         d.getWindow().setLayout(dp(900), -2);
     }
 
+    private void zalo() {
+        ImageView qr = new ImageView(this);
+        qr.setImageResource(getResources().getIdentifier("zalo_qr", "drawable", getPackageName()));
+        qr.setAdjustViewBounds(true);
+        LinearLayout c = panel();
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.setPadding(dp(40), dp(32), dp(40), dp(32));
+        c.addView(text("Quét mã Zalo để báo lỗi hoặc hỏi về app", 26, Ui.TEXT, true));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, dp(620));
+        p.topMargin = dp(20);
+        c.addView(qr, p);
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(c);
+        d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        c.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        d.show();
+        d.getWindow().setLayout(dp(760), -2);
+    }
+
     private View maintenancePage() {
         return form(6, 1)
             .action("Chế độ xưởng", "Trước khi đưa xe đi bảo dưỡng: ẩn biểu tượng HUE-EX2, dừng mọi việc chạy nền, lớp nổi, ghi hình và trả EQ gốc cho xe. Cài đặt của bạn vẫn được giữ.", label("Kích hoạt"), new Runnable() {
@@ -2545,7 +2567,7 @@ public final class MainActivity extends Activity {
             .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
                 @Override public void run() { saveLog(); }
             })
-            .action("Dev", "App miễn phí, viết cho xe của vợ, không thương mại hóa.", label("Thuat IT"), new Runnable() {
+            .action("Dev", "App miễn phí, viết cho xe của vợ, không thương mại hóa.", label("Thuat Ice Tea (Shuchan)"), new Runnable() {
                 @Override public void run() { }
             })
             .action("Lưu ý khi dùng", "Xe đã thử, trách nhiệm, giới hạn an toàn, cách gỡ khi không hợp với xe.", label("Xem"), new Runnable() {
@@ -2563,10 +2585,13 @@ public final class MainActivity extends Activity {
             .action("Ủng hộ tác giả", "App miễn phí. Nếu thấy hữu ích, bạn có thể mời tác giả ly cà phê.", label("Mã QR"), new Runnable() {
                 @Override public void run() { donate(); }
             })
-            .info("Báo lỗi, góp ý", "Bấm Lưu nhật ký ở trên rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
+            .action("Liên hệ tác giả", "Quét mã Zalo để báo lỗi hoặc hỏi về app.", label("Zalo"), new Runnable() {
+                @Override public void run() { zalo(); }
+            })
+            .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 47;
+    static final int VERSION = 48;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
