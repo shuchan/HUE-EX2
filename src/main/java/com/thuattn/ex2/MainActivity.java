@@ -61,8 +61,6 @@ public final class MainActivity extends Activity {
     private Pager pager;
     private SoundPage sound;
     private final List<FormPage> forms = new ArrayList<FormPage>();
-    private static final int[] VENTS = {1, 3, 2, 6, 4};
-    private static final String[] VENT_NAMES = {"Mặt", "Mặt chân", "Chân", "Chân kính", "Kính lái"};
     private static final Commands.Kind[] SIDES = {Commands.Kind.WINDOW_FL, Commands.Kind.WINDOW_FR, Commands.Kind.WINDOW_RL, Commands.Kind.WINDOW_RR};
     private static final String[] SIDE_NAMES = {"Trước trái", "Trước phải", "Sau trái", "Sau phải"};
     private final List<Button[]> copies = new ArrayList<Button[]>();
@@ -71,10 +69,7 @@ public final class MainActivity extends Activity {
     private TextView lightLevel;
     /** Số nửa giờ, theo thứ tự trong hộp chọn. */
     private static final int[] LINGERS = {0, 1, 2, 4, 6, 8, 12, 16};
-    private final Button[] vents = new Button[5];
-    private final Button[] sides = new Button[8];
-    private final TextView[] sideLevels = new TextView[4];
-    private Button openAll, autoHold, wireless, defrostFront, defrostRear;
+    private Button autoHold, wireless, defrostFront;
     private Ui.Bar bar;
     private CarView carView;
     private WheelStore wheel;
@@ -108,12 +103,12 @@ public final class MainActivity extends Activity {
     private Commands commands;
     /** Nút gốc ẩn, phím tắt Trang chủ làm theo nó. */
     private Button carWifi;
-    private Button power, ac, recirc, tempDown, tempUp, fanDown, fanUp;
+    private Button ac;
     private final Button[] drive = new Button[3];
     private final Button[] regen = new Button[3];
-    private TextView temp, fan, result;
+    private TextView result;
     private Snapshot last;
-    private Button hood, trunk, vent, closeAll, leave, pairOpen, pairPick, pairClose;
+    private Button hood, trunk, closeAll, leave, pairOpen, pairPick, pairClose;
     private Memory memory;
     private boolean busy;
     private int ticks;
@@ -388,7 +383,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Menu chuyển sang hàng dọc bên trái, bỏ vuốt ngang để khỏi đổi trang nhầm. Điều hòa có làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa và tự luân phiên hướng gió. Báo khi sạc đủ. Đèn viền theo đèn pha, âm báo khóa xe (thử nghiệm). Thanh trên có giờ to kèm ngày, tên điện thoại đang nối; phần trăm pin đổi màu theo mức.";
+    private static final String NEWS = "Trang Điều hòa và Cửa và kính gọn lại: bỏ các nút cơ bản đã có sẵn trên xe, chỉ giữ phần tự động. Kính, cốp, điều hòa vẫn dùng được ở Trang chủ, thanh dưới và bằng giọng nói.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1547,45 +1542,12 @@ public final class MainActivity extends Activity {
     }
 
     private void climateRows(FormPage f) {
-        LinearLayout a = new LinearLayout(this);
-        power = control(a, "Điều hòa");
-        ac = control(a, "A/C");
-        recirc = control(a, "Gió trong");
-        LinearLayout b = new LinearLayout(this);
-        b.setGravity(Gravity.CENTER_VERTICAL);
-        b.addView(text("Nhiệt độ", 26, Ui.TEXT, false), new LinearLayout.LayoutParams(dp(220), -2));
-        tempDown = control(b, "−");
-        temp = readout(b);
-        tempUp = control(b, "+");
-        LinearLayout c = new LinearLayout(this);
-        c.setGravity(Gravity.CENTER_VERTICAL);
-        c.addView(text("Quạt gió", 26, Ui.TEXT, false), new LinearLayout.LayoutParams(dp(220), -2));
-        fanDown = control(c, "−");
-        fan = readout(c);
-        fanUp = control(c, "+");
-        for (Button x : new Button[]{tempDown, tempUp, fanDown, fanUp}) x.setTextSize(34);
-        flip(power, Commands.Kind.POWER);
+        // Không nằm trên trang: chỉ để phím tắt ở Trang chủ bấm hộ.
+        ac = button("A/C");
+        defrostFront = button("Sấy kính trước");
         flip(ac, Commands.Kind.AC);
-        flip(recirc, Commands.Kind.RECIRC);
-        step(tempDown, Commands.Kind.TEMP, -1);
-        step(tempUp, Commands.Kind.TEMP, 1);
-        step(fanDown, Commands.Kind.FAN, -1);
-        step(fanUp, Commands.Kind.FAN, 1);
-        LinearLayout d = new LinearLayout(this);
-        for (int i = 0; i < vents.length; i++) {
-            vents[i] = control(d, VENT_NAMES[i]);
-            vents[i].setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    for (int n = 0; n < vents.length; n++) if (vents[n] == v) send(Commands.Kind.VENT, VENTS[n]);
-                }
-            });
-        }
-        LinearLayout e = new LinearLayout(this);
-        defrostFront = control(e, "Sấy kính trước");
-        defrostRear = control(e, "Sấy kính sau");
         flip(defrostFront, Commands.Kind.FRONT_DEFROST);
-        flip(defrostRear, Commands.Kind.REAR_DEFROST);
-        f.custom(a).custom(b).custom(c).custom(d).custom(e)
+        f
             .toggle("Lấy gió ngoài khi mở kính", "Đóng hết kính thì trả lại gió trong.", new Setting() {
                 @Override public boolean get() { return memory.fresh(); }
                 @Override void save(boolean v) { memory.fresh(v); }
@@ -1647,44 +1609,20 @@ public final class MainActivity extends Activity {
     }
 
     private void doorRows(FormPage f) {
-        LinearLayout a = new LinearLayout(this);
-        hood = control(a, "Mở cốp trước");
-        trunk = control(a, "Mở cốp sau");
-        LinearLayout b = new LinearLayout(this);
-        openAll = control(b, "Hạ bốn kính");
-        vent = control(b, "Hé bốn kính");
-        closeAll = control(b, "Đóng bốn kính");
-        LinearLayout each = column();
-        for (int row = 0; row < 2; row++) {
-            LinearLayout line = new LinearLayout(this);
-            line.setGravity(Gravity.CENTER_VERTICAL);
-            for (int i = row * 2; i < row * 2 + 2; i++) {
-                sideLevels[i] = text(SIDE_NAMES[i], 22, Ui.TEXT, false);
-                sideLevels[i].setPadding(dp(12), 0, 0, 0);
-                line.addView(sideLevels[i], new LinearLayout.LayoutParams(dp(240), -2));
-                sides[i * 2] = control(line, "Hạ");
-                sides[i * 2 + 1] = control(line, "Đóng");
-                window(sides[i * 2], SIDES[i], 100);
-                window(sides[i * 2 + 1], SIDES[i], 0);
-            }
-            each.addView(line);
-        }
+        // Không nằm trên trang: hình xe, nút ở Trang chủ và giọng nói bấm hộ.
+        hood = button("Mở cốp trước");
+        trunk = button("Mở cốp sau");
+        closeAll = button("Đóng hết kính");
         LinearLayout c = new LinearLayout(this);
         leave = control(c, "Rời xe: đóng kính, tắt điều hòa, dừng nhạc");
         ask(hood, "Mở cốp trước?", "Cốp trước phải đóng lại bằng tay.", "Mở", run(Commands.Kind.HOOD, 1));
         ask(trunk, "Mở cốp sau?", "Kiểm tra phía sau xe không có người và đủ khoảng trống.", "Mở", run(Commands.Kind.TRUNK, 1));
-        window(openAll, Commands.Kind.WINDOWS, 100);
-        window(vent, Commands.Kind.WINDOWS, 10);
         window(closeAll, Commands.Kind.WINDOWS, 0);
         ask(leave, "Rời xe?", "Đóng cả bốn kính, tắt điều hòa và dừng nhạc. " + PINCH
             + " Không để người hay thú nuôi lại trong xe. Nút này không khóa cửa.", "Rời xe", new Runnable() {
                 @Override public void run() { leaveCar(); }
             });
-        f.note(new FormPage.Label() {
-            @Override public String get() {
-                return last == null ? "" : "Cửa: " + last.doors() + " · Kính: " + last.windows() + " · " + last.trunks();
-            }
-        }).custom(a).custom(b).custom(each).custom(c)
+        f.custom(c)
             .toggle("Mở cửa tự hé kính", "Mở cửa nào thì hé kính cửa đó để đóng cửa nhẹ hơn, đóng cửa xong 2 giây thì tự kéo kính lên. Chỉ khi xe ở số P và đứng yên. Không hỏi xác nhận: cẩn thận tay khi kính kéo lên.", new Setting() {
                 @Override public boolean get() { return memory.doorVent(); }
                 @Override void save(boolean v) { memory.doorVent(v); }
@@ -2647,7 +2585,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 49;
+    static final int VERSION = 50;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -3207,18 +3145,6 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void step(Button b, final Commands.Kind kind, final int delta) {
-        b.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                if (last == null) return;
-                Double now = kind == Commands.Kind.TEMP ? last.tempValue() : last.fanValue();
-                if (now == null) return;
-                int next = (int) Math.round(now) + delta;
-                if (Commands.valid(kind, next)) send(kind, next);
-            }
-        });
-    }
-
     /** Cảnh điều hòa một chạm: bật nguồn, A/C, hướng gió, nhiệt độ và quạt trong một lượt. Dùng được cả khi xe chạy. */
     private void scene(final String name, final String done, final boolean ac, final int vent, final int temp, final int fan) {
         perform("CANH " + name, name + "…", new Job() {
@@ -3296,41 +3222,19 @@ public final class MainActivity extends Activity {
         if (last == null) return;
         boolean ready = !busy && last.parked();
         boolean on = Boolean.TRUE.equals(last.flag(Signals.HVAC_POWER));
-        paint(power, last.flag(Signals.HVAC_POWER), !busy);
         paint(ac, last.flag(Signals.HVAC_AC), !busy && on);
-        paint(recirc, last.flag(Signals.HVAC_RECIRC), !busy && on);
-        boolean t = !busy && on && last.tempValue() != null;
-        boolean f = !busy && on && last.fanValue() != null;
         paint(hood, last.isOpen(Signals.HOOD), ready && Boolean.FALSE.equals(last.isOpen(Signals.HOOD)));
         paint(trunk, last.isOpen(Signals.TRUNK), ready && Boolean.FALSE.equals(last.isOpen(Signals.TRUNK)));
-        paint(vent, false, ready);
         paint(closeAll, false, ready);
         paint(leave, false, ready);
         paint(pairOpen, false, !busy);
         paint(pairPick, false, !busy);
         paint(pairClose, false, !busy && pairActive);
-        paint(tempDown, false, t);
-        paint(tempUp, false, t);
-        paint(fanDown, false, f);
-        paint(fanUp, false, f);
-        set(temp, last.setpoint());
-        set(fan, last.fan());
         for (int i = 0; i < 3; i++) {
             paint(drive[i], Commands.DRIVE_NAMES[i].equals(last.driveMode()), ready && !Snapshot.NONE.equals(last.driveMode()));
             paint(regen[i], Commands.REGEN_NAMES[i].equals(last.regen()), ready && !Snapshot.NONE.equals(last.regen()));
         }
-        paint(openAll, false, ready);
-        for (int i = 0; i < SIDES.length; i++) {
-            Double level = last.windowValue(SIDES[i].check);
-            paint(sides[i * 2], false, ready && level != null);
-            paint(sides[i * 2 + 1], false, ready && level != null);
-            set(sideLevels[i], SIDE_NAMES[i] + (level == null ? " --" : " " + Math.round(level) + "%"));
-        }
-        for (int i = 0; i < VENTS.length; i++) {
-            paint(vents[i], last.vent() != null && last.vent() == VENTS[i], !busy && on && last.vent() != null);
-        }
         paint(defrostFront, last.flag(Signals.DEFROST_FRONT), !busy);
-        paint(defrostRear, last.flag(Signals.DEFROST_REAR), !busy);
         paint(autoHold, last.autoHold(), ready);
         paint(wireless, last.wireless(), !busy);
         paint(carWifi, memory.wireless(), !busy);
@@ -3365,16 +3269,6 @@ public final class MainActivity extends Activity {
         p.setMargins(dp(5), dp(6), dp(5), dp(6));
         line.addView(b, p);
         return b;
-    }
-
-    private TextView readout(LinearLayout line) { return readout(line, 260); }
-
-    private TextView readout(LinearLayout line, int width) {
-        TextView t = text(Snapshot.NONE, 38, Ui.TEXT, true);
-        t.setGravity(Gravity.CENTER);
-        t.setSingleLine();
-        line.addView(t, new LinearLayout.LayoutParams(dp(width), -2));
-        return t;
     }
 
     private void show(Snapshot s, String state, String table) {

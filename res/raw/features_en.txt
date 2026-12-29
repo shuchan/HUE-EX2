@@ -13,8 +13,7 @@
 - Alert when charged to 70, 80, 90 or 100%
 # Climate
 * Climate starts by itself when you get in, with separate hot and cold weather settings
-- Temperature, fan, air direction
-- Front and rear defrost
+- Temperature, fan, defrost by voice, bottom bar or widgets; airflow on the bottom bar or widgets
 - Switches to recirculation when the car starts
 - Keeps recirculation on when the car changes it
 - Fresh air when windows open
@@ -22,8 +21,8 @@
 - Auto-cycle airflow
 # Doors and windows
 - Window cracks open with its door, closes 2 seconds after the door shuts
-- Lower, crack or close all windows; lower or close each one
-- Open the front and rear trunk
+- Lower, crack or close windows by voice; Close all button on Home
+- Open the hood or trunk: tap the car on Home, or ask by voice
 - One-tap leave
 - Lock chime on or off (experimental)
 # Cameras

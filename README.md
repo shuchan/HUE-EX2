@@ -1,4 +1,4 @@
-# HUE-EX2 0.23.3
+# HUE-EX2 0.23.4
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
@@ -14,7 +14,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Trang chủ | Số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài · Đóng hết kính · **Phím tắt tự chọn, thêm được app** |
 | Chế độ lái và an toàn | Eco/Comfort/Sport, phanh tái sinh, nhớ chế độ · Tắt/bật AEB, AVAS · Auto Hold, sạc không dây |
 | Điều hòa | **Tự bật khi lên xe, mức nóng/lạnh riêng** · Làm lạnh nhanh, mát dịu, làm nóng nhanh · Tự luân phiên hướng gió · Sấy kính, giữ gió trong |
-| Cửa và kính | Mở cửa tự hé kính · Từng kính hoặc cả bốn · Cốp trước/sau · Âm báo khóa xe |
+| Cửa và kính | Mở cửa tự hé kính · Kính, cốp bằng giọng nói hoặc Trang chủ · Âm báo khóa xe |
 | Camera | Tự mở 360 khi vào D, khi xi nhan · Camera bên khi rẽ · Mở bằng giọng nói, nút vô lăng |
 | Ghi hình | **Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ** |
 | Âm thanh | Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · **EQ cho CarPlay, lưu nhiều kiểu** |
@@ -24,7 +24,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
 ## Tính năng
-Ảnh chụp trực tiếp trên xe, đêm 28/12/2026. Từ bản 0.23.3, menu chuyển sang hàng dọc bên trái.
+Ảnh chụp trực tiếp trên xe, đêm 28/12/2026. Từ bản 0.23.3, menu chuyển sang hàng dọc bên trái; từ bản 0.23.4, trang Điều hòa và Cửa và kính bỏ các nút cơ bản nên khác ảnh.
 
 ### Trang chủ
 ![Trang chủ](anh/trang-chu.png)
@@ -49,8 +49,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Điều hòa](anh/dieu-hoa.png)
 
 - **Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh**
-- Chỉnh nhiệt độ, quạt, hướng gió
-- Sấy kính trước và sau
+- Nhiệt độ, quạt, sấy kính bằng giọng nói, thanh dưới hoặc widget; hướng gió ở thanh dưới hoặc widget
 - Tự chuyển gió trong khi khởi động xe
 - Giữ gió trong, tự bật lại khi xe chuyển sang gió ngoài
 - Tự lấy gió ngoài khi mở kính
@@ -61,8 +60,8 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Cửa và kính](anh/cua-kinh.png)
 
 - Mở cửa tự hé kính cho nhẹ cửa, đóng cửa xong 2 giây tự kéo lên
-- Hạ, hé hoặc đóng cả bốn kính; hạ hoặc đóng từng kính
-- Mở cốp trước, cốp sau
+- Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
+- Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
 - Bật, tắt âm báo khi khóa xe (thử nghiệm)
 
