@@ -5,8 +5,6 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). V
 > App không chính thức, không liên quan tới Geely hay nhà phân phối. Được viết và thử nghiệm trên Geely EX2 Max, phần mềm đầu xe 1121; xe đời khác có thể không tương thích. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.
 
 ## Tính năng
-**Chữ đậm** là tính năng mà một app khác cho EX2 xếp vào gói trả phí, theo trang giới thiệu công khai của họ xem ngày 29/12/2026. Ở HUE-EX2 mọi tính năng đều miễn phí. Tính năng tương đương, không giống hệt.
-
 ### Trang chủ
 - Số P R N D, tốc độ, pin, quãng đường còn đi được, nhiệt độ ngoài, ắc quy 12V
 - Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp sau để mở
