@@ -2,6 +2,8 @@
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
+**App miễn phí. Nếu bạn phải trả tiền để có app, bạn đã bị lừa.** Bản chính thức chỉ có tại [trang phát hành này](https://github.com/shuchan/HUE-EX2/releases/latest), mã SHA-256 của file APK ghi trong từng bản.
+
 > App không chính thức, không liên quan tới Geely hay nhà phân phối. Được viết và thử nghiệm trên Geely EX2 Max, phần mềm đầu xe 1121; xe đời khác có thể không tương thích. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.
 
 ## Bảng tính năng
@@ -168,4 +170,6 @@ Mã tín hiệu và cách gọi dịch vụ của xe dựa trên các dự án m
 Ex2-Energia (Apache-2.0), jelly-open-source (MIT), EX2ToolsIV (MIT), meu-ex2 (MIT). Biểu tượng: Material Symbols của Google (Apache-2.0).
 
 ## Giấy phép
-[MIT](LICENSE) · Dev: Thuat Ice Tea (Shuchan)
+[PolyForm Noncommercial 1.0.0](LICENSE): được dùng, sửa và chia sẻ miễn phí, phải giữ ghi nguồn; **không được bán app, không được dùng app hay mã nguồn để kiếm tiền**, kể cả thu tiền cài app. Các bản tới 0.23.3 theo giấy phép MIT.
+
+Dev: Thuat Ice Tea (Shuchan)

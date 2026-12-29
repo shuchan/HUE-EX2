@@ -2623,7 +2623,7 @@ public final class MainActivity extends Activity {
             .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
                 @Override public void run() { saveLog(); }
             })
-            .action("Dev", "App miễn phí, viết cho xe của vợ, không thương mại hóa.", label("Thuat Ice Tea (Shuchan)"), new Runnable() {
+            .action("Dev", "App miễn phí. Nếu bạn phải trả tiền để có app, bạn đã bị lừa. Bản chính thức chỉ có tại github.com/shuchan/HUE-EX2.", label("Thuat Ice Tea (Shuchan)"), new Runnable() {
                 @Override public void run() { }
             })
             .action("Lưu ý khi dùng", "Xe đã thử, trách nhiệm, giới hạn an toàn, cách gỡ khi không hợp với xe.", label("Xem"), new Runnable() {
