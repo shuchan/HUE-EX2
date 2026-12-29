@@ -27,15 +27,18 @@ import java.util.concurrent.TimeUnit;
  * Mọi hàm chạy trên luồng nền.
  */
 final class WirelessCarPlay {
-    static final String NO_PHONE = "Chưa thấy iPhone nối Bluetooth với xe. Nối Bluetooth trước rồi bấm lại";
+    static final String NO_PHONE = "Hotspot đã bật nhưng chưa thấy iPhone nối Bluetooth với xe. Nối Bluetooth rồi bấm lại";
     static final String TRYING = "Đang nối CarPlay không dây. Nếu iPhone hỏi thì bấm đồng ý";
     static final String READY = "CarPlay đang chạy rồi";
-    static final String OFF = "Đã tắt CarPlay không dây";
+    static final String OFF = "Đã tắt CarPlay không dây và Hotspot, đã bật Wi-Fi";
 
     private static final String SERVICE = "com.njda.carplay.connection.IConnectionManager";
     private static final int FEATURE_CONFIG = 3, UPDATED = 6, WIRELESS = 2;
     private static final String SESSION = "com.njda.carplay.session.ISessionManager";
     private static final int WAKEUP = 40;
+    private static final String PLATFORM = "com.njda.carplay.platform.adapter.";
+    private static final String INPUT = "com.njda.adapter.common.input.IInputManager";
+    private static final int STOP_MEDIA = 8;
 
     private WirelessCarPlay() { }
 
@@ -43,33 +46,43 @@ final class WirelessCarPlay {
     static String connect(Context c) {
         String error = feature(c, true);
         if (error != null) return error;
-        if (Phone.look(c).connected) return READY;
-        bluetoothOn();
-        String address = iphone();
-        for (int i = 0; i < 20 && address == null; i++) {
-            SystemClock.sleep(1000);
-            address = iphone();
-        }
-        if (address == null) return NO_PHONE;
+        // Bật CarPlay không dây là phát Hotspot ngay, không đợi iPhone nối Bluetooth.
+        keepUntil = SystemClock.elapsedRealtime() + 90000;
         if (!hotspot(c)) {
             error = openHotspot(c);
             if (error != null) return error;
+            // Người dùng tắt đúng lúc Hotspot đang bật lên.
+            if (!wanted(c)) return off(c);
             watch(c);
         }
+        if (Phone.look(c).connected) return READY;
+        bluetoothOn();
+        String address = iphone();
+        for (int i = 0; i < 20 && address == null && wanted(c); i++) {
+            SystemClock.sleep(1000);
+            address = iphone();
+        }
+        if (!wanted(c)) return off(c);
+        if (address == null) return NO_PHONE;
+        keepUntil = SystemClock.elapsedRealtime() + 90000;
         error = bridge();
         if (error != null) return error;
         // Sau mỗi lần ngắt, app gốc cấm iPhone nối lại tới khi xe thức dậy lần sau; báo thức dậy là gỡ cấm.
-        error = call(c, "session.SessionService", SESSION, new int[][]{{WAKEUP}});
+        error = call(c, Phone.CARPLAY, PLATFORM + "session.SessionService", SESSION, new int[][]{{WAKEUP}});
         if (error != null) return error;
         ask(c, "connect_carplay", address);
         return TRYING;
     }
 
+    private static boolean wanted(Context c) { return new Memory(c).wireless(); }
+
+    /** Tắt CarPlay không dây thì luôn tắt Hotspot và bật lại Wi-Fi, kể cả khi app gốc báo lỗi. */
     static String off(Context c) {
         String address = iphone();
         if (address != null) ask(c, "disconnect_carplay", address);
         String error = feature(c, false);
-        if (error == null && hotspot(c)) error = closeHotspot(c);
+        String net = closeHotspot(c);
+        if (error == null) error = net;
         bluetoothOn();
         return error == null ? OFF : error;
     }
@@ -100,13 +113,21 @@ final class WirelessCarPlay {
         return null;
     }
 
+    /**
+     * Dừng nhạc của điện thoại đang chiếu, có dây hay không dây. App nối của hãng bỏ qua phím PAUSE, chỉ nhận phím phát/dừng
+     * (có thể bật nhạc đang tắt), nên gửi thẳng lệnh dừng: nhấn rồi thả. Điện thoại không phát thì app gốc tự bỏ qua. null nếu xong.
+     */
+    static String stopMusic(Context c) {
+        return call(c, "com.njda.adapter", "com.njda.adapter.manager.input.InputService", INPUT, new int[][]{{STOP_MEDIA, 1}, {STOP_MEDIA, 0}});
+    }
+
     /** null nếu xong. */
     private static String feature(Context c, boolean on) {
-        return call(c, "connection.ConnectionService", SERVICE, new int[][]{{FEATURE_CONFIG, WIRELESS, on ? 1 : 0}, {UPDATED}});
+        return call(c, Phone.CARPLAY, PLATFORM + "connection.ConnectionService", SERVICE, new int[][]{{FEATURE_CONFIG, WIRELESS, on ? 1 : 0}, {UPDATED}});
     }
 
     /** Mỗi lệnh gồm mã rồi tới các tham số. null nếu xong. */
-    private static String call(Context c, String service, String token, int[][] orders) {
+    private static String call(Context c, String pkg, String service, String token, int[][] orders) {
         final CountDownLatch ready = new CountDownLatch(1);
         final IBinder[] got = new IBinder[1];
         ServiceConnection link = new ServiceConnection() {
@@ -116,7 +137,7 @@ final class WirelessCarPlay {
             }
             @Override public void onServiceDisconnected(ComponentName n) { }
         };
-        Intent i = new Intent().setClassName(Phone.CARPLAY, "com.njda.carplay.platform.adapter." + service);
+        Intent i = new Intent().setClassName(pkg, service);
         try {
             if (!c.bindService(i, link, Context.BIND_AUTO_CREATE)) return "Không thấy app CarPlay gốc của xe";
             if (!ready.await(5, TimeUnit.SECONDS)) return "App CarPlay gốc không trả lời";
@@ -209,11 +230,14 @@ final class WirelessCarPlay {
         }
     }
 
-    /** Không có điện thoại nào vào Hotspot thì trả xe về Wi-Fi cũ. */
+    /** Mỗi lần thử nối lại gia hạn, để Hotspot không tắt bật liên tục giữa các lần thử. */
+    private static volatile long keepUntil;
+
+    /** Không có điện thoại nào vào Hotspot trong 90 giây sau lần thử cuối thì trả xe về Wi-Fi cũ. */
     private static void watch(final Context c) {
         new Thread("carplay-hotspot") {
             @Override public void run() {
-                SystemClock.sleep(90000);
+                for (long left; (left = keepUntil - SystemClock.elapsedRealtime()) > 0; ) SystemClock.sleep(left);
                 if (!hotspot(c) || joined() || Phone.look(c).connected) return;
                 Log.w("HueEx2", "Không có điện thoại vào Hotspot, tắt Hotspot: " + closeHotspot(c));
             }
@@ -261,7 +285,8 @@ final class WirelessCarPlay {
     @SuppressWarnings("deprecation")
     private static String closeHotspot(Context c) {
         try {
-            ConnectivityManager.class.getMethod("stopTethering", int.class).invoke(c.getSystemService(Context.CONNECTIVITY_SERVICE), 0);
+            // 11 là đã tắt; đang bật dở (12) cũng phải tắt.
+            if (state(c) != 11) ConnectivityManager.class.getMethod("stopTethering", int.class).invoke(c.getSystemService(Context.CONNECTIVITY_SERVICE), 0);
             for (int i = 0; i < 10 && state(c) != 11; i++) SystemClock.sleep(500);
             wifi(c).setWifiEnabled(true);
             return null;

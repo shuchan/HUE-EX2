@@ -380,7 +380,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Sửa lỗi camera 360 không tự đóng. Menu gọn hơn, từ 26 còn 20 trang. Giọng nói nhanh hơn: câu không phải lệnh xe thì hỏi Google và đọc câu trả lời, gọi tên app thì mở app. Trang chủ có đèn viền, chờ khi rời xe, độ sáng. Tự lấy gió trong khi khởi động xe. Cài đủ app Google và giọng đọc ở Ứng dụng › Quản lý app. App nhẹ và mượt hơn.";
+    private static final String NEWS = "Bật CarPlay không dây là xe phát Hotspot ngay; tắt thì tắt Hotspot và bật lại Wi-Fi. Mở cửa dừng được nhạc đang phát qua CarPlay.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1830,7 +1830,7 @@ public final class MainActivity extends Activity {
                 @Override public void run() { restartPhone(pkg); }
             });
         }
-        return f.toggle("CarPlay không dây", "Thử nghiệm. Xe tự phát Hotspot cho iPhone và rời Wi-Fi đang nối; muốn dùng cả hai thì bật lại Wi-Fi sau khi CarPlay hiện lên. Bật sẵn, tự nối mỗi lần bật xe.", new Setting() {
+        return f.toggle("CarPlay không dây", "Thử nghiệm. Bật thì xe phát Hotspot cho iPhone và rời Wi-Fi đang nối. Tắt thì xe tắt Hotspot và bật lại Wi-Fi. Bật sẵn, tự nối mỗi lần bật xe.", new Setting() {
             @Override public boolean get() { return memory.wireless(); }
             @Override void save(boolean v) { wireless(v); }
         })
@@ -2263,11 +2263,23 @@ public final class MainActivity extends Activity {
     }
 
     private void wireless(final boolean v) {
-        if (busy) return;
         memory.wireless(v);
-        perform("CARPLAY KHÔNG DÂY", v ? "Đang bật CarPlay không dây" : "Đang tắt CarPlay không dây", new Job() {
+        final Job job = new Job() {
             @Override public String run() {
                 return v ? WirelessCarPlay.connect(getApplicationContext()) : WirelessCarPlay.off(getApplicationContext());
+            }
+        };
+        if (!busy) {
+            perform("CARPLAY KHÔNG DÂY", v ? "Đang bật CarPlay không dây" : "Đang tắt CarPlay không dây", job);
+            return;
+        }
+        // Lần bật trước có thể còn đang chờ iPhone: không bỏ qua lần bấm này, chạy ngay sau đó.
+        worker.post(new Runnable() {
+            @Override public void run() {
+                final String told = job.run();
+                runOnUiThread(new Runnable() {
+                    @Override public void run() { MainActivity.set(result, told); }
+                });
             }
         });
     }
@@ -2456,7 +2468,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Bấm Lưu nhật ký ở trên rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 44;
+    static final int VERSION = 45;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {

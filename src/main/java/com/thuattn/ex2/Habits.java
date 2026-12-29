@@ -72,8 +72,13 @@ final class Habits {
         boolean opened = doors.startsWith("Đóng") && now.startsWith("Mở");
         doors = now;
         if (!opened || s.kmh() == null || s.kmh() > 3) return;
-        pause(context);
-        logger.note("Mở cửa, đã dừng nhạc");
+        // Chờ app nối của hãng có thể mất vài giây, không để chặn việc theo dõi số R.
+        new Thread("dung-nhac") {
+            @Override public void run() {
+                String error = pause(context);
+                logger.note("Mở cửa, đã gửi lệnh dừng nhạc" + (error == null ? "" : "; CarPlay: " + error));
+            }
+        }.start();
     }
 
     void reset() {
@@ -83,10 +88,12 @@ final class Habits {
         fails = 0;
     }
 
-    static void pause(Context c) {
+    /** Chạy trên luồng nền. Trả về lỗi khi dừng nhạc CarPlay, null nếu đã gửi được. */
+    static String pause(Context c) {
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        return WirelessCarPlay.stopMusic(c);
     }
 
     /** Chỉ giảm, không bao giờ tăng. false = chưa đọc được, thử lại sau. */
