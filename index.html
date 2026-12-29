@@ -52,7 +52,11 @@
   tbody tr:hover{background:var(--chip)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
-  figure img{width:100%;display:block;background:#0b0d10}
+  figure img{width:100%;display:block;background:#0b0d10;cursor:zoom-in}
+  td .kho{display:inline-block;margin-top:5px;color:var(--muted);font-size:13px}
+  #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;cursor:zoom-out;padding:24px}
+  #lb.on{display:flex}
+  #lb img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
   figcaption{padding:11px 14px;font-size:14px;color:var(--muted)}
   figcaption b{color:var(--text)}
   details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
@@ -86,7 +90,7 @@
     <h1>Chiếc EX2 của bạn,<br>đầy đủ hơn</h1>
     <p>Ứng dụng miễn phí cho đầu xe <b>Geely EX2</b> (IHU629G, Android 9 / Flyme Auto): điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay và nhiều hơn.</p>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest">Tải bản mới nhất</a>
+      <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải app (.apk)</a>
       <a class="btn ghost" href="https://github.com/shuchan/HUE-EX2/blob/main/HUONG-DAN-ADB.md">Hướng dẫn cài</a>
     </div>
     <p class="note">App không chính thức, không liên quan tới Geely hay nhà phân phối. Thử nghiệm trên Geely EX2 Max phần mềm 1121; xe đời khác có thể không tương thích. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh chỉ gửi khi xe ở số P và đứng yên; cốp, kính và rời xe luôn hỏi xác nhận.</p>
@@ -94,7 +98,7 @@
 
   <section id="tinh-nang">
     <h2>Bảng tính năng</h2>
-    <p class="sub">Tất cả miễn phí. <strong>In đậm</strong> là tính năng mà một app khác cho EX2 xếp vào gói trả phí.</p>
+    <p class="sub">Tất cả miễn phí. <strong>In đậm</strong> là những tính năng mà các app khác xếp vào gói trả phí (VIP, Premium).</p>
     <table>
       <thead><tr><th>Nhóm</th><th>Tính năng chính</th></tr></thead>
       <tbody>
@@ -103,10 +107,10 @@
         <tr><td>Điều hòa</td><td><strong>Tự bật khi lên xe, mức nóng/lạnh riêng</strong> · Làm lạnh nhanh, mát dịu, làm nóng nhanh · Tự luân phiên hướng gió · Sấy kính, giữ gió trong</td></tr>
         <tr><td>Cửa và kính</td><td>Mở cửa tự hé kính · Từng kính hoặc cả bốn · Cốp trước/sau · Âm báo khóa xe</td></tr>
         <tr><td>Camera</td><td>Tự mở 360 khi vào D, khi xi nhan · Camera bên khi rẽ · Mở bằng giọng nói, nút vô lăng</td></tr>
-        <tr><td>Ghi hình</td><td>Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ</td></tr>
+        <tr><td>Ghi hình</td><td><strong>Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ</strong></td></tr>
         <tr><td>Âm thanh</td><td>Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · <strong>EQ cho CarPlay, lưu nhiều kiểu</strong></td></tr>
         <tr><td>Giọng nói</td><td><strong>Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt</strong> · Hỏi Google, thời tiết, quãng đường · <strong>Bấm đúp nút mic</strong></td></tr>
-        <tr><td>Ứng dụng</td><td>CarPlay, CarPlay không dây · <strong>Tự mở app, hai app cạnh nhau, lưu 3 cặp</strong> · <strong>Kho app</strong> · Khóa trẻ em</td></tr>
+        <tr><td>Ứng dụng</td><td><strong>Mở tính năng ẩn CarPlay không dây và Android Auto</strong> · <strong>Tự mở app, chia đôi hai app cạnh nhau, Kho app</strong> · Khóa trẻ em<br><span class="kho">Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix</span></td></tr>
         <tr><td>Màn hình</td><td>Sáng / tối / theo xe, tiếng Việt và Anh · Độ sáng và đèn viền theo đèn pha · Tắt màn hình, hình nền · Widget, thanh trên/dưới</td></tr>
         <tr><td>Cài đặt</td><td>Báo khi sạc đủ · Tự cập nhật GitHub · <strong>Chế độ xưởng</strong> · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe</td></tr>
       </tbody>
@@ -153,6 +157,13 @@
     try{localStorage.setItem('hue-theme',t)}catch(e){}}
   try{var s=localStorage.getItem('hue-theme');if(s)set(s)}catch(e){}
   btn.onclick=function(){set(root.getAttribute('data-theme')==='dark'?'light':'dark')};
+
+  // Phóng to ảnh: bấm ảnh mở lớn, bấm nền hoặc Esc để đóng.
+  var lb=document.createElement('div');lb.id='lb';var li=document.createElement('img');lb.appendChild(li);document.body.appendChild(lb);
+  var imgs=document.querySelectorAll('figure img');
+  for(var i=0;i<imgs.length;i++){imgs[i].onclick=(function(im){return function(){li.src=im.src;lb.classList.add('on')}})(imgs[i])}
+  lb.onclick=function(){lb.classList.remove('on')};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
 </script>
 </body>
 </html>
