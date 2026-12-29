@@ -25,6 +25,15 @@ final class Ui {
     /** Màu nút trùng màu nền (Đen trên giao diện tối, Trắng trên giao diện sáng) thì phải có viền. */
     private static boolean outlined;
 
+    /** Màu mức pin: trên 50% xanh lá, 20–50% cam, dưới 20% đỏ. Cố định, không đổi theo màu xe. */
+    static final int SOC_GOOD = Color.rgb(76, 200, 120), SOC_WARN = Color.rgb(240, 170, 60), SOC_LOW = Color.rgb(230, 100, 90);
+
+    static int soc(Double pct) {
+        if (pct == null) return MUTED;
+        double p = pct;
+        return p > 50 ? SOC_GOOD : p >= 20 ? SOC_WARN : SOC_LOW;
+    }
+
     // Màu theo Look.ACCENTS: {tối: nền nút, chữ nổi bật; sáng: nền nút, chữ nổi bật}.
     private static final int[][] ACCENTS = {
         {0xFF7E8590, 0xFFA4ABB6, 0xFF6B727D, 0xFF59606B},
@@ -327,7 +336,7 @@ final class Ui {
             paint.setColor(BUTTON);
             c.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, paint);
             if (part <= 0) return;
-            paint.setColor(part <= 0.15f ? Color.rgb(230, 100, 90) : MARK);
+            paint.setColor(soc(part * 100.0));
             c.drawRoundRect(0, 0, Math.max(getHeight(), getWidth() * part), getHeight(), r, r, paint);
         }
     }

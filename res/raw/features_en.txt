@@ -10,6 +10,7 @@
 - Turn automatic emergency braking (AEB) off or on, off asks first
 - Turn the pedestrian warning sound (AVAS) off or on, off asks first
 - Auto Hold, wireless charging
+- Alert when charged to 70, 80, 90 or 100%
 # Climate
 * Climate starts by itself when you get in, with separate hot and cold weather settings
 - Temperature, fan, air direction
@@ -17,11 +18,14 @@
 - Switches to recirculation when the car starts
 - Keeps recirculation on when the car changes it
 - Fresh air when windows open
+- One tap: quick cool, gentle cool, quick heat, nap
+- Auto-cycle airflow
 # Doors and windows
 - Window cracks open with its door, closes 2 seconds after the door shuts
 - Lower, crack or close all windows; lower or close each one
 - Open the front and rear trunk
 - One-tap leave
+- Lock chime on or off (experimental)
 # Cameras
 - 360 camera opens in D and gives the app back once moving
 - Camera opens with the turn signal, stays 5 seconds after
@@ -59,6 +63,7 @@
 # Display
 - Light, dark or automatic theme; button colour to match the car; Vietnamese and English
 - Brightness by headlights, screen off, wallpaper from USB
+- Ambient light by headlights, drive mode or climate (experimental)
 - Widgets for climate, fan, volume, music, gear and speed; drag, resize, lock
 * Bottom bar with icons you choose
 - Top bar with icons you choose

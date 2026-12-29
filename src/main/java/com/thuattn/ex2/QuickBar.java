@@ -6,8 +6,14 @@ import android.content.pm.PackageManager;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -18,6 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -258,15 +265,24 @@ final class QuickBar {
         int size = height * 2 / 5;
         if (i != Item.CLOCK) middle.addView(v, new LinearLayout.LayoutParams(size, size));
         TextView t = Ui.text(context, Snapshot.NONE, 0, Ui.TEXT, true);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, height * (i.stepper() ? 0.32f : 0.36f));
-        t.setSingleLine();
+        if (i == Item.CLOCK) {
+            // Giờ to, thứ ngày tháng nhỏ bên dưới.
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, height * 0.46f);
+            t.setMaxLines(2);
+            t.setLineSpacing(0, 0.9f);
+            t.setGravity(Gravity.CENTER);
+        } else {
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, height * (i.stepper() ? 0.32f : i == Item.IP ? 0.3f : 0.42f));
+            t.setSingleLine();
+            if (i == Item.IP) t.setEllipsize(TextUtils.TruncateAt.END);
+        }
         t.setPadding(Ui.dp(context, 4), 0, 0, 0);
         middle.addView(t);
         // Bấm vào số nhiệt độ là bật hoặc tắt điều hòa.
         if (i == Item.TEMP) middle.setOnClickListener(tap(i, 0));
         group.addView(middle, new LinearLayout.LayoutParams(0, -1, 1));
         if (i.stepper()) arrow(group, "right", i, 1, height);
-        line.addView(group, new LinearLayout.LayoutParams(0, -1, i.stepper() ? 2.3f : i == Item.IP ? 2f : 1.5f));
+        line.addView(group, new LinearLayout.LayoutParams(0, -1, i.stepper() ? 2.3f : i == Item.IP ? 2f : i == Item.CLOCK ? 2.2f : 1.5f));
         cells.add(new Cell(i, v, t));
     }
 
@@ -315,8 +331,13 @@ final class QuickBar {
         boolean on = Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER));
         for (Cell c : cells) {
             if (c.text != null) {
-                String v = c.item == Item.IP ? ip() : value(c.item, s, on, volume);
-                // Chưa nối Wi-Fi thì nhường chỗ cho các ô khác.
+                if (c.item == Item.CLOCK) {
+                    CharSequence v = clock();
+                    if (!v.toString().contentEquals(c.text.getText())) c.text.setText(v);
+                    continue;
+                }
+                String v = c.item == Item.IP ? line() : value(c.item, s, on, volume);
+                // Chưa nối Wi-Fi hay điện thoại thì nhường chỗ cho các ô khác.
                 if (c.item == Item.IP) ((View) c.text.getParent().getParent()).setVisibility(v.length() == 0 ? View.GONE : View.VISIBLE);
                 if (!v.contentEquals(c.text.getText())) c.text.setText(v);
                 continue;
@@ -344,6 +365,49 @@ final class QuickBar {
             case RANGE: return s.range();
             default: return "";
         }
+    }
+
+    /** Giờ to, dòng thứ ngày tháng nhỏ và mờ bên dưới. */
+    private CharSequence clock() {
+        Date now = new Date();
+        String time = new SimpleDateFormat("HH:mm", Locale.US).format(now);
+        String s = time + "\n" + viDate(now);
+        SpannableString out = new SpannableString(s);
+        out.setSpan(new RelativeSizeSpan(0.42f), time.length() + 1, s.length(), 0);
+        out.setSpan(new ForegroundColorSpan(Ui.MUTED), time.length() + 1, s.length(), 0);
+        return out;
+    }
+
+    /** Calendar.DAY_OF_WEEK: 1 = Chủ nhật. */
+    private static final String[] WEEKDAYS = {"CN", "T2", "T3", "T4", "T5", "T6", "T7"};
+
+    private static String viDate(Date d) {
+        Calendar c = Calendar.getInstance();
+        c.setTime(d);
+        return WEEKDAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + ", " + new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(d);
+    }
+
+    /** Có điện thoại nối Bluetooth (CarPlay, Android Auto hay nhạc) thì hiện tên nó thay cho IP. */
+    private String line() {
+        String name = btName();
+        return name != null ? name : ip();
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private String btName() {
+        try {
+            BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+            if (a == null || !a.isEnabled()) return null;
+            for (BluetoothDevice d : a.getBondedDevices()) {
+                if (Boolean.TRUE.equals(BluetoothDevice.class.getMethod("isConnected").invoke(d))) {
+                    String n = d.getName();
+                    if (n != null && n.length() > 0) return n;
+                }
+            }
+        } catch (Throwable t) {
+            Log.w("HueEx2", "Không đọc được tên điện thoại Bluetooth", t);
+        }
+        return null;
     }
 
     @SuppressWarnings("deprecation")

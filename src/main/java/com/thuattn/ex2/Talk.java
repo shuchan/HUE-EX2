@@ -43,6 +43,9 @@ final class Talk {
             case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR:
                 return v == 0 ? "Đã đóng kính" : v == 100 ? "Đã hạ kính" : "Đã hé kính";
             case LINGER: return v == 0 ? "Đã tắt chờ khi rời xe" : "Đã bật chờ khi rời xe " + Snapshot.lingerName(v);
+            case LOCK_SOUND: return v == 1 ? "Đã bật âm báo khóa xe" : "Đã tắt âm báo khóa xe";
+            case AMBIENT_DRIVE: return v == 1 ? "Đèn viền theo chế độ lái" : "Đã tắt đèn viền theo chế độ lái";
+            case AMBIENT_HVAC: return v == 1 ? "Đèn viền theo điều hòa" : "Đã tắt đèn viền theo điều hòa";
             default: return "Xong";
         }
     }

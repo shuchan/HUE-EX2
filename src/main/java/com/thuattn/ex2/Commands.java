@@ -34,7 +34,12 @@ public final class Commands {
         AEB(Signals.AEB, 0x2140403A, 0),
         AMBIENT(Signals.AMBIENT, 0x21051000, 0),
         /** Giữ điện sau khi rời và khóa xe. Giá trị là số nửa giờ, 0 = tắt. */
-        LINGER(Signals.LINGER, 0x201B0100, 0);
+        LINGER(Signals.LINGER, 0x201B0100, 0),
+        /** Tiếng bíp khi khóa xe. Mã lấy từ bản đồ tín hiệu 1121, chưa thử ghi trên xe. */
+        LOCK_SOUND(Signals.LOCK_SOUND, 0x20100300, 0),
+        /** Xe tự đổi đèn viền theo chế độ lái và theo điều hòa. Mã từ bản đồ tín hiệu 1121, chưa thử ghi trên xe. */
+        AMBIENT_DRIVE(Signals.AMBIENT_DRIVE, 0x212001cd, 0),
+        AMBIENT_HVAC(Signals.AMBIENT_HVAC, 0x2a070600, 0);
 
         final Signals check;
         final int id;

@@ -102,7 +102,7 @@ public final class BackgroundService extends Service {
 
     private final Runnable watch = new Runnable() {
         @Override public void run() {
-            if (!memory.watching() && !ChildLock.isDark() && !look.widget() && !look.cards() && !barred() && !Recorder.get(BackgroundService.this).on()) return;
+            if (!memory.watching() && !ChildLock.isDark() && !look.widget() && !look.cards() && !barred() && !memory.chargeAlert() && !memory.ambientAuto() && !memory.ventCycle() && !Recorder.get(BackgroundService.this).on()) return;
             try {
                 step();
             } catch (RuntimeException e) {
@@ -111,6 +111,35 @@ public final class BackgroundService extends Service {
             worker.postDelayed(this, memory.turn() ? 350 : 700);
         }
     };
+
+    private int chargeTurns;
+    private boolean chargeAlerted;
+    private long ventAt;
+    private int ventIndex;
+    private final Map<Signals, Reading> chargeSlow = new EnumMap<Signals, Reading>(Signals.class);
+
+    /** Đang sạc, pin tới mức đặt thì đọc nhắc và hiện thẻ để rút sạc, một lần mỗi phiên sạc. Pin đổi chậm nên đọc thưa. */
+    private void watchCharge() {
+        if (chargeTurns++ % 10 != 0) return;
+        chargeSlow.put(Signals.SOC, source.read(Signals.SOC));
+        chargeSlow.put(Signals.PLUG_FUNC, source.read(Signals.PLUG_FUNC));
+        Snapshot s = new Snapshot(chargeSlow);
+        if (!s.plug().startsWith("Đang cắm sạc")) {
+            chargeAlerted = false;
+            return;
+        }
+        Double soc = s.socValue();
+        if (soc == null || chargeAlerted || soc < memory.chargeLevel()) return;
+        chargeAlerted = true;
+        final String msg = "Pin đã sạc " + soc.intValue() + " phần trăm, nên rút sạc";
+        note(msg);
+        ui.post(new Runnable() {
+            @Override public void run() {
+                quickBubble.show(msg, 6000);
+                Speaker.get(BackgroundService.this).say(msg);
+            }
+        });
+    }
 
     private static final Signals[] BAR_SIGNALS = {Signals.HVAC_POWER, Signals.HVAC_TEMP_C, Signals.HVAC_FAN, Signals.HVAC_RECIRC,
         Signals.HVAC_VENT, Signals.DEFROST_FRONT, Signals.DEFROST_REAR, Signals.TEMP_OUT, Signals.AUX_BATTERY, Signals.SOC, Signals.RANGE};
@@ -248,7 +277,7 @@ public final class BackgroundService extends Service {
             c.stopService(i);
             return;
         }
-        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.recircStart() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Recorder.get(c).on()) {
+        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.recircStart() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.on() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !m.chargeAlert() && !m.ambientAuto() && !m.ventCycle() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -447,8 +476,12 @@ public final class BackgroundService extends Service {
         boolean on = r.value == 1;
         if (lights != null && lights == on) return;
         lights = on;
-        bright(this, memory, on);
-        note("Đèn pha " + (on ? "bật" : "tắt") + ", độ sáng " + memory.brightness(on) + "%");
+        if (memory.bright()) {
+            bright(this, memory, on);
+            note("Đèn pha " + (on ? "bật" : "tắt") + ", độ sáng " + memory.brightness(on) + "%");
+        }
+        // Đèn viền là lệnh xe: chỉ gửi được khi ở số P, nên chỉ đổi khi đỗ (vd lúc bật xe lúc tối).
+        if (memory.ambientAuto()) note("Đèn viền theo đèn pha " + (on ? "bật" : "tắt") + ": " + commands.send(Commands.Kind.AMBIENT, on ? 1 : 0));
     }
 
     static void bright(Context c, Memory m, boolean night) { bright(c, m.brightness(night)); }
@@ -481,8 +514,21 @@ public final class BackgroundService extends Service {
         if (memory.fresh()) for (Signals s : new Signals[]{Signals.WIN_FL, Signals.WIN_FR, Signals.WIN_RL, Signals.WIN_RR}) m.put(s, source.read(s));
         if (memory.doorVent()) for (Signals s : DoorVent.signals()) m.put(s, source.read(s));
         Snapshot s = new Snapshot(m);
+        if (memory.chargeAlert()) watchCharge();
+        if (memory.ventCycle() && SystemClock.elapsedRealtime() - ventAt > 180000) {
+            ventAt = SystemClock.elapsedRealtime();
+            Map<Signals, Reading> air = new EnumMap<Signals, Reading>(Signals.class);
+            for (Signals x : new Signals[]{Signals.HVAC_POWER, Signals.HVAC_VENT, Signals.DEFROST_FRONT}) air.put(x, source.read(x));
+            Snapshot a = new Snapshot(air);
+            // Không đổi khi gió đang thổi kính lái (4, 6) hoặc đang sấy kính: người lái cần kính trong.
+            if (Boolean.TRUE.equals(a.flag(Signals.HVAC_POWER)) && !Boolean.TRUE.equals(a.flag(Signals.DEFROST_FRONT))
+                && a.vent() != null && a.vent() <= 3) {
+                int[] seq = {1, 3, 2};
+                commands.send(Commands.Kind.VENT, seq[ventIndex++ % seq.length]);
+            }
+        }
         if (memory.gear()) showGear(s.gear());
-        if (memory.bright()) brightness();
+        if (memory.bright() || memory.ambientAuto()) brightness();
         final boolean reverse = "R".equals(s.gear());
         if (look.widget()) {
             // Pin đổi chậm nên không cần đọc mỗi vòng.

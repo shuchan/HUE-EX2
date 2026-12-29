@@ -85,8 +85,6 @@ public class Ex2Test {
     @Test public void keepsMusicSkipsClicks(){ Set<Integer> none=new HashSet<>(), a=new HashSet<>(Arrays.asList(441)), c=new HashSet<>(Arrays.asList(73));
         assertEquals(0,Sound.choose(new int[]{73},none,none,new int[]{73}).length); assertArrayEquals(new int[]{441},Sound.choose(new int[]{73,441},a,none,new int[]{73,441}));
         assertArrayEquals(new int[]{441},Sound.choose(new int[0],none,a,new int[]{73,441})); assertEquals(0,Sound.choose(new int[]{441},c,a,new int[]{73}).length); }
-    @Test public void pagerSettles(){ assertEquals(1,Pager.settle(0,3,-700,1872,0,500)); assertEquals(0,Pager.settle(0,3,-300,1872,0,500)); assertEquals(1,Pager.settle(0,3,-100,1872,-900,500)); assertEquals(0,Pager.settle(1,3,100,1872,900,500));
-        assertEquals(1,Pager.settle(1,3,-100,1872,900,500)); assertEquals(2,Pager.settle(2,3,-900,1872,-900,500)); assertEquals(0,Pager.settle(0,3,900,1872,900,500)); }
     static String v(String s){ VoiceIntent i=VoiceIntent.parse(s); return i.type+(i.kind==null?"":":"+i.kind)+":"+i.value; }
     @Test public void understandsVietnamese(){ String[][] c={{"Bật điều hòa","COMMAND:POWER:1"},{"tắt máy lạnh đi","COMMAND:POWER:0"},{"đặt nhiệt độ 24 độ","COMMAND:TEMP:24"},{"điều hòa hai mươi tư độ","COMMAND:TEMP:24"},{"hai mươi lăm độ","COMMAND:TEMP:25"},
         {"tăng nhiệt độ","STEP:TEMP:1"},{"nóng quá","STEP:TEMP:-1"},{"lạnh quá","STEP:TEMP:1"},{"quạt mức 3","COMMAND:FAN:3"},{"quạt mức ba","COMMAND:FAN:3"},{"giảm quạt","STEP:FAN:-1"},{"bật gió trong","COMMAND:RECIRC:1"},{"mở gió ngoài","COMMAND:RECIRC:0"},

@@ -49,6 +49,17 @@ final class Memory {
     /** Mở cửa tự hé kính, đóng cửa tự kéo lên. */
     boolean doorVent() { return p.getBoolean("doorVent", false); }
     void doorVent(boolean v) { p.edit().putBoolean("doorVent", v).apply(); }
+
+    boolean chargeAlert() { return p.getBoolean("chargeAlert", false); }
+    void chargeAlert(boolean v) { p.edit().putBoolean("chargeAlert", v).apply(); }
+    int chargeLevel() { return p.getInt("chargeLevel", 80); }
+    void chargeLevel(int v) { p.edit().putInt("chargeLevel", v).apply(); }
+
+    boolean ambientAuto() { return p.getBoolean("ambientAuto", false); }
+    void ambientAuto(boolean v) { p.edit().putBoolean("ambientAuto", v).apply(); }
+
+    boolean ventCycle() { return p.getBoolean("ventCycle", false); }
+    void ventCycle(boolean v) { p.edit().putBoolean("ventCycle", v).apply(); }
     boolean fresh() { return p.getBoolean("fresh", false); }
     void fresh(boolean v) { p.edit().putBoolean("fresh", v).apply(); }
     /** 20 tới 60, mỗi lần 5. */

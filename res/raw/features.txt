@@ -10,6 +10,7 @@
 - Tắt, bật phanh khẩn cấp tự động (AEB), tắt phải xác nhận
 - Tắt, bật âm báo người đi bộ (AVAS), tắt phải xác nhận
 - Auto Hold, sạc không dây
+- Báo khi sạc đủ: chọn mức 70, 80, 90 hoặc 100%
 # Điều hòa
 * Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh
 - Chỉnh nhiệt độ, quạt, hướng gió
@@ -17,11 +18,14 @@
 - Tự chuyển gió trong khi khởi động xe
 - Giữ gió trong, tự bật lại khi xe chuyển sang gió ngoài
 - Tự lấy gió ngoài khi mở kính
+- Một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa
+- Tự luân phiên hướng gió
 # Cửa và kính
 - Mở cửa tự hé kính cho nhẹ cửa, đóng cửa xong 2 giây tự kéo lên
 - Hạ, hé hoặc đóng cả bốn kính; hạ hoặc đóng từng kính
 - Mở cốp trước, cốp sau
 - Rời xe một chạm
+- Bật, tắt âm báo khi khóa xe (thử nghiệm)
 # Camera
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
@@ -59,6 +63,7 @@
 # Màn hình
 - Giao diện sáng, tối, theo xe; màu nút theo màu xe; tiếng Việt và tiếng Anh
 - Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
+- Đèn viền theo đèn pha, chế độ lái, điều hòa (thử nghiệm)
 - Widget điều hòa, quạt, âm lượng, nhạc, số và tốc độ; kéo để dời, đổi cỡ, khóa vị trí
 * Thanh dưới tự chọn icon
 - Thanh trên tự chọn icon

@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
     private TextView status;
     private TextView rawText;
     private static final String[] TABS = {"Trang chủ", "Lái xe", "Âm thanh", "Giọng nói", "Ứng dụng", "Màn hình", "Cài đặt"};
-    /** Trang đầu tiên của mỗi nhóm; vuốt ngang đi lần lượt qua mọi trang. */
+    /** Trang đầu tiên của mỗi nhóm trong menu dọc bên trái. */
     private static final int[] FIRST = {0, 1, 6, 8, 10, 14, 17};
     private static final int DRIVE = 1, EQ = 6, MUSIC = 7, CARPLAY = 10, APPS = 11, RAW = 20;
     private static final String[][] SUBS = {{}, {"Chế độ lái", "Điều hòa", "Cửa và kính", "Camera", "Ghi hình"}, {"Bộ chỉnh âm", "Nhạc và âm lượng"}, {"Nút vô lăng", "Giọng đọc"}, {"CarPlay", "Hai app", "Quản lý app", "Kho app"}, {"Giao diện", "Widget", "Thanh trên, dưới"}, {"Cập nhật", "Bảo trì", "Giới thiệu", "Tín hiệu"}};
@@ -254,13 +254,13 @@ public final class MainActivity extends Activity {
     }
 
     private View build() {
-        LinearLayout root = column();
+        LinearLayout root = new LinearLayout(this);
         root.setBackgroundColor(Ui.BG);
-        root.setPadding(dp(24), dp(12), dp(24), dp(12));
+        root.setPadding(dp(16), dp(12), dp(24), dp(12));
 
-        LinearLayout top = new LinearLayout(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout menu = new LinearLayout(this);
+        // Màn hình rộng mà thấp: menu dọc bên trái để dành chiều cao cho nội dung.
+        LinearLayout rail = column();
+        LinearLayout menu = column();
         menu.setBackground(Ui.shape(this, Ui.CARD, Ui.CARD_RADIUS));
         menu.setPadding(dp(6), dp(6), dp(6), dp(6));
         for (int i = 0; i < tabs.length; i++) {
@@ -271,13 +271,15 @@ public final class MainActivity extends Activity {
             Drawable d = Ui.icon(this, TAB_ICONS[i], Ui.MUTED);
             d.setBounds(0, 0, dp(30), dp(30));
             tabs[i].setCompoundDrawables(null, d, null, null);
-            tabs[i].setPadding(dp(4), dp(7), dp(4), dp(5));
+            tabs[i].setPadding(dp(4), dp(14), dp(4), dp(10));
             tabs[i].setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { pager.open(FIRST[n]); }
             });
-            menu.addView(tabs[i], new LinearLayout.LayoutParams(0, dp(72), 1));
+            menu.addView(tabs[i], new LinearLayout.LayoutParams(-1, 0, 1));
         }
-        top.addView(menu, new LinearLayout.LayoutParams(0, -2, 1));
+        rail.addView(menu, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout tools = new LinearLayout(this);
+        tools.setPadding(0, dp(12), 0, 0);
         View find = Ui.round(this, "search", "Tìm chức năng", Ui.CARD, Ui.TEXT);
         find.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { search(); }
@@ -287,11 +289,16 @@ public final class MainActivity extends Activity {
             @Override public void onClick(View v) { listen(); }
         });
         for (View v : new View[]{find, mic}) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(80), dp(80));
-            p.leftMargin = dp(12);
-            top.addView(v, p);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(72), dp(72));
+            if (v == mic) p.leftMargin = dp(8);
+            tools.addView(v, p);
         }
-        root.addView(top);
+        rail.addView(tools);
+        root.addView(rail, new LinearLayout.LayoutParams(dp(152), -1));
+
+        LinearLayout content = column();
+        content.setPadding(dp(16), 0, 0, 0);
+        root.addView(content, new LinearLayout.LayoutParams(0, -1, 1));
 
         LinearLayout line = new LinearLayout(this);
         line.setGravity(Gravity.CENTER_VERTICAL);
@@ -302,7 +309,7 @@ public final class MainActivity extends Activity {
         result = text("", 22, Ui.MARK, true);
         result.setSingleLine();
         line.addView(result);
-        root.addView(line, new LinearLayout.LayoutParams(-1, dp(40)));
+        content.addView(line, new LinearLayout.LayoutParams(-1, dp(40)));
 
         pager = new Pager(this, new Pager.Listener() {
             @Override public void page(int n) { showTab(n); }
@@ -340,7 +347,7 @@ public final class MainActivity extends Activity {
         pager.add(aboutPage());
         pager.add(rawPage());
         showTab(0);
-        root.addView(pager, new LinearLayout.LayoutParams(-1, 0, 1));
+        content.addView(pager, new LinearLayout.LayoutParams(-1, 0, 1));
         return root;
     }
 
@@ -381,7 +388,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Kho app: Cài đặt Android, microG, SmartTube và app YouTube không quảng cáo, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, Netflix, VTVgo, Tìm Trạm Sạc và app khác ngay trên xe. Trang chủ có nút đóng hết kính, tốc độ nằm giữa số và quãng đường còn lại. Hai app lưu 3 cặp. Danh sách tính năng ghi rõ từng mục.";
+    private static final String NEWS = "Menu chuyển sang hàng dọc bên trái, bỏ vuốt ngang để khỏi đổi trang nhầm. Điều hòa có làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa và tự luân phiên hướng gió. Báo khi sạc đủ. Đèn viền theo đèn pha, âm báo khóa xe (thử nghiệm). Thanh trên có giờ to kèm ngày, tên điện thoại đang nối; phần trăm pin đổi màu theo mức.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -484,7 +491,6 @@ public final class MainActivity extends Activity {
         charge.setGravity(Gravity.CENTER_VERTICAL);
         charge.addView(text("Pin", 20, Ui.MUTED, false), new LinearLayout.LayoutParams(0, -2, 1));
         value(charge, 0, 26);
-        values[0].setTextColor(Ui.MARK);
         go.addView(charge);
         bar = new Ui.Bar(this);
         go.addView(bar, new LinearLayout.LayoutParams(-1, dp(8)));
@@ -579,6 +585,21 @@ public final class MainActivity extends Activity {
         }));
         m.put("Xem ghi hình", new Act("video", null, new Runnable() {
             @Override public void run() { videos(); }
+        }));
+        m.put("Làm lạnh nhanh", new Act("ac", null, new Runnable() {
+            @Override public void run() { scene("Làm lạnh nhanh", "Đã làm lạnh nhanh: 17 độ, quạt 7", true, 1, 17, 7); }
+        }));
+        m.put("Mát dịu", new Act("fan", null, new Runnable() {
+            @Override public void run() { scene("Mát dịu", "Đã bật mát dịu: 25 độ, quạt 3", true, 1, 25, 3); }
+        }));
+        m.put("Làm nóng nhanh", new Act("sun", null, new Runnable() {
+            @Override public void run() { scene("Làm nóng nhanh", "Đã làm nóng nhanh: 30 độ, quạt 7", false, 3, 30, 7); }
+        }));
+        m.put("Nghỉ trưa", new Act("dark", null, new Runnable() {
+            @Override public void run() {
+                scene("Nghỉ trưa", "Nghỉ trưa: 26 độ, quạt 2, tắt màn hình", true, 1, 26, 2);
+                ChildLock.dark(MainActivity.this);
+            }
         }));
         return m;
     }
@@ -981,6 +1002,21 @@ public final class MainActivity extends Activity {
             .toggle("Hiện số khi chuyển số", "Hiện chữ P, R, N, D lớn trên màn hình trong giây lát.", new Setting() {
                 @Override public boolean get() { return memory.gear(); }
                 @Override void save(boolean v) { memory.gear(v); }
+            })
+            .toggle("Báo khi sạc đủ", "Đang sạc, pin tới mức đặt thì đọc nhắc và hiện thẻ để rút sạc. Chỉ báo trên xe, khi màn hình đang thức.", new Setting() {
+                @Override public boolean get() { return memory.chargeAlert(); }
+                @Override void save(boolean v) { memory.chargeAlert(v); }
+            })
+            .action("Mức báo rút sạc", "Bấm để đổi: 70, 80, 90 hoặc 100%.", new FormPage.Label() {
+                @Override public String get() { return memory.chargeLevel() + "%"; }
+            }, new Runnable() {
+                @Override public void run() {
+                    int[] steps = {70, 80, 90, 100};
+                    int next = steps[0];
+                    for (int i = 0; i < steps.length; i++) if (steps[i] == memory.chargeLevel()) next = steps[(i + 1) % steps.length];
+                    memory.chargeLevel(next);
+                    refreshForms();
+                }
             }).custom(extras)).view;
     }
 
@@ -1334,6 +1370,18 @@ public final class MainActivity extends Activity {
             })
             .action("Độ sáng ban ngày", "Khi đèn pha tắt. Bấm để đổi và xem thử.", brightLabel(false), brightNext(false)).only(lamps)
             .action("Độ sáng ban đêm", "Khi đèn pha bật. Bấm để đổi và xem thử.", brightLabel(true), brightNext(true)).only(lamps)
+            .toggle("Tự bật đèn viền theo đèn pha", "Đèn pha bật (trời tối) thì bật đèn viền, tắt thì tắt. Đèn viền là lệnh xe nên chỉ đổi khi xe ở số P.", new Setting() {
+                @Override public boolean get() { return memory.ambientAuto(); }
+                @Override void save(boolean v) { memory.ambientAuto(v); }
+            })
+            .toggle("Đèn viền theo chế độ lái", "Để xe tự đổi đèn viền theo chế độ lái. Mã chưa thử trên xe, có thể không chạy.", new FormPage.Flag() {
+                @Override public boolean get() { return Boolean.TRUE.equals(last == null ? null : last.flag(Signals.AMBIENT_DRIVE)); }
+                @Override public void set(boolean v) { send(Commands.Kind.AMBIENT_DRIVE, v ? 1 : 0); }
+            })
+            .toggle("Đèn viền theo điều hòa", "Để xe tự đổi đèn viền theo nhiệt độ điều hòa. Mã chưa thử trên xe, có thể không chạy.", new FormPage.Flag() {
+                @Override public boolean get() { return Boolean.TRUE.equals(last == null ? null : last.flag(Signals.AMBIENT_HVAC)); }
+                @Override public void set(boolean v) { send(Commands.Kind.AMBIENT_HVAC, v ? 1 : 0); }
+            })
             .action("Tắt màn hình", "Màn hình đen, nhạc vẫn chạy. Chạm để sáng lại; vào số R thì tự sáng.", label("Tắt"), new Runnable() {
                 @Override public void run() { ChildLock.dark(MainActivity.this); }
             })
@@ -1550,6 +1598,10 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.recirc(); }
                 @Override void save(boolean v) { memory.recirc(v); }
             })
+            .toggle("Tự luân phiên hướng gió", "Khi điều hòa bật, cứ vài phút tự đổi hướng gió: mặt, mặt và chân, chân, cho đỡ bí. " + sapo(), new Setting() {
+                @Override public boolean get() { return memory.ventCycle(); }
+                @Override void save(boolean v) { memory.ventCycle(v); }
+            })
             .toggle("Tự bật điều hòa khi lên xe", "Bật theo mức đã lưu khi mở xe sau ít nhất 10 phút nghỉ. " + sapo(), new Setting() {
                 @Override public boolean get() { return memory.airStart(); }
                 @Override void save(boolean v) { memory.airStart(v); }
@@ -1636,6 +1688,10 @@ public final class MainActivity extends Activity {
             .toggle("Mở cửa tự hé kính", "Mở cửa nào thì hé kính cửa đó để đóng cửa nhẹ hơn, đóng cửa xong 2 giây thì tự kéo kính lên. Chỉ khi xe ở số P và đứng yên. Không hỏi xác nhận: cẩn thận tay khi kính kéo lên.", new Setting() {
                 @Override public boolean get() { return memory.doorVent(); }
                 @Override void save(boolean v) { memory.doorVent(v); }
+            })
+            .toggle("Âm báo khi khóa xe", "Bật, tắt tiếng bíp khi khóa xe.", new FormPage.Flag() {
+                @Override public boolean get() { return Boolean.TRUE.equals(last == null ? null : last.flag(Signals.LOCK_SOUND)); }
+                @Override public void set(boolean v) { send(Commands.Kind.LOCK_SOUND, v ? 1 : 0); }
             });
     }
 
@@ -2591,7 +2647,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 48;
+    static final int VERSION = 49;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -3163,6 +3219,20 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /** Cảnh điều hòa một chạm: bật nguồn, A/C, hướng gió, nhiệt độ và quạt trong một lượt. Dùng được cả khi xe chạy. */
+    private void scene(final String name, final String done, final boolean ac, final int vent, final int temp, final int fan) {
+        perform("CANH " + name, name + "…", new Job() {
+            @Override public String run() {
+                commands.send(Commands.Kind.POWER, 1);
+                commands.send(Commands.Kind.AC, ac ? 1 : 0);
+                commands.send(Commands.Kind.VENT, vent);
+                commands.send(Commands.Kind.TEMP, temp);
+                String last = commands.send(Commands.Kind.FAN, fan);
+                return Commands.DONE.equals(last) ? done : last;
+            }
+        });
+    }
+
     private void send(final Commands.Kind kind, final int value) {
         final boolean aloud = speak;
         perform("LỆNH " + kind + "=" + value, "Đang gửi lệnh", new Job() {
@@ -3321,6 +3391,7 @@ public final class MainActivity extends Activity {
             if (values[i] != null) set(values[i], v[i]);
             if (notes[i] != null) set(notes[i], n[i]);
         }
+        if (values[0] != null) values[0].setTextColor(Ui.soc(s.socValue()));
         refreshControls();
         if (soundChanged) {
             soundChanged = false;
