@@ -24,7 +24,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
 ## Tính năng
-Ảnh chụp trực tiếp trên xe, đêm 28/12/2026. Từ bản 0.23.3, menu chuyển sang hàng dọc bên trái; từ bản 0.23.4, trang Điều hòa và Cửa và kính bỏ các nút cơ bản nên khác ảnh.
+Ảnh chụp trực tiếp trên xe, tối 29/12/2026, bằng bản thử của phiên bản sắp tới nên có vài mục chưa có trong bản đang tải về.
 
 ### Trang chủ
 ![Trang chủ](anh/trang-chu.png)
