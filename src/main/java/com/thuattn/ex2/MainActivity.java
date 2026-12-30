@@ -426,7 +426,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Thêm nền dịu cho giao diện (Hồng, Be, Xanh lá, Xanh dương) ngoài Sáng và Tối, ở Màn hình › Giao diện. Thêm Màu xe ở Trang chủ: giữ ảnh thật của xe hoặc vẽ xe theo màu bạn chọn.";
+    private static final String NEWS = "Thêm nền dịu cho giao diện (Hồng, Be, Xanh lá, Xanh dương) ngoài Sáng và Tối, ở Màn hình › Giao diện. Thêm Màu xe ở Trang chủ: giữ ảnh thật của xe hoặc vẽ xe theo màu bạn chọn. Kho app có thêm Google và Giọng đọc Google để dùng giọng nói.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);

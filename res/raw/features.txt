@@ -63,7 +63,7 @@
 * Lưu 3 cặp app để mở nhanh
 * Cài app từ file APK trên USB
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
-* Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
+* Kho app: Google, Giọng đọc Google, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
 - Kho app: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Cài đặt Android và mọi app miễn phí qua Aurora Store
 - Khóa màn hình cho trẻ em
 # Màn hình

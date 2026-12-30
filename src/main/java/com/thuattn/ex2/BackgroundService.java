@@ -456,7 +456,14 @@ public final class BackgroundService extends Service {
         @Override public void onBadgingChanged(int id) { }
         @Override public void onActiveChanged(int id, boolean active) { }
         @Override public void onProgressChanged(int id, float progress) { }
-        @Override public void onFinished(int id, boolean ok) { if (ok) network.post(battery); }
+        @Override public void onFinished(int id, boolean ok) {
+            if (!ok) return;
+            network.post(battery);
+            // App Google cài từ kho Aurora không đi qua màn hình cài của app nên cấp micro ở đây.
+            network.post(new Runnable() {
+                @Override public void run() { Kit.allowMic(BackgroundService.this); }
+            });
+        }
     };
     private final Smooth smooth = new Smooth();
     private final Runnable tidy = new Runnable() {

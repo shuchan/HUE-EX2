@@ -45,6 +45,8 @@ final class Shop {
             "720c4fcecf738a41d033b9fbe0bef97ac232030ce93e274d2e0ae232e44eeace"},
         {"ReVanced Manager", "Tự tạo YouTube và YouTube Music ReVanced ngay trên xe từ app gốc. Cài microG trước. Khó hơn các app trên, mất nhiều phút.", REVANCED, "ReVanced/revanced-manager revanced-manager-{v}.apk",
             "b6362c6ea7888efd15c0800f480786ad0f5b133b4f84e12d46afba5f9eac1223"},
+        {"Google", "Cần để ra lệnh bằng giọng nói. Cài xong không cần mở hay đăng nhập.", Kit.VOICE},
+        {"Giọng đọc Google", "Cần để HUE-EX2 đọc câu trả lời. App chạy ngầm, không có màn hình.", Kit.SPEECH},
         {"Vietmap Live", "Dẫn đường, cảnh báo tốc độ và camera.", "vn.vietmap.live"},
         {"Google Maps", "Bản đồ, dẫn đường. Có thể cần dịch vụ Google Play để đăng nhập.", "com.google.android.apps.maps"},
         {"YouTube Music", "Nghe nhạc. Có thể cần dịch vụ Google Play để chạy và đăng nhập.", "com.google.android.apps.youtube.music"},
@@ -190,12 +192,12 @@ final class Shop {
     /** Lấy hình và số phiên bản mới nhất, tối đa 3 ngày một lần. true nếu vừa lấy. Chạy trên luồng nền. */
     static synchronized boolean look(Context c) {
         long up = android.os.SystemClock.elapsedRealtime();
-        long age = System.currentTimeMillis() - prefs(c).getLong("luc", 0);
+        long age = System.currentTimeMillis() - prefs(c).getLong("luc2", 0);
         if (age >= 0 && age < KEEP_MS || tried != 0 && up - tried < 600000) return false;
         tried = up;
         boolean all = look(c, STORE, null);
         for (String[] app : APPS) all &= look(c, app[2], app.length > 3 ? app[3] : null);
-        if (all) prefs(c).edit().putLong("luc", System.currentTimeMillis()).apply();
+        if (all) prefs(c).edit().putLong("luc2", System.currentTimeMillis()).apply();
         return true;
     }
 

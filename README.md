@@ -21,7 +21,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Ghi hình | **Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ** |
 | Âm thanh | Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · **EQ cho CarPlay và SmartTube, lưu nhiều kiểu** |
 | Giọng nói | **Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt** · Hỏi Google, thời tiết, quãng đường · **Bấm đúp nút mic** |
-| Ứng dụng | **Mở tính năng ẩn CarPlay không dây và Android Auto** · **Tự mở app, chia đôi hai app cạnh nhau, Kho app** · Khóa trẻ em<br>Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix |
+| Ứng dụng | **Mở tính năng ẩn CarPlay không dây và Android Auto** · **Tự mở app, chia đôi hai app cạnh nhau, Kho app** · Khóa trẻ em<br>Kho app: Google, Giọng đọc Google, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix |
 | Màn hình | Sáng/tối/theo xe, tiếng Việt và Anh · Độ sáng và đèn viền theo đèn pha · Tắt màn hình, hình nền · Widget, thanh trên/dưới |
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
@@ -122,7 +122,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - **Lưu 3 cặp app để mở nhanh**
 - **Cài app từ file APK trên USB**
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
-- **Kho app: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix**
+- **Kho app: Google, Giọng đọc Google, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix**
 - Giữ nhạc và dẫn đường chạy nền (xe vốn tự đóng app cài thêm sau 30 giây), tự dừng app không dùng cho máy nhẹ
 - Kho app: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Cài đặt Android và mọi app miễn phí qua Aurora Store
 - Khóa màn hình cho trẻ em

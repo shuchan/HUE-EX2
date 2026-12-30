@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Phần app khác mà HUE-EX2 cần nhưng đầu xe mới cài lại không có. Tìm bộ cài trong USB hoặc Download rồi cài. Chạy trên luồng nền. */
 final class Kit {
-    private static final String VOICE = "com.google.android.googlequicksearchbox", SPEECH = "com.google.android.tts";
+    static final String VOICE = "com.google.android.googlequicksearchbox", SPEECH = "com.google.android.tts";
 
     /** Một app: file chính và các file split_*.apk cùng thư mục. */
     static final class Pack {

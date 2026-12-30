@@ -63,7 +63,7 @@
 * 3 saved app pairs for quick opening
 * Install apps from APK files on USB
 - Open, stop and uninstall added apps, stop background apps
-* App store: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
+* App store: Google, Speech Services by Google, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
 - App store: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Android Settings and any free app through Aurora Store
 - Child screen lock
 # Display
