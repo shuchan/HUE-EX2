@@ -275,8 +275,8 @@ public class Ex2Test {
             assertTrue(Look.lines(d).size() <= QuickBar.MAX);
             for (String id : Look.lines(d)) assertNotNull(id, QuickBar.Item.of(id));
         }
-        assertEquals("[CLOCK, HOTSPOT, WIFI, IP]", Look.ipLast(Look.lines("CLOCK\nIP\nWIFI\nHOTSPOT")).toString());
-        assertEquals("[CLOCK]", Look.ipLast(Look.lines("CLOCK")).toString());
+        assertEquals("[WIFI, CLOCK, CPU, RAM, IP, CAMERA]", Look.insert(Look.lines("WIFI\nCLOCK\nIP\nCAMERA"), "CPU", "RAM", "WIFI").toString());
+        assertEquals("[CLOCK, IP]", Look.insert(Look.lines("CLOCK"), "IP").toString());
         assertEquals("192.168.1.50", QuickBar.ip(0x3201A8C0));
         assertEquals("10.0.0.200", QuickBar.ip(0xC800000A));
         assertEquals("", QuickBar.ip(0));

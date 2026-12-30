@@ -87,7 +87,7 @@ final class QuickBar {
     static final String APP = "app:";
     static final String[] DEFAULTS = {
         "OPEN\nAPPS\nCAMERA\nTEMP\nFAN\nVOLUME\nRECIRC\nPAIR",
-        "CLOCK\nOUTSIDE\nSOC\nRANGE\nAUX\nBLUETOOTH\nHOTSPOT\nWIFI\nCPU\nRAM\nIP"};
+        "CLOCK\nOUTSIDE\nSOC\nRANGE\nAUX\nBLUETOOTH\nHOTSPOT\nCPU\nRAM\nWIFI\nIP"};
     /** WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL, bị ẩn trong SDK. */
     static final int PANEL = 2024;
     private static final int OVERLAY = 2038;

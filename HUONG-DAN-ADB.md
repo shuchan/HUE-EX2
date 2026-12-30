@@ -59,8 +59,8 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 | 1114, 1121 | [HUE-EX2-cai-lan-dau-xe-1114-1121.zip](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1114-1121.zip) |
 
 Mã SHA-256 để kiểm tra (nếu muốn):
-- xe 1111: `df160103c950e9ca55ff9f6d6b1866eb207d29fcbad6d39be8143fc875b27ccf`
-- xe 1114, 1121: `f858a8d695b6c8ad78baf572a243d1a6832f725c34ceb8c19931cde134b8c092`
+- xe 1111: `24529451044756c6adf40a11d6b13e2792ab2ac359e4ddcc6707769d565404de`
+- xe 1114, 1121: `ef7b6cd2282fdb5e73a5d2fc3119dd4f986cc63b15f7ddec50b43fea5c7d2bc5`
 
 **Gói này làm gì:** kiểm tra đúng màn hình IHU629G, bật ADB qua Wi-Fi (`persist.adb.tcp.port=5555`), rồi đặt sẵn HUE-EX2 vào `/data/app` để màn hình **tự cài khi khởi động**. Gói **chỉ ghi vào vùng dữ liệu, không đụng vào hệ thống** — gỡ app hay khôi phục cài đặt gốc là xe trở lại như cũ. Phần mở khóa ADB là của cộng đồng EX2; HUE-EX2 chỉ thêm app của mình vào và ký lại bằng đúng khóa mà màn hình chấp nhận.
 

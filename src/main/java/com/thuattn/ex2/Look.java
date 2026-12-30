@@ -46,13 +46,16 @@ final class Look {
     /** which: QuickBar.BOTTOM hoặc QuickBar.TOP. */
     boolean bar(int which) { return p.getBoolean("thanh-" + which, true); }
     void bar(int which, boolean v) { p.edit().putBoolean("thanh-" + which, v).apply(); }
-    List<String> icons(int which) { return ipLast(slots("icon-" + which, QuickBar.DEFAULTS[which])); }
+    List<String> icons(int which) { return slots("icon-" + which, QuickBar.DEFAULTS[which]); }
     void icons(int which, List<String> v) { slots("icon-" + which, v); }
 
-    /** IP luôn ở cuối thanh, icon Wi-Fi ngay trước nó. */
-    static List<String> ipLast(List<String> v) {
-        for (String id : new String[]{"WIFI", "IP"}) if (v.remove(id)) v.add(id);
-        return v;
+    /** Icon mới vào trước ô IP, không đổi thứ tự người dùng đã xếp. */
+    static List<String> insert(List<String> now, String... ids) {
+        for (String id : ids) {
+            int ip = now.indexOf("IP");
+            if (!now.contains(id) && now.size() < QuickBar.MAX) now.add(ip < 0 ? now.size() : ip, id);
+        }
+        return now;
     }
 
     /** Icon mới: chèn một lần vào thanh trên đã tự xếp từ trước, xóa đi thì không chèn lại. */
@@ -106,9 +109,7 @@ final class Look {
 
     private void add(String done, String... ids) {
         if (p.getBoolean(done, false)) return;
-        List<String> now = icons(QuickBar.TOP);
-        for (String id : ids) if (!now.contains(id) && now.size() < QuickBar.MAX) now.add(id);
-        icons(QuickBar.TOP, ipLast(now));
+        icons(QuickBar.TOP, insert(icons(QuickBar.TOP), ids));
         p.edit().putBoolean(done, true).apply();
     }
 

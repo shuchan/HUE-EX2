@@ -1,4 +1,4 @@
-# HUE-EX2 0.23.5
+# HUE-EX2 0.23.6
 
 App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). Viết cho xe của vợ, chia sẻ để ai cần thì dùng, không thương mại hóa.
 
@@ -24,7 +24,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
 ## Tính năng
-Ảnh chụp trực tiếp trên xe, tối 29/12/2026, bằng bản thử trước 0.23.5 nên vài chỗ có thể khác bản đang tải về.
+Ảnh chụp trực tiếp trên xe bằng bản 0.23.6, đêm 30/12/2026.
 
 ### Trang chủ
 ![Trang chủ](anh/trang-chu.png)

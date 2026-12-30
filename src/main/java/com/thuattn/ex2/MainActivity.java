@@ -426,7 +426,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Camera mượt và ổn định hơn. Mọi mục bật tắt trong app được giữ nguyên mỗi lần bật xe. Trang chủ có thẻ Chuyến đi này khi chạy. EQ tự chọn cách cho CarPlay và SmartTube. Nói mở nhạc của một ca sĩ. Thêm 8 widget, chỉnh được độ trong suốt.";
+    private static final String NEWS = "Xếp được mọi icon trên thanh trên, kể cả Wi-Fi và IP. Camera mượt và ổn định hơn. Mọi mục bật tắt trong app được giữ nguyên mỗi lần bật xe. Trang chủ có thẻ Chuyến đi này khi chạy. EQ tự chọn cách cho CarPlay và SmartTube. Nói mở nhạc của một ca sĩ. Thêm 8 widget, chỉnh được độ trong suốt.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -2061,10 +2061,10 @@ public final class MainActivity extends Activity {
 
     private View barPage() {
         return form(5, 2)
-            .toggle("Thanh dưới", "Phủ lên thanh gốc dưới màn hình. Điều hòa, quạt, âm lượng hiện số, bấm mũi tên để chỉnh, bấm vào số nhiệt độ để bật tắt.", barFlag(QuickBar.BOTTOM))
-            .action("Icon thanh dưới", "Thêm, xóa, xếp lại. Thêm được cả app đã cài.", label("Sửa"), barEdit(QuickBar.BOTTOM, "Icon thanh dưới"))
             .toggle("Thanh trên", "Phủ lên thanh trạng thái gốc: Wi-Fi, Bluetooth và USB của xe sẽ bị che.", barFlag(QuickBar.TOP))
             .action("Icon thanh trên", "Thêm, xóa, xếp lại.", label("Sửa"), barEdit(QuickBar.TOP, "Icon thanh trên"))
+            .toggle("Thanh dưới", "Phủ lên thanh gốc dưới màn hình. Điều hòa, quạt, âm lượng hiện số, bấm mũi tên để chỉnh, bấm vào số nhiệt độ để bật tắt.", barFlag(QuickBar.BOTTOM))
+            .action("Icon thanh dưới", "Thêm, xóa, xếp lại. Thêm được cả app đã cài.", label("Sửa"), barEdit(QuickBar.BOTTOM, "Icon thanh dưới"))
             .info("Cần dùng thanh gốc", "Bấm mũi tên ở đầu thanh để ẩn thanh và dùng thanh gốc; bấm mũi tên nhỏ ở góc để hiện lại. Mỗi lần mở HUE-EX2, cả hai thanh tự bật lại.")
             .info("Khi vào số R", "Cả hai thanh tự ẩn để không che camera lùi. App chạy toàn màn hình cũng vậy.").view;
     }
@@ -3393,7 +3393,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 51;
+    static final int VERSION = 52;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
