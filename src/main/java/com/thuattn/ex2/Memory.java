@@ -112,6 +112,12 @@ final class Memory {
     /** Số lần khởi động lúc bật cửa sổ tự do; hệ thống chỉ nhận sau lần khởi động kế tiếp. */
     int splitBoot() { return p.getInt("splitBoot", -1); }
     void splitBoot(int v) { p.edit().putInt("splitBoot", v).apply(); }
+    /** Lần khởi động máy mà dịch vụ nền đã xử lý; -1 là chưa ghi. */
+    int bootSeen() { return p.getInt("lanBat", -1); }
+    void bootSeen(int v) { p.edit().putInt("lanBat", v).apply(); }
+    /** Lúc màn hình tắt mà chưa sáng lại, tính theo đồng hồ của lần khởi động boot; 0 là không có. */
+    long sleptAt(int boot) { return p.getInt("tatManLan", -1) == boot ? p.getLong("tatMan", 0) : 0; }
+    void slept(long at, int boot) { p.edit().putLong("tatMan", at).putInt("tatManLan", boot).apply(); }
     /** App tự mở mỗi lần bật xe; rỗng là tắt, PAIR là mở hai app. */
     static final String PAIR = "2app";
     static final String OWN = "com.thuattn.ex2";

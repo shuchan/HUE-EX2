@@ -103,14 +103,47 @@ final class Apps {
         return out;
     }
 
-    /** Mở app theo tên nói ra ("mở YouTube"). null nếu câu nói không phải mở app nào trên xe. */
-    static String open(Context c, String heard, boolean exact) {
-        PackageManager pm = c.getPackageManager();
-        List<String> names = new ArrayList<String>(), pkgs = new ArrayList<String>();
+    private static void launchable(PackageManager pm, List<String> names, List<String> pkgs) {
         for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
             names.add(r.loadLabel(pm).toString());
             pkgs.add(r.activityInfo.packageName);
         }
+    }
+
+    /**
+     * "mở 2 app" mở cặp đã chọn, "mở Vietmap và SmartTube" mở đúng hai app đó và nhớ làm cặp đang chọn, "thoát 2 app" thì đóng.
+     * false nếu câu nói không phải chuyện hai app. Mất vài giây nên chạy ở luồng riêng, trả lời qua out.
+     */
+    static boolean pair(final Context c, String heard, final VoiceIntent v, final AskGoogle.Said out) {
+        boolean asked = v.type == VoiceIntent.Type.PAIR;
+        if (!asked && v.type != VoiceIntent.Type.UNKNOWN && v.type != VoiceIntent.Type.MUSIC) return false;
+        List<String> names = new ArrayList<String>();
+        final List<String> pkgs = new ArrayList<String>();
+        launchable(c.getPackageManager(), names, pkgs);
+        final int[] two = asked && v.value == 0 ? null : VoiceMatch.two(heard, names, v.type == VoiceIntent.Type.MUSIC);
+        if (!asked && two == null) return false;
+        // HUE-EX2 không thu vào nửa màn hình được.
+        if (two != null && (pkgs.get(two[0]).equals(c.getPackageName()) || pkgs.get(two[1]).equals(c.getPackageName()))) return false;
+        new Thread("hai-app") {
+            @Override public void run() {
+                Memory m = new Memory(c);
+                if (two == null && v.value == 0) {
+                    out.answer(SplitWindows.close(c, m));
+                    return;
+                }
+                if (two != null) m.pair(pkgs.get(two[0]), pkgs.get(two[1]));
+                String why = SplitWindows.blocked(c, m);
+                out.answer(why != null ? why : SplitWindows.open(c, m.left(), m.right(), m.split()));
+            }
+        }.start();
+        return true;
+    }
+
+    /** Mở app theo tên nói ra ("mở YouTube"). null nếu câu nói không phải mở app nào trên xe. */
+    static String open(Context c, String heard, boolean exact) {
+        PackageManager pm = c.getPackageManager();
+        List<String> names = new ArrayList<String>(), pkgs = new ArrayList<String>();
+        launchable(pm, names, pkgs);
         int i = VoiceMatch.app(heard, names, exact);
         if (i < 0) return null;
         // Vào số R không được đưa app nào đè lên camera lùi.

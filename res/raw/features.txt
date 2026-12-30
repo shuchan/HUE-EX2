@@ -48,6 +48,7 @@
 * Bộ chỉnh âm EQ cho nhạc CarPlay và app trên xe (SmartTube...), lưu nhiều kiểu, sao lưu và khôi phục
 # Giọng nói
 * Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt
+- Mở hai app cạnh nhau: "mở 2 app", "chia đôi màn hình", hoặc gọi tên như "mở Vietmap và SmartTube"
 - Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn
 - Hỏi Google rồi đọc câu trả lời, miễn phí
 - Đọc trả lời bằng giọng tiếng Việt, chọn giọng và kênh phát

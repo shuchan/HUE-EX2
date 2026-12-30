@@ -284,7 +284,12 @@ public final class BackgroundService extends Service {
             }
             List<Tasks.Task> t = Tasks.list(BackgroundService.this);
             String top = t.isEmpty() ? "" : t.get(0).pkg;
-            if (top.equals(CAMERA) || Phone.isProjection(top)) return;
+            if (top.equals(CAMERA) || !t.isEmpty() && Phone.screen(t.get(0)) != null) return;
+            // App nối đang hiện hộp thoại nối CarPlay: chờ xong rồi mới quyết định mở gì.
+            if (top.equals(Phone.ADAPTER) && ++carplayTries < 40) {
+                worker.postDelayed(this, 3000);
+                return;
+            }
             if (pkg.equals(Memory.PAIR)) {
                 // Mở hai app mất vài giây, không để chặn việc theo dõi số R.
                 network.post(new Runnable() {
@@ -294,17 +299,20 @@ public final class BackgroundService extends Service {
             }
             // Chưa có iPhone mà mở thì app gốc chỉ báo lỗi, bảo cắm cáp; nối không dây xong thì CarPlay tự hiện đè lên.
             boolean alone = pkg.equals(Phone.CARPLAY) && !Phone.look(BackgroundService.this).connected && !Phone.cable(BackgroundService.this);
+            // Màn hình chỉ tắt một lát mà đang xem app khác thì không chen vào.
+            if (!boarded && !MainActivity.visible && !Tasks.home(BackgroundService.this)) return;
             if (alone || pkg.equals(Memory.OWN)) {
-                // Màn hình chỉ tắt một lát mà đang xem app khác thì không chen vào.
-                if (MainActivity.visible || !boarded && !Tasks.home(BackgroundService.this)) return;
+                if (MainActivity.visible) return;
                 startActivity(new Intent(BackgroundService.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 note("Bật xe, mở HUE-EX2");
+                bootLog(BackgroundService.this, "Mở HUE-EX2");
                 return;
             }
             Intent i = Phone.open(BackgroundService.this, pkg);
             if (i == null) return;
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             note("Bật xe, mở " + pkg);
+            bootLog(BackgroundService.this, "Mở " + pkg);
         }
     };
 
@@ -334,10 +342,49 @@ public final class BackgroundService extends Service {
 
     private final BroadcastReceiver wake = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) offAt = SystemClock.elapsedRealtime();
-            // Đầu xe thường ngủ chứ không tắt hẳn, nên lên xe lại sau khi nghỉ cũng tính là một lần bật xe.
-            else if (offAt > 0 && !memory.autoStart() && !MainActivity.visible && arrived(offAt, SystemClock.elapsedRealtime())) stopSelf();
-            else schedule();
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                offAt = SystemClock.elapsedRealtime();
+                memory.slept(offAt, SplitWindows.bootCount(BackgroundService.this));
+            }
+            else turnedOn();
+        }
+    };
+
+    /** Đầu xe thường ngủ chứ không tắt hẳn, nên lên xe lại sau khi nghỉ cũng tính là một lần bật xe. */
+    private void turnedOn() {
+        if (offAt > 0 && !memory.autoStart() && !MainActivity.visible && arrived(offAt, SystemClock.elapsedRealtime())) stopSelf();
+        else schedule();
+    }
+
+    /** Dịch vụ xe ghi 0 khi tắt nguồn, 1 khi bật. */
+    private static final String POWER = "set_back_light";
+    private boolean powerOff;
+    private long scheduledAt;
+
+    private boolean powered() { return android.provider.Settings.System.getInt(getContentResolver(), POWER, 1) != 0; }
+
+    /**
+     * Tắt xe rồi bật lại trong khoảng 5 phút thì đầu xe chưa ngủ: Android không báo SCREEN_OFF, SCREEN_ON,
+     * nhưng dịch vụ xe vẫn tắt đèn nền, Wi-Fi, Bluetooth và Hotspot. Đã đối chiếu nhật ký xe 30/12/2026.
+     */
+    private final android.database.ContentObserver power = new android.database.ContentObserver(new Handler()) {
+        @Override public void onChange(boolean self) {
+            long now = SystemClock.elapsedRealtime();
+            if (!powered()) {
+                if (powerOff) return;
+                powerOff = true;
+                offAt = now;
+                memory.slept(offAt, SplitWindows.bootCount(BackgroundService.this));
+                worker.removeCallbacks(carplayStart);
+                network.removeCallbacks(wireless);
+                network.removeCallbacks(radio);
+                network.removeCallbacks(seek);
+                bootLog(BackgroundService.this, "Xe tắt nguồn");
+            } else if (powerOff && now - scheduledAt > 20000) {
+                // Vừa thức từ giấc ngủ thì SCREEN_ON đã lo, không làm lại.
+                bootLog(BackgroundService.this, "Xe bật nguồn");
+                turnedOn();
+            }
         }
     };
 
@@ -432,6 +479,11 @@ public final class BackgroundService extends Service {
         IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
         screen.addAction(Intent.ACTION_SCREEN_OFF);
         registerReceiver(wake, screen);
+        getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(POWER), false, power);
+        // Hệ thống có thể tắt tiến trình lúc xe ngủ rồi chạy lại: lấy lại mốc tắt màn hình để lần sáng tới vẫn tính là bật xe.
+        powerOff = !powered();
+        offAt = memory.sleptAt(SplitWindows.bootCount(this));
+        if (offAt == 0 && !awake()) offAt = SystemClock.elapsedRealtime();
         getPackageManager().getPackageInstaller().registerSessionCallback(installs, ui);
         network.post(approve);
         Tasks.watch(new Tasks.Watcher() {
@@ -499,6 +551,16 @@ public final class BackgroundService extends Service {
     /** Lúc màn hình tắt gần nhất; 0 là chưa tắt lần nào từ khi dịch vụ chạy. */
     private long offAt;
 
+    private boolean awake() { return ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive() && powered(); }
+
+    /**
+     * Có phải một lần bật xe không, hay dịch vụ chỉ chạy lại giữa đường (cập nhật, lỗi).
+     * seen: lần khởi động máy đã xử lý, -1 là chưa ghi lần nào.
+     */
+    static boolean woke(long offAt, long now, boolean awake, int boot, int seen) {
+        return now < 180000 || seen != -1 && seen != boot || offAt > 0 && awake;
+    }
+
     /** Vừa lên xe: máy mới khởi động dưới 3 phút, hoặc màn hình đã tắt ít nhất 10 phút. Dịch vụ tự chạy lại giữa chừng thì không tính. */
     static boolean arrived(long offAt, long now) { return offAt == 0 ? now < 180000 : now - offAt >= 600000; }
 
@@ -544,6 +606,8 @@ public final class BackgroundService extends Service {
         @Override public void run() {
             // CarPlay không dây đang chạy thì app gốc cố ý tắt Bluetooth.
             if (!WirelessCarPlay.running()) WirelessCarPlay.bluetoothOn();
+            // Lệnh bật Wi-Fi lúc xe còn đang khởi động có thể bị xe tắt lại.
+            if (!memory.wireless()) wifiOn();
             // Chọn CarPlay không dây thì connect tự lo: bật lại giữa lúc iPhone đang nối sẽ làm hỏng lần nối đó.
             if (!memory.wireless() && ++radioPasses < 4) network.postDelayed(this, 15000);
         }
@@ -582,6 +646,7 @@ public final class BackgroundService extends Service {
                 return;
             }
             note("CarPlay không dây: " + told);
+            bootLog(BackgroundService.this, "CarPlay không dây: " + told);
         }
     };
 
@@ -592,6 +657,9 @@ public final class BackgroundService extends Service {
     }
 
     private void schedule() {
+        // Đèn nền còn tắt thì lần này chưa phải bật xe, để dành cho lúc xe bật nguồn.
+        powerOff = !powered();
+        if (!powerOff) scheduledAt = SystemClock.elapsedRealtime();
         if (!memory.wireless()) wifiOn();
         worker.removeCallbacks(airStart);
         if (memory.airStart() && arrived(offAt, SystemClock.elapsedRealtime())) worker.postDelayed(airStart, 5000);
@@ -632,7 +700,12 @@ public final class BackgroundService extends Service {
         worker.post(watch);
         worker.removeCallbacks(carplayStart);
         // Dịch vụ vừa chạy lại giữa đường (cập nhật, lỗi) thì không phải là bật xe: không mở app đè lên hay cắt Wi-Fi.
-        boolean woke = offAt > 0 || SystemClock.elapsedRealtime() < 180000;
+        int boot = SplitWindows.bootCount(this);
+        boolean awake = awake(), woke = woke(offAt, SystemClock.elapsedRealtime(), awake, boot, memory.bootSeen());
+        bootLog(this, (woke ? "Bật xe" : "Chạy lại giữa đường") + ", máy đã chạy " + SystemClock.elapsedRealtime() / 1000 + " giây, màn hình " + (awake ? "sáng" : "tắt")
+            + ", mốc tắt " + offAt / 1000 + ", ưu tiên " + (memory.wireless() ? "CarPlay không dây" : "Wi-Fi") + ", tự mở " + memory.startApp());
+        memory.bootSeen(boot);
+        if (awake) memory.slept(0, boot);
         boarded = arrived(offAt, SystemClock.elapsedRealtime());
         if (woke) worker.postDelayed(carplayStart, 10000);
         network.removeCallbacks(wireless);
@@ -1096,6 +1169,23 @@ public final class BackgroundService extends Service {
         write("chay-nen.txt", log.events());
     }
 
+    /** Nhật ký các lần khởi động, giữ qua các lần dịch vụ chạy lại (chay-nen.txt thì ghi đè). */
+    static void bootLog(Context c, String s) {
+        File dir = c.getExternalFilesDir(null);
+        if (dir == null) return;
+        File f = new File(dir, "khoi-dong.txt");
+        try {
+            FileOutputStream o = new FileOutputStream(f, f.length() < 50000);
+            try {
+                o.write((now() + " " + s + "\n").getBytes("UTF-8"));
+            } finally {
+                o.close();
+            }
+        } catch (java.io.IOException e) {
+            Log.w("HueEx2", "Không lưu được nhật ký khởi động", e);
+        }
+    }
+
     private void write(String name, String text) {
         File dir = getExternalFilesDir(null);
         if (dir == null) return;
@@ -1114,6 +1204,7 @@ public final class BackgroundService extends Service {
     @Override public void onDestroy() {
         ui.removeCallbacksAndMessages(null);
         unregisterReceiver(wake);
+        getContentResolver().unregisterContentObserver(power);
         getPackageManager().getPackageInstaller().unregisterSessionCallback(installs);
         worker.removeCallbacksAndMessages(null);
         wheel.close();

@@ -431,6 +431,12 @@ final class WheelMic {
             });
             return;
         }
+        if (Apps.pair(context, heard, intent, new AskGoogle.Said() {
+            @Override public void answer(String a) {
+                logger.note("Hai app (giọng nói): " + a);
+                say(a);
+            }
+        })) return;
         if (intent.type == VoiceIntent.Type.UNKNOWN || intent.type == VoiceIntent.Type.MUSIC) {
             String app = Apps.open(context, heard, true);
             if (app != null) {

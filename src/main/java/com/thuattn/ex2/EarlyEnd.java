@@ -47,8 +47,8 @@ final class EarlyEnd {
         // "bật camera" có thể thành "bật camera khi lùi": chờ thêm một chút trước khi làm.
         if (k != null && k.grows(s)) return ended ? 300 : 800;
         if (v.type == VoiceIntent.Type.UNKNOWN) return k != null && k.knows(s) ? (ended ? 150 : 450) : (ended ? 400 : 1200);
-        // "mở nhạc" có thể thành "mở nhạc của Sơn Tùng", tên bài hát còn dài thêm.
-        if (v.type == VoiceIntent.Type.SONG || v.type == VoiceIntent.Type.MUSIC && v.value == 2) return ended ? 400 : 1000;
+        // "mở nhạc" có thể thành "mở nhạc của Sơn Tùng", tên bài hát còn dài thêm; "mở 2 app" cũng có thể kèm tên hai app.
+        if (v.type == VoiceIntent.Type.SONG || v.type == VoiceIntent.Type.PAIR || v.type == VoiceIntent.Type.MUSIC && v.value == 2) return ended ? 400 : 1000;
         // "hai mươi" có thể thành "hai mươi bốn"; "mở cốp" có thể thành "mở cốp trước".
         if (p.endsWith(" muoi ") || p.endsWith(" cop ") || Talk.needsConfirm(v)
             || v.type == VoiceIntent.Type.COMMAND && v.kind.window()) return ended ? 350 : 900;

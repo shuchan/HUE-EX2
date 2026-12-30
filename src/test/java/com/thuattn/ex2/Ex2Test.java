@@ -281,6 +281,12 @@ public class Ex2Test {
         assertEquals("10.0.0.200", QuickBar.ip(0xC800000A));
         assertEquals("", QuickBar.ip(0));
         assertTrue(BackgroundService.arrived(0,60000)); assertFalse(BackgroundService.arrived(0,3600000)); assertFalse(BackgroundService.arrived(1000,300000)); assertTrue(BackgroundService.arrived(1000,601000));
+        assertTrue(BackgroundService.woke(0, 60000, true, 5, 5));
+        assertFalse("chạy lại giữa đường", BackgroundService.woke(0, 3600000, true, 5, 5));
+        assertTrue("bị tắt lúc ngủ rồi màn hình sáng", BackgroundService.woke(1000, 3600000, true, 5, 5));
+        assertFalse("bị tắt lúc ngủ, màn hình còn tắt", BackgroundService.woke(1000, 3600000, false, 5, 5));
+        assertTrue("máy khởi động lâu mới gọi app", BackgroundService.woke(0, 400000, true, 6, 5));
+        assertFalse("vừa cập nhật từ bản cũ", BackgroundService.woke(0, 3600000, true, 5, -1));
     }
 
     @Test public void groupsSplitApks() {
@@ -415,6 +421,28 @@ public class Ex2Test {
             + "GióĐĐB 5 mi/h. Chất lượng không khíXấu. Độ ẩm71%. Điểm sương60° F.\nĐà Nẵng / Thời tiết\nThứ Ba\nCó mây\nCao: 26°C Thấp: 17°C")));
         assertEquals("Neil Armstrong đáp xuống Mặt Trăng ngày 20 tháng 7 năm 1969.", AskGoogle.result(AskGoogle.lines(head
             + "Neil Armstrong là người đầu tiên đặt chân lên Mặt Trăng\na.vn › b\n13 thg 8, 2025 · Neil Armstrong đáp xuống Mặt Trăng ngày 20 tháng 7 năm 1969.")));
+    }
+
+    @Test public void carPlayScreenBelongsToAdapter() {
+        assertEquals(Phone.CARPLAY, Phone.screen("com.njda.adapter", "com.njda.adapter.view.CarplayMainActivity"));
+        assertEquals(Phone.AUTO, Phone.screen("com.njda.adapter", "com.njda.adapter.view.AutoMainActivity"));
+        assertNull(Phone.screen("com.njda.adapter", "com.njda.adapter.view.TransparentActivity"));
+        assertNull(Phone.screen("com.thuattn.ex2", "com.thuattn.ex2.MainActivity"));
+    }
+
+    @Test public void opensTwoApps() {
+        for (String s : new String[]{"mở 2 app", "Mở hai app", "mở hai ứng dụng lên", "chia đôi màn hình", "chia màn hình", "bật màn hình đôi", "mở cặp app", "mở 2 app Vietmap và SmartTube"}) assertEquals(s, "PAIR:1", v(s));
+        for (String s : new String[]{"thoát 2 app", "tắt chia đôi màn hình", "đóng hai ứng dụng"}) assertEquals(s, "PAIR:0", v(s));
+        for (String s : new String[]{"đừng mở 2 app", "chọn 2 app", "mở trang hai app", "mở app"}) assertEquals(s, "UNKNOWN:0", v(s));
+        assertEquals("COMMAND:WINDOWS:100", v("mở hai cửa sổ"));
+        assertEquals("COMMAND:WINDOWS:0", v("đóng hai kính"));
+        List<String> n = Arrays.asList("Vietmap Live", "SmartTube", "YouTube", "HUE-EX2");
+        assertArrayEquals(new int[]{0, 1}, VoiceMatch.two("mở Vietmap và Smart Tube", n, false));
+        assertArrayEquals(new int[]{2, 0}, VoiceMatch.two("Mở hai app YouTube với Vietmap nhé", n, false));
+        assertArrayEquals(new int[]{0, 2}, VoiceMatch.two("chia đôi màn hình Vietmap và you tube", n, false));
+        assertNull(VoiceMatch.two("mở Vietmap và Zalo", n, false));
+        assertNull(VoiceMatch.two("mở Vietmap", n, false));
+        assertNull(VoiceMatch.two("Vietmap và YouTube cái nào tốt", n, false));
     }
 
     @Test public void opensAppsByName() {

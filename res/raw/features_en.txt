@@ -48,6 +48,7 @@
 * EQ for CarPlay and apps on the head unit (SmartTube...), several saved styles, backup and restore
 # Voice
 * Vietnamese voice assistant: car control, apps, settings
+- Open two apps side by side by voice: say "mở 2 app" or both app names
 - Say "mở nhạc của Sơn Tùng" and SmartTube plays it
 - Ask Google and hear the answer, free
 - Spoken replies in Vietnamese, choice of voice and audio channel

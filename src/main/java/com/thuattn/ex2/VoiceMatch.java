@@ -32,6 +32,17 @@ final class VoiceMatch {
         return -1;
     }
 
+    private static final java.util.regex.Pattern TWO = java.util.regex.Pattern.compile("^ (?:mo|bat|chay|chia doi|chia) "
+        + "(?:(?:giup|cho|toi|minh|2|hai|app|ap|ung dung|phan mem|man hinh|chia doi) )*(.+?) (?:va|voi|cung voi|cung) (.+?) $");
+
+    /** "mở Vietmap và SmartTube": vị trí app bên trái và bên phải, null nếu câu không gọi đúng hai app. */
+    static int[] two(String heard, List<String> names, boolean exact) {
+        java.util.regex.Matcher m = TWO.matcher(VoiceIntent.plain(heard));
+        if (!m.find()) return null;
+        int a = app("mở " + m.group(1), names, exact), b = app("mở " + m.group(2), names, exact);
+        return a < 0 || b < 0 || a == b ? null : new int[]{a, b};
+    }
+
     /** Bật hay tắt, theo từ đầu câu. */
     static int verb(String heard) {
         String p = VoiceIntent.plain(heard);

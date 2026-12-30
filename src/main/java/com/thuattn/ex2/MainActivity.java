@@ -426,7 +426,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Thêm nền dịu cho giao diện (Hồng, Be, Xanh lá, Xanh dương) ngoài Sáng và Tối, ở Màn hình › Giao diện. Thêm Màu xe ở Trang chủ: giữ ảnh thật của xe hoặc vẽ xe theo màu bạn chọn. Kho app có thêm Google và Giọng đọc Google để dùng giọng nói.";
+    private static final String NEWS = "Sửa lỗi tắt xe rồi bật lại trong vài phút thì app không tự mở, không bật Bluetooth, Wi-Fi và không nối CarPlay. Giọng nói mở hai app: nói mở 2 app, chia đôi màn hình, hoặc gọi tên như mở Vietmap và SmartTube. Mở CarPlay không còn khởi động lại CarPlay đang chạy. Bản 0.24.0: Thêm nền dịu cho giao diện (Hồng, Be, Xanh lá, Xanh dương) ngoài Sáng và Tối, ở Màn hình › Giao diện. Thêm Màu xe ở Trang chủ: giữ ảnh thật của xe hoặc vẽ xe theo màu bạn chọn. Kho app có thêm Google và Giọng đọc Google để dùng giọng nói.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -3410,7 +3410,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 54;
+    static final int VERSION = 55;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -3528,17 +3528,21 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /** Câu trả lời tới muộn, từ luồng khác. */
+    private final AskGoogle.Said later = new AskGoogle.Said() {
+        @Override public void answer(final String a) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { if (!isDestroyed()) MainActivity.this.answer(a); }
+            });
+        }
+    };
+
     private void obey(String heard, VoiceIntent v) {
         if (v.type == VoiceIntent.Type.SONG) {
-            Songs.play(getApplicationContext(), Songs.wanted(heard), new AskGoogle.Said() {
-                @Override public void answer(final String a) {
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() { if (!isDestroyed()) MainActivity.this.answer(a); }
-                    });
-                }
-            });
+            Songs.play(getApplicationContext(), Songs.wanted(heard), later);
             return;
         }
+        if (Apps.pair(getApplicationContext(), heard, v, later)) return;
         if (v.type == VoiceIntent.Type.UNKNOWN || v.type == VoiceIntent.Type.MUSIC) {
             String app = Apps.open(this, heard, true);
             if (app != null) {
@@ -3578,13 +3582,7 @@ public final class MainActivity extends Activity {
     }
 
     private void google(String s) {
-        AskGoogle.ask(getApplicationContext(), s, new AskGoogle.Said() {
-            @Override public void answer(final String a) {
-                runOnUiThread(new Runnable() {
-                    @Override public void run() { if (!isDestroyed()) MainActivity.this.answer(a); }
-                });
-            }
-        });
+        AskGoogle.ask(getApplicationContext(), s, later);
     }
 
     private void confirm(VoiceIntent v) {

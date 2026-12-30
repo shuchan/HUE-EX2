@@ -24,6 +24,7 @@ final class Phone {
 
     static final String CARPLAY = "com.njda.carplay";
     static final String AUTO = "com.njda.aauto";
+    static final String ADAPTER = "com.njda.adapter";
 
     private Phone() { }
 
@@ -31,14 +32,26 @@ final class Phone {
         return CARPLAY.equals(pkg) || AUTO.equals(pkg);
     }
 
+    /** Màn hình chiếu nằm ở app nối của hãng, không phải ở app CarPlay; chưa có điện thoại thì nó tự đóng ngay. null nếu không phải. */
+    static String screen(String pkg, String activity) {
+        if (isProjection(pkg)) return pkg;
+        if (!ADAPTER.equals(pkg)) return null;
+        return activity.endsWith(".CarplayMainActivity") ? CARPLAY : activity.endsWith(".AutoMainActivity") ? AUTO : null;
+    }
+
+    static String screen(Tasks.Task t) {
+        return t.top == null ? null : screen(t.top.getPackageName(), t.top.getClassName());
+    }
+
     static State look(Context c) {
         boolean yes = false;
         TreeSet<String> seen = new TreeSet<String>();
         try {
             for (Tasks.Task t : Tasks.list(c)) {
-                if (!isProjection(t.pkg)) continue;
+                String on = screen(t);
+                if (on == null) continue;
                 yes = true;
-                seen.add("màn hình " + t.pkg);
+                seen.add("màn hình " + on);
             }
         } catch (RuntimeException e) {
             seen.add("không đọc được màn hình: " + e);
@@ -76,7 +89,7 @@ final class Phone {
     /** App chiếu không có biểu tượng trong danh sách app, chỉ mở được qua app nối của hãng. null nếu xe không có. */
     static Intent open(Context c, String pkg) {
         if (!isProjection(pkg)) return c.getPackageManager().getLaunchIntentForPackage(pkg);
-        Intent i = new Intent(Intent.ACTION_MAIN).setClassName("com.njda.adapter",
+        Intent i = new Intent(Intent.ACTION_MAIN).setClassName(ADAPTER,
             "com.njda.adapter.view." + (AUTO.equals(pkg) ? "AutoMainActivity" : "CarplayMainActivity"));
         return c.getPackageManager().resolveActivity(i, 0) == null ? null : i;
     }

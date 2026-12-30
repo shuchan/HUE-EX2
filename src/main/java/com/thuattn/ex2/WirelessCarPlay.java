@@ -165,7 +165,7 @@ final class WirelessCarPlay {
         for (int i = 0; i < 12; i++) {
             SystemClock.sleep(500);
             java.util.List<Tasks.Task> t = Tasks.list(c);
-            if (!t.isEmpty() && Phone.CARPLAY.equals(t.get(0).pkg)) return true;
+            if (!t.isEmpty() && Phone.CARPLAY.equals(Phone.screen(t.get(0)))) return true;
         }
         return false;
     }

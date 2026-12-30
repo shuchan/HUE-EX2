@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /** Hiểu câu lệnh tiếng Việt bằng luật cố định, chạy ngay trên xe. Không chắc thì trả UNKNOWN chứ không đoán. */
 final class VoiceIntent {
-    enum Type { COMMAND, STEP, LEAVE, EQ, PRESET, ASK_BATTERY, ASK_OPEN, ASK_OUTSIDE, CAMERA, VOLUME, BRIGHT, BRIGHT_STEP, MUSIC, SONG, UNSUPPORTED, UNKNOWN }
+    enum Type { COMMAND, STEP, LEAVE, EQ, PRESET, ASK_BATTERY, ASK_OPEN, ASK_OUTSIDE, CAMERA, VOLUME, BRIGHT, BRIGHT_STEP, MUSIC, SONG, PAIR, UNSUPPORTED, UNKNOWN }
 
     final Type type;
     /** Chỉ có với COMMAND và STEP. */
@@ -47,11 +47,18 @@ final class VoiceIntent {
         return false;
     }
 
+    /** Các cách gọi mở hai app cạnh nhau. Không có "hai cửa sổ" vì đó là kính xe. */
+    private static final String[] TWO = {"2 app", "hai app", "2 ap", "hai ap", "2 phan mem", "hai phan mem", "app doi",
+        "cap app", "app song song", "chia doi", "chia man hinh", "man hinh doi", "2 man hinh", "hai man hinh"};
+
     static VoiceIntent parse(String spoken) {
         if (Songs.wanted(spoken) != null) return of(Type.SONG, 0);
         // "của" và "cửa" cũng vậy; "đô la" không phải nhiệt độ.
         // "đóng kính lại" và "đóng kính lái" chỉ khác nhau ở dấu.
         String s = plain(Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replace("kính lại", "kính").replace("của", " ").replace("đô la", " "));
+        // "chọn 2 app", "mở trang hai app" là nút và trang của app.
+        // "ứng dụng" bỏ dấu có chữ "dung" như "đừng".
+        if (has(s.replace(" ung dung ", " app "), TWO) && !has(s.replace(" ung dung ", " app "), "dung", "khong", "khoan", "chon", "trang")) return of(Type.PAIR, has(s, "tat", "dong", "thoat", "ngat", "bo") ? 0 : 1);
         // "... không" hoặc "... chưa" ở cuối là câu hỏi.
         if ((s.endsWith(" khong ") || s.endsWith(" chua ")) && has(s, "kinh", "cua", "cop", "dong het")) return of(Type.ASK_OPEN, 0);
         // "dừng nhạc" và "đừng" viết không dấu giống nhau, nên phải có chữ nhạc.

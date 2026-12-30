@@ -1,4 +1,4 @@
-# HUE-EX2 0.24.0
+# HUE-EX2 0.24.1
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -104,6 +104,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Giọng nói](anh/giong-noi.png)
 
 - **Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt**
+- Mở hai app cạnh nhau: "mở 2 app", "chia đôi màn hình", hoặc gọi tên như "mở Vietmap và SmartTube"
 - Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn
 - Hỏi Google rồi đọc câu trả lời, miễn phí
 - Đọc trả lời bằng giọng tiếng Việt, chọn giọng và kênh phát
