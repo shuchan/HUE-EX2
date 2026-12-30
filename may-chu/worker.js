@@ -39,7 +39,7 @@ async function receive(req, env) {
 
 const SOURCES = ['tiktok', 'facebook', 'zalo', 'youtube', 'google', 'github'];
 
-/** Đếm một lượt mở trang web, chỉ cộng vào tổng số của ngày theo nguồn. Trả về tổng số lượt để trang hiện ra. */
+/** Đếm một lượt mở trang web, chỉ cộng vào tổng số của ngày theo nguồn. */
 async function visit(req, env) {
   const { success } = await env.LIMIT.limit({ key: 'web' + (req.headers.get('cf-connecting-ip') || '?') });
   if (!success) return new Response('cham lai', { status: 429 });
@@ -49,8 +49,7 @@ async function visit(req, env) {
   if (typeof from !== 'string') return new Response('sai dinh dang', { status: 400 });
   await env.DB.prepare('INSERT INTO visits (day, source, n) VALUES (?, ?, 1) ON CONFLICT (day, source) DO UPDATE SET n = n + 1')
     .bind(day(), SOURCES.includes(from) ? from : 'khac').run();
-  const { n } = await env.DB.prepare('SELECT SUM(n) n FROM visits').first();
-  return new Response(String(n), { headers: { 'access-control-allow-origin': 'https://shuchan.github.io', 'cache-control': 'no-store' } });
+  return new Response('ok');
 }
 
 async function allowed(req, env) {
@@ -72,6 +71,7 @@ async function page(env) {
   // shortcut: chỉ gộp 1000 báo cáo mới nhất, đủ cho vài chục xe; nhiều hơn thì gộp bằng SQL.
   const { results } = await env.DB.prepare('SELECT day, body FROM reports ORDER BY id DESC LIMIT 1000').all();
   const { results: visits } = await env.DB.prepare('SELECT day, source, n FROM visits ORDER BY day DESC, n DESC LIMIT 200').all();
+  const total = await env.DB.prepare('SELECT COALESCE(SUM(n), 0) n FROM visits').first();
   const by = {}, crash = {}, cmds = {}, missing = {}, notes = [];
   for (const { day, body } of results) {
     const r = JSON.parse(body), who = `${r.v} · ${r.sw || '?'}${r.car ? '' : ' (không phải xe)'}`;
@@ -91,7 +91,7 @@ async function page(env) {
   const bad = c => c['khong-doi'] + c['tu-choi'];
   const html = `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HUE-EX2: báo lỗi và lượt mở web</title>
 <style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #8884;overflow-wrap:anywhere}pre{overflow:auto;background:#8882;padding:12px}</style>
-<h1>Lượt mở trang web</h1>${table(['Ngày (UTC)', 'Nguồn', 'Lượt'], visits.map(r => [r.day, r.source, r.n]))}
+<h1>Lượt mở trang web: ${total.n}</h1>${table(['Ngày (UTC)', 'Nguồn', 'Lượt'], visits.map(r => [r.day, r.source, r.n]))}
 <h1>Báo lỗi HUE-EX2</h1><p>${results.length} báo cáo gần nhất, tự xóa sau ${KEEP_DAYS} ngày.</p>
 <h2>Bản app và phần mềm xe</h2>${table(['Bản', 'Số báo cáo'], top(by))}
 <h2>Lỗi làm app dừng</h2>${Object.entries(crash).sort((a, b) => b[1].n - a[1].n).map(([t, c]) =>
