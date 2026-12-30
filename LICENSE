@@ -1,4 +1,17 @@
-Required Notice: Copyright (c) 2026 Thuat IT (https://github.com/shuchan/HUE-EX2)
+Required Notice: Copyright (c) 2026 Thuat IT — HUE-EX2 by Thuat Ice Tea / Shuchan (https://github.com/shuchan/HUE-EX2)
+
+## Điều kiện ghi nguồn bắt buộc / Required attribution
+
+Đây là điều kiện bổ sung của bên cấp phép, đi kèm giấy phép PolyForm Noncommercial bên dưới. Bạn phải chấp nhận tất cả thì mới nhận được bất kỳ giấy phép nào. Mọi bản sao, bản sửa đổi hay bản phái sinh của phần mềm này phải:
+
+1. Giữ nguyên dòng `Required Notice` ở trên và toàn bộ văn bản giấy phép này; không được xóa, che hay thay thế.
+2. Ghi rõ nguồn gốc ở nơi người dùng thấy được (ví dụ màn hình "Giới thiệu" và phần mô tả khi phát hành): "Dựa trên HUE-EX2 của Thuat Ice Tea (Shuchan) — github.com/shuchan/HUE-EX2".
+3. Không mạo danh tác giả gốc và không trình bày bản phái sinh như thể là bản chính thức của HUE-EX2 (đổi rõ tên và biểu tượng để người dùng không nhầm).
+4. Không thương mại hóa dưới mọi hình thức: thu tiền cài đặt, bán thiết bị/đầu xe kèm app, quảng cáo trả phí, hay bất kỳ cách kiếm tiền nào từ app hoặc mã nguồn.
+
+Vi phạm bất kỳ điều kiện nào ở trên sẽ chấm dứt mọi giấy phép của bạn theo mục "Violations" bên dưới.
+
+These attribution conditions are additional to the PolyForm Noncommercial terms below; you must accept all of them to receive any license.
 
 # PolyForm Noncommercial License 1.0.0
 

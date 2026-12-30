@@ -188,6 +188,13 @@ Mã tín hiệu và cách gọi dịch vụ của xe dựa trên các dự án m
 Ex2-Energia (Apache-2.0), jelly-open-source (MIT), EX2ToolsIV (MIT), meu-ex2 (MIT). Biểu tượng: Material Symbols của Google (Apache-2.0).
 
 ## Giấy phép
-[PolyForm Noncommercial 1.0.0](LICENSE): được dùng, sửa và chia sẻ miễn phí, phải giữ ghi nguồn; **không được bán app, không được dùng app hay mã nguồn để kiếm tiền**, kể cả thu tiền cài app. Các bản tới 0.23.3 theo giấy phép MIT.
+[PolyForm Noncommercial 1.0.0](LICENSE): được dùng, sửa và chia sẻ **miễn phí** cho mục đích phi thương mại. Nếu bạn chia sẻ lại hoặc làm bản phái sinh, bắt buộc:
+
+- **Giữ nguyên giấy phép và dòng ghi nguồn** (`Required Notice`), không xóa hay che.
+- **Ghi rõ nguồn** ở nơi người dùng thấy (màn hình Giới thiệu, mô tả bản phát hành): "Dựa trên HUE-EX2 của Thuat Ice Tea (Shuchan) — github.com/shuchan/HUE-EX2".
+- **Không mạo danh**: bản sửa phải đổi rõ tên và biểu tượng, không trình bày như bản chính thức của HUE-EX2.
+- **Không thương mại hóa** dưới mọi hình thức: bán app, thu tiền cài đặt, bán đầu xe kèm app, quảng cáo trả phí…
+
+Vi phạm là chấm dứt giấy phép (xem mục Violations trong [LICENSE](LICENSE)). Các bản tới 0.23.3 theo giấy phép MIT.
 
 Dev: Thuat Ice Tea (Shuchan)
