@@ -55,8 +55,8 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 
 | Phiên bản | Tải gói (đã kèm HUE-EX2) |
 |---|---|
-| 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1111.zip) |
-| 1114, 1121 | [HUE-EX2-cai-lan-dau-xe-1114-1121.zip](https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1114-1121.zip) |
+| 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip) |
+| 1114, 1121 | [HUE-EX2-cai-lan-dau-xe-1114-1121.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114-1121.zip) |
 
 Mã SHA-256 để kiểm tra (nếu muốn):
 - xe 1111: `436ac7d562aeb9ccabc1b405967c246ad47d860b83ba264d900230084e500fcf`

@@ -1,4 +1,5 @@
-// Nhận báo lỗi ẩn danh của HUE-EX2. Chỉ lưu các mục liệt kê trong clean(), không lưu IP, tự xóa sau 90 ngày.
+// Nhận báo lỗi ẩn danh của HUE-EX2 và đếm lượt mở trang web. Đếm chỉ lưu tổng số mỗi ngày.
+// Báo lỗi chỉ lưu các mục liệt kê trong clean(), không lưu IP, tự xóa sau 90 ngày.
 const MAX_BYTES = 32 * 1024, MAX_PER_DAY = 3000, KEEP_DAYS = 90;
 
 const day = (back = 0) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10);
@@ -36,6 +37,21 @@ async function receive(req, env) {
   return new Response('ok');
 }
 
+const SOURCES = ['tiktok', 'facebook', 'zalo', 'youtube', 'google', 'github'];
+
+/** Đếm một lượt mở trang web, chỉ cộng vào tổng số của ngày theo nguồn. */
+async function visit(req, env) {
+  const { success } = await env.LIMIT.limit({ key: 'web' + (req.headers.get('cf-connecting-ip') || '?') });
+  if (!success) return new Response('cham lai', { status: 429 });
+  const raw = await req.text();
+  let from = null;
+  try { from = raw.length < 200 ? JSON.parse(raw).tu : null; } catch { /* trả 400 bên dưới */ }
+  if (typeof from !== 'string') return new Response('sai dinh dang', { status: 400 });
+  await env.DB.prepare('INSERT INTO visits (day, source, n) VALUES (?, ?, 1) ON CONFLICT (day, source) DO UPDATE SET n = n + 1')
+    .bind(day(), SOURCES.includes(from) ? from : 'khac').run();
+  return new Response('ok');
+}
+
 async function allowed(req, env) {
   const m = /^Basic (.+)$/.exec(req.headers.get('authorization') || '');
   if (!env.ADMIN_TOKEN || !m) return false;
@@ -54,6 +70,7 @@ const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
 async function page(env) {
   // shortcut: chỉ gộp 1000 báo cáo mới nhất, đủ cho vài chục xe; nhiều hơn thì gộp bằng SQL.
   const { results } = await env.DB.prepare('SELECT day, body FROM reports ORDER BY id DESC LIMIT 1000').all();
+  const { results: visits } = await env.DB.prepare('SELECT day, source, n FROM visits ORDER BY day DESC, n DESC LIMIT 200').all();
   const by = {}, crash = {}, cmds = {}, missing = {}, notes = [];
   for (const { day, body } of results) {
     const r = JSON.parse(body), who = `${r.v} · ${r.sw || '?'}${r.car ? '' : ' (không phải xe)'}`;
@@ -71,8 +88,9 @@ async function page(env) {
     if (r.note) notes.push([day, who, r.note]);
   }
   const bad = c => c['khong-doi'] + c['tu-choi'];
-  const html = `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Báo lỗi HUE-EX2</title>
+  const html = `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HUE-EX2: báo lỗi và lượt mở web</title>
 <style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #8884;overflow-wrap:anywhere}pre{overflow:auto;background:#8882;padding:12px}</style>
+<h1>Lượt mở trang web</h1>${table(['Ngày (UTC)', 'Nguồn', 'Lượt'], visits.map(r => [r.day, r.source, r.n]))}
 <h1>Báo lỗi HUE-EX2</h1><p>${results.length} báo cáo gần nhất, tự xóa sau ${KEEP_DAYS} ngày.</p>
 <h2>Bản app và phần mềm xe</h2>${table(['Bản', 'Số báo cáo'], top(by))}
 <h2>Lỗi làm app dừng</h2>${Object.entries(crash).sort((a, b) => b[1].n - a[1].n).map(([t, c]) =>
@@ -91,6 +109,7 @@ export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     if (path === '/v1' && req.method === 'POST') return receive(req, env);
+    if (path === '/web' && req.method === 'POST') return visit(req, env);
     if (path === '/' && req.method === 'GET') {
       if (await allowed(req, env)) return page(env);
       return new Response('Can mat khau', { status: 401, headers: { 'www-authenticate': 'Basic realm="HUE-EX2"' } });

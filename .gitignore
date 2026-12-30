@@ -8,3 +8,5 @@ nhat-ky/
 .wrangler/
 .dev.vars
 res/raw/keep_apps.apk
+# Gói cài lần đầu: đăng ở Releases để đếm được lượt tải
+mo-khoa-adb/HUE-EX2-cai-lan-dau-*.zip
