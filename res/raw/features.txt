@@ -56,8 +56,9 @@
 # Ứng dụng
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
 - CarPlay không dây (thử nghiệm)
-- Bật xe tự nối lại điện thoại theo cách dùng lần trước: Wi-Fi điện thoại phát hoặc CarPlay không dây
-* Tự mở app khi bật xe
+- Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây
+- Mở CarPlay không được thì tự khởi động lại rồi nối lại
+* Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe
 * Hai app cạnh nhau, chỉnh tỉ lệ
 * Lưu 3 cặp app để mở nhanh
 * Cài app từ file APK trên USB
@@ -74,7 +75,7 @@
 * Thanh dưới tự chọn icon
 - Thanh trên tự chọn icon, có cả tải CPU, RAM, chuyến đi, chế độ lái, chuyển bài
 # Cài đặt
-- Tự cập nhật từ GitHub, tự bật Wi-Fi khi mở xe
+- Tự cập nhật từ GitHub
 - Bật, tắt khởi động cùng xe; mở app là thanh trên, thanh dưới tự hiện
 - Gửi báo lỗi ẩn danh để cải tiến app: tắt sẵn, xem trước được nội dung
 * Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng

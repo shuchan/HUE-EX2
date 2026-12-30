@@ -426,7 +426,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Xếp được mọi icon trên thanh trên, kể cả Wi-Fi và IP. Camera mượt và ổn định hơn. Mọi mục bật tắt trong app được giữ nguyên mỗi lần bật xe. Trang chủ có thẻ Chuyến đi này khi chạy. EQ tự chọn cách cho CarPlay và SmartTube. Nói mở nhạc của một ca sĩ. Thêm 8 widget, chỉnh được độ trong suốt.";
+    private static final String NEWS = "Bật xe tự mở HUE-EX2 và tự bật Bluetooth. Chọn rõ một trong hai cách nối khi bật xe: Wi-Fi, hoặc Hotspot và Bluetooth cho CarPlay không dây. Mở CarPlay không được thì app tự khởi động lại CarPlay rồi nối lại. Tên điện thoại luôn hiện khi dùng CarPlay. EQ bỏ mục dò, chọn thẳng Tự động, Xe A tới D hoặc App A tới C.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -2411,14 +2411,14 @@ public final class MainActivity extends Activity {
                 @Override public void run() { restartPhone(pkg); }
             });
         }
-        return f.toggle("CarPlay không dây", "Thử nghiệm. Bật thì xe phát Hotspot cho iPhone và rời Wi-Fi đang nối. Tắt thì xe tắt Hotspot và bật lại Wi-Fi. Đang bật thì mỗi lần bật xe tự bật Bluetooth, tìm điện thoại rồi nối, tối đa 3 lần; nếu lần trước xe dùng Wi-Fi của điện thoại thì nối lại Wi-Fi đó. Đã tắt thì không tự nối.", new Setting() {
+        return linkRow(f).toggle("CarPlay không dây", "Thử nghiệm. Bật thì xe bật Bluetooth, phát Hotspot, rời Wi-Fi rồi nối iPhone; các lần bật xe sau cũng vậy. Tắt thì xe tắt Hotspot, bật lại Wi-Fi và các lần sau ưu tiên Wi-Fi.", new Setting() {
             @Override public boolean get() { return memory.wireless(); }
             @Override void save(boolean v) { wireless(v); }
         })
             .action("Nối Bluetooth cho CarPlay không dây", "Làm trước khi bật: nối Bluetooth iPhone với xe, bật Wi-Fi trên iPhone.", label("Mở Bluetooth"), new Runnable() {
                 @Override public void run() { settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); }
             })
-            .action("Tự mở khi bật xe", "Mở sau khoảng 10 giây, không mở khi đang ở số R.", new FormPage.Label() {
+            .action("Tự mở khi bật xe", "Mở sau khoảng 10 giây, không mở khi đang ở số R. Chọn CarPlay mà chưa có iPhone thì mở HUE-EX2.", new FormPage.Label() {
                 @Override public String get() { return startName(); }
             }, new Runnable() {
                 @Override public void run() { chooseStart(); }
@@ -2436,7 +2436,7 @@ public final class MainActivity extends Activity {
 
     private String startName() {
         String s = memory.startApp();
-        return s.length() == 0 ? "Tắt" : s.equals(Memory.PAIR) ? "Mở 2 app" : Phone.isProjection(s) ? Phone.name(s) : appName(s);
+        return s.length() == 0 ? "Tắt" : s.equals(Memory.PAIR) ? "Mở 2 app" : s.equals(Memory.OWN) ? "HUE-EX2" : Phone.isProjection(s) ? Phone.name(s) : appName(s);
     }
 
     private void start(String what) {
@@ -2446,10 +2446,10 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseStart() {
-        final String[] what = {"", Phone.CARPLAY, Phone.AUTO, Memory.PAIR, null};
-        int now = 4;
-        for (int i = 0; i < 4; i++) if (what[i].equals(memory.startApp())) now = i;
-        choose("Tự mở khi bật xe", new String[]{"Tắt", "CarPlay", "Android Auto", "Mở 2 app", "App khác"}, now, new Choice() {
+        final String[] what = {"", Memory.OWN, Phone.CARPLAY, Phone.AUTO, Memory.PAIR, null};
+        int now = 5;
+        for (int i = 0; i < 5; i++) if (what[i].equals(memory.startApp())) now = i;
+        choose("Tự mở khi bật xe", new String[]{"Tắt", "HUE-EX2", "CarPlay", "Android Auto", "Mở 2 app", "App khác"}, now, new Choice() {
             @Override public void take(int v) {
                 if (what[v] != null) start(what[v]);
                 else pick("Tự mở khi bật xe", null, new Picked() {
@@ -2460,7 +2460,7 @@ public final class MainActivity extends Activity {
     }
 
     private View updatePage() {
-        return form(6, 0)
+        return linkRow(form(6, 0)
             .action("Phiên bản đang dùng", "Bấm để xem có gì mới.", label(updater.current()), new Runnable() {
                 @Override public void run() { dialog("Có gì mới trong " + updater.current(), NEWS, null, null); }
             })
@@ -2477,11 +2477,7 @@ public final class MainActivity extends Activity {
             .toggle("Khởi động cùng xe", "Tắt thì HUE-EX2 chỉ chạy từ lúc bạn mở app: thanh trên, thanh dưới, widget, nút vô lăng và các mục tự động đều chờ tới lúc đó.", new Setting() {
                 @Override public boolean get() { return memory.autoStart(); }
                 @Override void save(boolean v) { memory.autoStart(v); }
-            })
-            .toggle("Tự bật Wi-Fi khi mở xe", "Để tự cập nhật dùng được ngay. Đang bật CarPlay không dây thì nối CarPlay trước, không bật Wi-Fi khi xe đang phát Hotspot.", new Setting() {
-                @Override public boolean get() { return memory.wifi(); }
-                @Override void save(boolean v) { memory.wifi(v); }
-            }).view;
+            })).view;
     }
 
     private FormPage installRows(FormPage f) {
@@ -3018,19 +3014,28 @@ public final class MainActivity extends Activity {
         });
     }
 
-    /** Đang bật không dây mà chưa nối thì nối, vì app gốc chỉ hiện câu bảo cắm cáp. */
     private void openCarPlay() {
-        if (!memory.wireless()) {
-            openApp(Phone.CARPLAY);
-            return;
-        }
-        apart("MỞ CARPLAY", "Đang nối CarPlay không dây", new Job() {
-            @Override public String run() {
-                String told = Phone.look(getApplicationContext()).connected ? WirelessCarPlay.READY : WirelessCarPlay.connect(getApplicationContext());
-                if (WirelessCarPlay.READY.equals(told)) runOnUiThread(new Runnable() {
-                    @Override public void run() { openApp(Phone.CARPLAY); }
+        apart("MỞ CARPLAY", "Đang mở CarPlay", new Job() {
+            @Override public String run() { return WirelessCarPlay.open(getApplicationContext()); }
+        });
+    }
+
+    private static final String[] LINKS = {"Wi-Fi", "CarPlay không dây"};
+
+    /** Hai cách nối dùng chung một phần phát sóng của xe nên chỉ nhớ được một. */
+    private FormPage linkRow(FormPage f) {
+        return f.action("Ưu tiên khi bật xe", "Chỉ nhớ một cách. Wi-Fi: vào Wi-Fi nhà hoặc Wi-Fi điện thoại phát. CarPlay không dây: bật cùng lúc Hotspot và Bluetooth, chờ iPhone 10 phút, không thấy thì về Wi-Fi.", new FormPage.Label() {
+            @Override public String get() { return LINKS[memory.wireless() ? 1 : 0]; }
+        }, new Runnable() {
+            @Override public void run() {
+                choose("Ưu tiên khi bật xe", LINKS, memory.wireless() ? 1 : 0, new Choice() {
+                    @Override public void take(int v) {
+                        if (memory.wireless() != (v == 1)) wireless(v == 1);
+                        // Chưa từng chọn thì mức đang hiện chỉ là mặc định: lưu lại.
+                        else memory.wireless(v == 1);
+                        refreshForms();
+                    }
                 });
-                return told;
             }
         });
     }
@@ -3056,6 +3061,10 @@ public final class MainActivity extends Activity {
     }
 
     private void openApp(String pkg) {
+        if (Phone.CARPLAY.equals(pkg)) {
+            openCarPlay();
+            return;
+        }
         if (BackgroundService.reversing) {
             set(result, "Chưa mở được, xe đang lùi");
             return;
@@ -3393,7 +3402,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 52;
+    static final int VERSION = 53;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {

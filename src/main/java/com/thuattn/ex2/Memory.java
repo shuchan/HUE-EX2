@@ -114,21 +114,21 @@ final class Memory {
     void splitBoot(int v) { p.edit().putInt("splitBoot", v).apply(); }
     /** App tự mở mỗi lần bật xe; rỗng là tắt, PAIR là mở hai app. */
     static final String PAIR = "2app";
-    String startApp() { return p.getString("startApp", Phone.CARPLAY); }
+    static final String OWN = "com.thuattn.ex2";
+    String startApp() { return p.getString("startApp", OWN); }
     void startApp(String pkg) { p.edit().putString("startApp", pkg).apply(); }
-    /** Bật sẵn để CarPlay, Android Auto không dây và tự cập nhật dùng được ngay sau khi cài. */
-    boolean wifi() { return p.getBoolean("wifi", true); }
-    void wifi(boolean v) { p.edit().putBoolean("wifi", v).apply(); }
-    /** Bật cờ không dây của app CarPlay gốc mỗi lần bật xe. */
-    /** Từ 0.22.4 bật sẵn; khóa cũ "carplayWifi" tắt sẵn nên không dùng lại. */
-    boolean wireless() { return p.getBoolean("carplayKhongDay", true); }
-    void wireless(boolean v) { p.edit().putBoolean("carplayKhongDay", v).putBoolean("wifiDienThoai", false).apply(); }
-    /** Lần cuối xe vào mạng bằng Wi-Fi do điện thoại phát, chứ không phải CarPlay không dây: bật xe thì nối lại đúng cách đó. */
-    boolean phoneWifi() { return p.getBoolean("wifiDienThoai", false); }
-    void phoneWifi(boolean v) { if (v != phoneWifi()) p.edit().putBoolean("wifiDienThoai", v).apply(); }
+    /**
+     * Cách nối ưu tiên khi bật xe, chỉ một trong hai: true là Hotspot và Bluetooth cho CarPlay không dây, false là Wi-Fi.
+     * Chưa chọn thì theo việc đã từng nối CarPlay không dây hay chưa.
+     */
+    boolean wireless() { return p.getBoolean("carplayKhongDay", phone().length() > 0); }
+    void wireless(boolean v) { p.edit().putBoolean("carplayKhongDay", v).apply(); }
     /** Địa chỉ Bluetooth của điện thoại nối CarPlay lần cuối. Chỉ nằm trên xe, không chép vào sao lưu. */
     String phone() { return p.getString("dienThoai", ""); }
     void phone(String v) { p.edit().putString("dienThoai", v).apply(); }
+    /** Tên điện thoại nối lần cuối, để thanh trên vẫn hiện khi CarPlay không dây đã tắt Bluetooth. Không chép vào sao lưu. */
+    String phoneName() { return p.getString("tenDienThoai", ""); }
+    void phoneName(String v) { if (!v.equals(phoneName())) p.edit().putString("tenDienThoai", v).apply(); }
     /** Câu nói không phải lệnh xe thì hỏi Google. */
     boolean google() { return p.getBoolean("google", true); }
     void google(boolean v) { p.edit().putBoolean("google", v).apply(); }

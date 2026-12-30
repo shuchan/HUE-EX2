@@ -494,6 +494,10 @@ final class QuickBar {
             switch (i) {
                 case IP:
                     String name = btName();
+                    // CarPlay không dây chạy là app gốc tắt Bluetooth, nên lấy tên đã nhớ.
+                    Memory known = new Memory(context);
+                    if (name != null) known.phoneName(name);
+                    else if (known.phoneName().length() > 0 && Phone.look(context).connected) name = known.phoneName();
                     m.put(i, name != null ? name : ip());
                     break;
                 case CPU: m.put(i, Load.cpu(context)); break;

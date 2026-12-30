@@ -70,11 +70,6 @@ public final class BackgroundService extends Service {
 
     private final Runnable equalize = new Runnable() {
         @Override public void run() {
-            if (testing) {
-                engine.stop();
-                carEq.stop(true);
-                return;
-            }
             if (!sounds.on()) {
                 engine.stop();
                 carEq.stop(true);
@@ -210,6 +205,8 @@ public final class BackgroundService extends Service {
 
     private Trip trip;
     private int carplayTries;
+    /** Lần sáng màn hình này là vừa lên xe, không phải tắt một lát. */
+    private volatile boolean boarded;
     private Updater updater;
     /** Bản mới đã tìm thấy, chờ xe về số P. Chỉ dùng trên luồng network. */
     private Updater.Release waiting;
@@ -282,7 +279,7 @@ public final class BackgroundService extends Service {
             m.put(Signals.GEAR_ALT, source.read(Signals.GEAR_ALT));
             String g = new Snapshot(m).gear();
             if (Snapshot.NONE.equals(g) || "R".equals(g)) {
-                if (++carplayTries < 10) worker.postDelayed(this, 3000);
+                if (++carplayTries < 40) worker.postDelayed(this, 3000);
                 return;
             }
             List<Tasks.Task> t = Tasks.list(BackgroundService.this);
@@ -295,9 +292,13 @@ public final class BackgroundService extends Service {
                 });
                 return;
             }
-            if (pkg.equals(Phone.CARPLAY) && !Phone.look(BackgroundService.this).connected && !Phone.cable(BackgroundService.this)) {
-                // Chưa có iPhone mà mở thì app gốc chỉ báo lỗi, bảo cắm cáp; nối không dây xong thì CarPlay tự hiện.
-                note(memory.wireless() ? "Bật xe: chờ CarPlay không dây" : "Bật xe: chưa có iPhone, không mở CarPlay");
+            // Chưa có iPhone mà mở thì app gốc chỉ báo lỗi, bảo cắm cáp; nối không dây xong thì CarPlay tự hiện đè lên.
+            boolean alone = pkg.equals(Phone.CARPLAY) && !Phone.look(BackgroundService.this).connected && !Phone.cable(BackgroundService.this);
+            if (alone || pkg.equals(Memory.OWN)) {
+                // Màn hình chỉ tắt một lát mà đang xem app khác thì không chen vào.
+                if (MainActivity.visible || !boarded && !Tasks.home(BackgroundService.this)) return;
+                startActivity(new Intent(BackgroundService.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                note("Bật xe, mở HUE-EX2");
                 return;
             }
             Intent i = Phone.open(BackgroundService.this, pkg);
@@ -340,19 +341,12 @@ public final class BackgroundService extends Service {
         }
     };
 
-    /** Khi đang dò, dịch vụ nhường âm thanh cho SoundTest. */
-    static volatile boolean testing;
     /** Xe đang ở số R: không vẽ gì đè lên camera lùi. */
     static volatile boolean reversing;
 
     static void sync(Context c, Memory m) {
         Intent i = new Intent(c, BackgroundService.class);
-        Look k = new Look(c);
         if (Workshop.on(c)) {
-            c.stopService(i);
-            return;
-        }
-        if (!ChildLock.isDark() && !m.wifi() && !m.wireless() && !m.recircStart() && !m.airStart() && !k.widget() && !k.cards() && !k.bar(QuickBar.BOTTOM) && !k.bar(QuickBar.TOP) && !m.restores() && !m.watching() && !m.cap() && !new SoundStore(c).on() && !new WheelStore(c).on() && m.startApp().length() == 0 && !new Updater(c).auto() && !Report.on() && !m.chargeAlert() && !m.ambientAuto() && !m.ventCycle() && !Recorder.get(c).on()) {
             c.stopService(i);
             return;
         }
@@ -493,6 +487,8 @@ public final class BackgroundService extends Service {
         return START_STICKY;
     }
 
+    private volatile boolean openingPhone;
+
     /** Lúc màn hình tắt gần nhất; 0 là chưa tắt lần nào từ khi dịch vụ chạy. */
     private long offAt;
 
@@ -535,6 +531,17 @@ public final class BackgroundService extends Service {
         }
     };
 
+    private int radioPasses;
+    /** Bật Bluetooth mỗi lần bật xe, dù ưu tiên cách nào. Kiểm lại vì xe có thể tắt nó trong lúc khởi động. */
+    private final Runnable radio = new Runnable() {
+        @Override public void run() {
+            // CarPlay không dây đang chạy thì app gốc cố ý tắt Bluetooth.
+            if (!WirelessCarPlay.running()) WirelessCarPlay.bluetoothOn();
+            // Chọn CarPlay không dây thì connect tự lo: bật lại giữa lúc iPhone đang nối sẽ làm hỏng lần nối đó.
+            if (!memory.wireless() && ++radioPasses < 4) network.postDelayed(this, 15000);
+        }
+    };
+
     private int wirelessTries;
     private long wirelessUntil, seekUntil;
 
@@ -542,45 +549,32 @@ public final class BackgroundService extends Service {
     private final Runnable seek = new Runnable() {
         @Override public void run() {
             try {
-                if (memory.wifi() && WirelessCarPlay.seekWifi(BackgroundService.this) && SystemClock.elapsedRealtime() < seekUntil) network.postDelayed(this, 15000);
+                if (!memory.wireless() && WirelessCarPlay.seekWifi(BackgroundService.this) && SystemClock.elapsedRealtime() < seekUntil) network.postDelayed(this, 15000);
             } catch (RuntimeException e) {
                 note("Không dò được Wi-Fi: " + e);
             }
         }
     };
 
-    /** Nhớ xe đang nối điện thoại bằng cách nào, để lần bật xe sau nối lại đúng cách đó. */
-    private final Runnable linked = new Runnable() {
-        @Override public void run() {
-            Boolean wifi = WirelessCarPlay.using(BackgroundService.this);
-            if (wifi != null) memory.phoneWifi(wifi);
-            network.postDelayed(this, 30000);
-        }
-    };
-
-    /** Chỉ khi nút CarPlay không dây đang bật, nhiều nhất 3 lần mỗi lần bật xe, vì mỗi lần thử là xe phải rời Wi-Fi. */
+    /** Chỉ khi nút CarPlay không dây đang bật, nhiều nhất 3 lần mỗi lần bật xe. */
     private final Runnable wireless = new Runnable() {
         @Override public void run() {
             if (!memory.wireless()) return;
-            // Xe đã vào Wi-Fi của điện thoại: phát Hotspot là cắt mất mạng đó.
-            if (Boolean.TRUE.equals(WirelessCarPlay.using(BackgroundService.this))) return;
             // Đang chạy rồi, kể cả qua cáp: gửi lại cờ hay phát Hotspot có thể làm nó ngắt.
-            String told = Phone.look(BackgroundService.this).connected ? WirelessCarPlay.READY : WirelessCarPlay.resume(BackgroundService.this);
+            String told = Phone.look(BackgroundService.this).connected ? WirelessCarPlay.READY : WirelessCarPlay.connect(BackgroundService.this);
             boolean asked = WirelessCarPlay.TRYING.equals(told);
             // Người dùng tắt trong lúc đang thử.
             if (!memory.wireless()) return;
-            // Chưa thấy điện thoại thì chưa đụng tới Wi-Fi nên không tính là một lần thử: vào Wi-Fi trước, vẫn gọi tiếp trong 10 phút.
-            if (WirelessCarPlay.AWAY.equals(told) && SystemClock.elapsedRealtime() < wirelessUntil) {
-                if (memory.wifi()) wifiOn();
+            // Điện thoại chưa tới: giữ Hotspot và gọi tiếp trong 10 phút, không tính là một lần thử. Hết giờ thì Hotspot tự tắt, xe về Wi-Fi.
+            if (WirelessCarPlay.NO_PHONE.equals(told) && SystemClock.elapsedRealtime() < wirelessUntil) {
                 network.postDelayed(this, 10000);
                 return;
             }
-            if (!WirelessCarPlay.READY.equals(told) && !WirelessCarPlay.AWAY.equals(told) && ++wirelessTries < 3) {
+            if (!WirelessCarPlay.READY.equals(told) && !WirelessCarPlay.NO_PHONE.equals(told) && ++wirelessTries < 3) {
                 network.postDelayed(this, asked ? 40000 : 10000);
                 return;
             }
             note("CarPlay không dây: " + told);
-            if (memory.wifi()) wifiOn();
         }
     };
 
@@ -591,9 +585,7 @@ public final class BackgroundService extends Service {
     }
 
     private void schedule() {
-        // CarPlay không dây nối trước, xong hoặc thôi thử rồi mới tới Wi-Fi.
-        boolean cordless = memory.wireless() && !memory.phoneWifi();
-        if (memory.wifi() && !cordless) wifiOn();
+        if (!memory.wireless()) wifiOn();
         worker.removeCallbacks(airStart);
         if (memory.airStart() && arrived(offAt, SystemClock.elapsedRealtime())) worker.postDelayed(airStart, 5000);
         if (arrived(offAt, SystemClock.elapsedRealtime())) new Trip(this).begin();
@@ -634,16 +626,17 @@ public final class BackgroundService extends Service {
         worker.removeCallbacks(carplayStart);
         // Dịch vụ vừa chạy lại giữa đường (cập nhật, lỗi) thì không phải là bật xe: không mở app đè lên hay cắt Wi-Fi.
         boolean woke = offAt > 0 || SystemClock.elapsedRealtime() < 180000;
+        boarded = arrived(offAt, SystemClock.elapsedRealtime());
         if (woke) worker.postDelayed(carplayStart, 10000);
         network.removeCallbacks(wireless);
         wirelessTries = 0;
         wirelessUntil = seekUntil = SystemClock.elapsedRealtime() + 600000;
         network.removeCallbacks(seek);
         network.postDelayed(seek, 15000);
-        network.removeCallbacks(linked);
-        network.postDelayed(linked, 30000);
-        if (woke && cordless) network.postDelayed(wireless, 5000);
-        else if (memory.wifi()) wifiOn();
+        radioPasses = 0;
+        network.removeCallbacks(radio);
+        if (woke) network.post(radio);
+        if (woke && memory.wireless()) network.postDelayed(wireless, 3000);
         network.removeCallbacks(battery);
         network.postDelayed(battery, 5000);
         // Chờ Wi-Fi hoặc 4G nối lại sau khi xe thức.
@@ -943,9 +936,26 @@ public final class BackgroundService extends Service {
             case PLAY: skip(0); return;
             case NEXT: skip(1); return;
             case CARPLAY:
-                Intent phone = Phone.open(this, Phone.CARPLAY);
-                if (phone == null) quickBubble.show("Không thấy app CarPlay gốc của xe", 2500);
-                else if (!reversing) startActivity(phone.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                if (openingPhone) return;
+                openingPhone = true;
+                quickBubble.show("Đang mở CarPlay", 2500);
+                // Có thể phải khởi động lại CarPlay, hơn một phút: không giữ luồng nào khác.
+                new Thread("mo-carplay") {
+                    @Override public void run() {
+                        String told;
+                        try {
+                            told = WirelessCarPlay.open(getApplicationContext());
+                        } catch (RuntimeException e) {
+                            told = "Lỗi: " + e;
+                        }
+                        openingPhone = false;
+                        BackgroundService.this.note("Mở CarPlay: " + told);
+                        final String said = told;
+                        if (!WirelessCarPlay.READY.equals(said)) ui.post(new Runnable() {
+                            @Override public void run() { quickBubble.show(said, 5000); }
+                        });
+                    }
+                }.start();
                 return;
             default: break;
         }

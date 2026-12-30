@@ -167,13 +167,6 @@ final class SoundEngine {
         return route == Route.ALL_SESSIONS ? Sound.allSessions(dump) : Sound.playing(dump, android.os.Process.myPid());
     }
 
-    /** Thử một cách: giảm mạnh âm lượng qua bộ xử lý. Trả về số phiên gắn được. */
-    int mute(int route) throws Exception {
-        attach(find(route, route == Route.GLOBAL ? "" : dump()));
-        for (AudioEffect e : active.values()) apply(e, new Sound(), -24, 1);
-        return active.size();
-    }
-
     private void attach(int[] want) throws Exception {
         TreeSet<Integer> before = new TreeSet<Integer>(active.keySet());
         TreeSet<Integer> keep = new TreeSet<Integer>();

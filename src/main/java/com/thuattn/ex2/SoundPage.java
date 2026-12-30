@@ -42,7 +42,6 @@ final class SoundPage {
     private ProgressBar meter;
     private Visualizer visualizer;
     private int visualized = -1;
-    private SoundTest test;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -85,7 +84,6 @@ final class SoundPage {
             ui.post(tick);
         } else {
             releaseMeter();
-            if (test != null) test.cancel();
         }
     }
 
@@ -144,7 +142,7 @@ final class SoundPage {
         });
         route = add(top, "", 200, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                startTest();
+                chooseRoute();
             }
         });
         meterButton = add(top, "Cột sóng", 200, new View.OnClickListener() {
@@ -287,7 +285,7 @@ final class SoundPage {
         paint(power, on);
         power.setText(on ? "EQ: bật" : "EQ: tắt");
         paint(route, false);
-        route.setText("Dò cách chỉnh");
+        route.setText("Cách: " + Route.NAMES[store.route()]);
         compress.setEnabled(!store.useCar());
         compress.setAlpha(store.useCar() ? 0.5f : 1f);
         paint(compress, sound.compress > 0);
@@ -323,71 +321,14 @@ final class SoundPage {
             });
     }
 
-    private void startTest() {
-        dialog("Dò cách chỉnh âm thanh", "Phát nhạc với âm lượng vừa đủ nghe rõ. App thử 7 cách trong khoảng 45 giây; "
-            + "mỗi lần tiếng sẽ nhỏ hẳn 4 giây nếu cách đó có tác dụng. Nhớ tên cách làm tiếng nhỏ đi.",
-            new String[]{"Bắt đầu"}, new Change() {
-                @Override public void to(int v) { runTest(); }
-            });
-    }
+    private static final int[] ROUTES = {Route.AUTO, Route.CAR_BANDS_THEN_MODE, Route.CAR_REOPEN_MODE, Route.CAR_BAND_FREQ, Route.CAR_BAND_LEVEL, Route.TRACKS, Route.ALL_SESSIONS, Route.GLOBAL};
 
-    private void runTest() {
-        BackgroundService.testing = true;
-        final boolean was = store.on();
-        store.on(false);
-        BackgroundService.sync(host, memory);
-        test = new SoundTest(host.getApplicationContext());
-        final SoundTest t = test;
-        final Dialog d = new Dialog(host);
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        d.setCancelable(false);
-        LinearLayout c = panel();
-        c.setPadding(dp(48), dp(40), dp(48), dp(40));
-        final TextView big = text("Chuẩn bị", 72, Ui.TEXT, true);
-        big.setGravity(Gravity.CENTER);
-        final TextView small = text("", 30, Ui.MUTED, false);
-        small.setGravity(Gravity.CENTER);
-        c.addView(big);
-        c.addView(small);
-        d.setContentView(c, new ViewGroup.LayoutParams(dp(960), -2));
-        d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        d.show();
-        d.getWindow().setLayout(dp(960), -2);
-        new Thread(new Runnable() {
-            @Override public void run() {
-                t.run(new SoundTest.Progress() {
-                    @Override public void step(final int r, final boolean low) {
-                        ui.post(new Runnable() {
-                            @Override public void run() {
-                                if (r >= 0) {
-                                    big.setText(Route.NAMES[r]);
-                                    big.setTextColor(low ? Ui.MARK : Ui.MUTED);
-                                    small.setText(low ? "Đang làm nhỏ tiếng. Có nhỏ đi không?" : "Trả lại như cũ");
-                                    return;
-                                }
-                                BackgroundService.testing = false;
-                                // Hủy hộp hỏi hay rời trang thì EQ vẫn như trước khi dò.
-                                store.on(was);
-                                BackgroundService.sync(host, memory);
-                                if (host.isDestroyed()) return;
-                                d.dismiss();
-                                askResult(t, was);
-                            }
-                        });
-                    }
-                });
-            }
-        }).start();
-    }
-
-    private void askResult(final SoundTest t, final boolean was) {
-        final String[] names = java.util.Arrays.copyOf(Route.NAMES, Route.NAMES.length + 1);
-        names[Route.NAMES.length] = "Không";
-        dialog("Cách nào làm tiếng nhỏ hẳn?", "Tự động dùng EQ của xe cho app trên xe và App A cho CarPlay, nên chọn trước. Nếu nghe không đổi thì chọn cách đã làm tiếng nhỏ đi.", names, new Change() {
+    private void chooseRoute() {
+        String[] names = new String[ROUTES.length];
+        for (int i = 0; i < names.length; i++) names[i] = (ROUTES[i] == store.route() ? "✓ " : "") + Route.NAMES[ROUTES[i]];
+        dialog("Cách chỉnh âm thanh", "Nên để Tự động: EQ của xe cho app trên xe, App A cho CarPlay. Nghe không đổi thì thử cách khác.", names, new Change() {
             @Override public void to(int v) {
-                t.chosen(names[v]);
-                if (v < Route.NAMES.length) store.route(v);
-                store.on(v < Route.NAMES.length || was);
+                store.route(ROUTES[v]);
                 BackgroundService.sync(host, memory);
                 refresh();
             }

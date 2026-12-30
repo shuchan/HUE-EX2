@@ -56,7 +56,8 @@
 # Apps
 - CarPlay and Android Auto: open, restart on a black screen
 - Wireless CarPlay (experimental)
-- Reconnects the phone the way you last used it: phone hotspot or wireless CarPlay
+- Turns Bluetooth on at every start and connects the way you choose: Wi-Fi or wireless CarPlay
+- Restarts CarPlay and reconnects when it fails to open
 * Open an app when the car starts
 * Two apps side by side, adjustable split
 * 3 saved app pairs for quick opening
@@ -74,7 +75,7 @@
 * Bottom bar with icons you choose
 - Top bar with icons you choose, including CPU load, RAM, trip, drive mode and track keys
 # Settings
-- Updates itself from GitHub, turns Wi-Fi on when the car opens
+- Updates itself from GitHub
 - Start with the car on or off; opening the app shows both bars
 - Anonymous error reports to improve the app: off by default, contents shown first
 * Workshop mode: hides HUE-EX2 before a service visit

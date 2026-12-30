@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 final class WirelessCarPlay {
     static final String NO_PHONE = "Hotspot đã bật nhưng chưa thấy iPhone nối Bluetooth với xe. Nối Bluetooth rồi bấm lại";
     static final String TRYING = "Đang nối CarPlay không dây. Nếu iPhone hỏi thì bấm đồng ý";
-    static final String AWAY = "Chưa thấy điện thoại trong tầm Bluetooth";
+    static final String FAILED = "Đã khởi động lại CarPlay nhưng điện thoại chưa nối. Đang dùng cáp thì rút ra cắm lại";
     static final String READY = "CarPlay đang chạy rồi";
     static final String OFF = "Đã tắt CarPlay không dây và Hotspot, đã bật Wi-Fi";
 
@@ -42,11 +42,6 @@ final class WirelessCarPlay {
     private static final int STOP_MEDIA = 8;
 
     private WirelessCarPlay() { }
-
-    /** Lúc bật xe: tìm điện thoại qua Bluetooth trước, thấy rồi mới phát Hotspot, để điện thoại không ở đây thì xe không mất Wi-Fi. */
-    static String resume(Context c) {
-        return dial(c, 12) == null ? AWAY : connect(c);
-    }
 
     /** Bật Bluetooth rồi gọi lần lượt các điện thoại đã ghép, máy nối CarPlay lần cuối trước. Trả về địa chỉ máy đã nối, null nếu không thấy. */
     private static String dial(Context c, int seconds) {
@@ -93,21 +88,6 @@ final class WirelessCarPlay {
         return n == 0 && phones.contains(last) ? last : phones.get(n % phones.size());
     }
 
-    /** Wi-Fi đang nối là do điện thoại phát: mạng tính tiền theo dung lượng, hoặc dải địa chỉ của iPhone (172.20.10.x). */
-    static boolean phoneNet(int ip, boolean metered) {
-        return ip != 0 && (metered || (ip & 0xFFFFFF) == (172 | 20 << 8 | 10 << 16));
-    }
-
-    /** true = đang dùng Wi-Fi của điện thoại, false = đang dùng CarPlay không dây, null = không phải hai cách đó. */
-    @SuppressWarnings("deprecation")
-    static Boolean using(Context c) {
-        if (hotspot(c)) return running() ? Boolean.FALSE : null;
-        ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
-        android.net.NetworkInfo n = m.getActiveNetworkInfo();
-        if (n == null || !n.isConnected() || n.getType() != ConnectivityManager.TYPE_WIFI) return null;
-        return phoneNet(wifi(c).getConnectionInfo().getIpAddress(), m.isActiveNetworkMetered()) ? Boolean.TRUE : null;
-    }
-
     /** Dò lại mạng đã lưu ngay, vì Android dò thưa dần. true nếu còn phải dò. */
     @SuppressWarnings("deprecation")
     static boolean seekWifi(Context c) {
@@ -122,10 +102,12 @@ final class WirelessCarPlay {
     }
 
     /** Bật cờ rồi nhờ app gốc nối iPhone đang nối Bluetooth. */
-    static String connect(Context c) {
-        String error = feature(c, true);
-        if (error != null) return error;
-        // Bật CarPlay không dây là phát Hotspot ngay, không đợi iPhone nối Bluetooth.
+    static synchronized String connect(Context c) {
+        // Đang chạy thì không đụng tới Bluetooth: app gốc cố ý tắt nó.
+        if (running() && hotspot(c)) return READY;
+        // Bật CarPlay không dây là bật Bluetooth và phát Hotspot ngay, không đợi iPhone.
+        bluetoothOn();
+        String bad = feature(c, true), error;
         keepUntil = SystemClock.elapsedRealtime() + 90000;
         if (!hotspot(c)) {
             error = openHotspot(c);
@@ -134,6 +116,7 @@ final class WirelessCarPlay {
             if (!wanted(c)) return off(c);
             watch(c);
         }
+        if (bad != null) return bad;
         if (Phone.look(c).connected) return READY;
         String address = dial(c, 20);
         if (!wanted(c)) return off(c);
@@ -146,8 +129,45 @@ final class WirelessCarPlay {
         error = call(c, Phone.CARPLAY, PLATFORM + "session.SessionService", SESSION, new int[][]{{WAKEUP}});
         if (error != null) return error;
         new Memory(c).phone(address);
+        String name = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(address).getName();
+        if (name != null) new Memory(c).phoneName(name);
         ask(c, "connect_carplay", address);
         return TRYING;
+    }
+
+    /** Mở màn hình CarPlay; không lên được thì khởi động lại app CarPlay rồi nối lại một lần. Có thể mất hơn một phút. */
+    static synchronized String open(Context c) {
+        if (Phone.open(c, Phone.CARPLAY) == null) return "Không thấy app CarPlay gốc của xe";
+        for (int i = 0; i < 2; i++) {
+            if (BackgroundService.reversing) return "Chưa mở được, xe đang lùi";
+            if (i > 0) {
+                String error = Apps.stop(c, Phone.CARPLAY);
+                if (error != null) return "Không dừng được CarPlay: " + error;
+                SystemClock.sleep(1500);
+            }
+            if (wanted(c) && !Phone.cable(c) && !running()) {
+                String told = connect(c);
+                // Không có điện thoại hoặc người dùng vừa tắt: khởi động lại cũng không giúp gì.
+                if (NO_PHONE.equals(told) || !wanted(c)) return told;
+                if (!TRYING.equals(told)) continue;
+                for (int s = 0; s < 25 && !running(); s++) SystemClock.sleep(1000);
+                if (!running()) continue;
+            }
+            if (show(c)) return READY;
+        }
+        return FAILED;
+    }
+
+    /** true khi màn hình CarPlay đã ở trên cùng. */
+    private static boolean show(Context c) {
+        if (BackgroundService.reversing) return false;
+        c.startActivity(Phone.open(c, Phone.CARPLAY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        for (int i = 0; i < 12; i++) {
+            SystemClock.sleep(500);
+            java.util.List<Tasks.Task> t = Tasks.list(c);
+            if (!t.isEmpty() && Phone.CARPLAY.equals(t.get(0).pkg)) return true;
+        }
+        return false;
     }
 
     private static boolean wanted(Context c) { return new Memory(c).wireless(); }
@@ -164,7 +184,7 @@ final class WirelessCarPlay {
     }
 
     /** App gốc tắt Bluetooth của xe khi CarPlay không dây chạy và không tự bật lại. */
-    private static void bluetoothOn() {
+    static void bluetoothOn() {
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a != null && !a.isEnabled()) a.enable();
     }

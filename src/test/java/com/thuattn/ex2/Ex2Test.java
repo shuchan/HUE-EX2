@@ -509,10 +509,6 @@ public class Ex2Test {
         assertEquals("A", WirelessCarPlay.next(all, "", 0));
         assertEquals("B", WirelessCarPlay.next(all, "A", 1));
         assertNull(WirelessCarPlay.next(new java.util.ArrayList<String>(), "A", 0));
-        // WifiInfo xếp byte thấp trước.
-        int iphone = 172 | 20 << 8 | 10 << 16 | 5 << 24, home = 192 | 168 << 8 | 2 << 16 | 9 << 24;
-        assertTrue(WirelessCarPlay.phoneNet(iphone, false) && WirelessCarPlay.phoneNet(home, true));
-        assertFalse(WirelessCarPlay.phoneNet(home, false) || WirelessCarPlay.phoneNet(0, true));
     }
 
     @Test public void loadIsAPercentage() {
