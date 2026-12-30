@@ -52,6 +52,14 @@ final class Ui {
     /** Bo góc: thẻ, nút. */
     static final int CARD_RADIUS = 24, RADIUS = 16;
 
+    // Nền dịu, theo Look.THEMES từ mục thứ 3 (Hồng, Be, Xanh lá, Xanh dương): {nền, thẻ, nút}. Chữ vẫn tối như Sáng để đọc rõ.
+    private static final int[][] BGS = {
+        {0xFFF6E7EF, 0xFFFFFFFF, 0xFFEBD4E0},
+        {0xFFF3ECDE, 0xFFFFFFFF, 0xFFE7DCC4},
+        {0xFFE7F1E9, 0xFFFFFFFF, 0xFFD5E6DA},
+        {0xFFE7EEF8, 0xFFFFFFFF, 0xFFD5E1F1},
+    };
+
     private static void paint(boolean light) {
         int[] a = ACCENTS[accent];
         BG = light ? Color.rgb(242, 242, 247) : Color.BLACK;
@@ -60,6 +68,12 @@ final class Ui {
         TEXT = light ? Color.rgb(28, 28, 30) : Color.rgb(230, 230, 234);
         MUTED = light ? Color.rgb(99, 99, 104) : Color.rgb(146, 146, 153);
         BUTTON = light ? Color.rgb(229, 229, 234) : Color.rgb(27, 27, 30);
+        if (light && themeIndex >= 3) {
+            int[] bg = BGS[themeIndex - 3];
+            BG = bg[0];
+            CARD = bg[1];
+            BUTTON = bg[2];
+        }
         ACCENT = a[light ? 2 : 0];
         MARK = a[light ? 3 : 1];
         ON = bright(ACCENT) > 0.5 ? Color.BLACK : Color.WHITE;
@@ -78,6 +92,7 @@ final class Ui {
 
     private static boolean light;
     private static int accent;
+    private static int themeIndex;
 
     // Phải nằm sau ACCENTS: khối static chạy theo thứ tự trong file.
     static {
@@ -86,22 +101,25 @@ final class Ui {
 
     static boolean isLight() { return light; }
 
-    /** true nếu sáng tối hoặc màu nhấn đã chọn khác màu đang vẽ. */
+    /** true nếu sáng tối, màu nhấn hoặc nền dịu đã chọn khác màu đang vẽ. */
     static boolean stale(Context c) {
-        return wantsLight(c) != light || new Look(c).accent() != accent;
+        Look la = new Look(c);
+        return wantsLight(c) != light || la.accent() != accent || la.theme() != themeIndex;
     }
 
     static boolean wantsLight(Context c) {
         int t = new Look(c).theme();
         int night = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        return t == 1 || t == 2 && night == Configuration.UI_MODE_NIGHT_NO;
+        return t == 1 || t >= 3 || t == 2 && night == Configuration.UI_MODE_NIGHT_NO;
     }
 
     /** true nếu màu vừa đổi, khi đó phải dựng lại giao diện. */
     static boolean theme(Context c) {
         if (!stale(c)) return false;
+        Look la = new Look(c);
         light = wantsLight(c);
-        accent = new Look(c).accent();
+        accent = la.accent();
+        themeIndex = la.theme();
         paint(light);
         return true;
     }

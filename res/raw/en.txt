@@ -211,6 +211,9 @@ Người đi bộ, trẻ em và người khiếm thị sẽ khó biết xe đang
 Theo xe: sáng ban ngày, tối ban đêm nếu xe tự đổi. = Follow car: light by day and dark at night if the car switches.
 Màu nút = Accent color
 Màu của nút đang chọn, công tắc và chữ nổi bật. Bấm để đổi. = Color of selected buttons, switches and highlights. Tap to change.
+Màu xe = Car color
+Ảnh thật = Real photo
+Xe hiện ở Trang chủ. Ảnh thật dùng ảnh xe của bạn; chọn màu thì vẽ xe theo màu đó. = The car shown on Home. Real photo uses your car's own photo; pick a color to draw the car in that color.
 Độ sáng theo đèn pha = Brightness follows headlights
 Đổi độ sáng màn hình khi đèn pha bật hoặc tắt. = Changes screen brightness when the headlights go on or off.
 Độ sáng ban ngày = Daytime brightness

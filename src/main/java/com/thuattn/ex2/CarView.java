@@ -52,12 +52,19 @@ final class CarView extends FrameLayout {
     private final Paint car = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG),
         edge = new Paint(Paint.ANTI_ALIAS_FLAG), ground = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean photo;
+    /** 0 = dùng ảnh thật; khác 0 = vẽ xe với màu thân này. */
+    private final int body;
     private float scale, left, top;
+
+    /** Màu thân xe theo Look.CAR_COLORS từ mục thứ 2 (Hồng, Xám, Be, Xanh lá, Trắng, Ghi). */
+    private static final int[] CAR_BODIES = {0xFFE3CFE0, 0xFFBCC0C7, 0xFFE9E1CD, 0xFFCAD6C1, 0xFFEDEEF0, 0xFF6E7279};
 
     CarView(Context c, Listener listener) {
         super(c);
         this.listener = listener;
         setWillNotDraw(false);
+        int kieu = new Look(c).carColor();
+        body = kieu == 0 ? 0 : CAR_BODIES[kieu - 1];
         for (int i = 0; i < PARTS.length; i++) parts[i] = path(PARTS[i]);
         fill.setColor(Color.argb(120, 255, 149, 0));
         edge.setColor(Color.rgb(255, 170, 40));
@@ -67,7 +74,7 @@ final class CarView extends FrameLayout {
         ground.setShader(new RadialGradient(0, 0, 400, new int[]{Color.argb(Ui.isLight() ? 110 : 0, 0, 0, 0), 0}, null, Shader.TileMode.CLAMP));
         Bitmap b = load(c);
         photo = b != null;
-        if (photo) car.setShader(new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        if (photo && body == 0) car.setShader(new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         String[] names = {"Mở cốp trước", "Mở cốp sau"};
         for (int i = 0; i < 2; i++) {
             final boolean trunk = i == 1;
@@ -158,7 +165,7 @@ final class CarView extends FrameLayout {
         c.scale(1, 0.42f);
         c.drawCircle(0, 0, 400, ground);
         c.restore();
-        if (photo) c.drawPath(outline, car);
+        if (photo && body == 0) c.drawPath(outline, car);
         else drawing(c);
         for (int i = 0; i < parts.length; i++) {
             if (!open[i]) continue;
@@ -169,7 +176,7 @@ final class CarView extends FrameLayout {
     }
 
     private void drawing(Canvas c) {
-        car.setColor(Color.rgb(222, 224, 230));
+        car.setColor(body != 0 ? body : Color.rgb(222, 224, 230));
         c.drawPath(outline, car);
         car.setColor(Color.rgb(40, 42, 48));
         c.drawPath(dark, car);

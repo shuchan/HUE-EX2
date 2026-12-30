@@ -426,7 +426,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Bật xe tự mở HUE-EX2 và tự bật Bluetooth. Chọn rõ một trong hai cách nối khi bật xe: Wi-Fi, hoặc Hotspot và Bluetooth cho CarPlay không dây. Mở CarPlay không được thì app tự khởi động lại CarPlay rồi nối lại. Tên điện thoại luôn hiện khi dùng CarPlay. EQ bỏ mục dò, chọn thẳng Tự động, Xe A tới D hoặc App A tới C.";
+    private static final String NEWS = "Thêm nền dịu cho giao diện (Hồng, Be, Xanh lá, Xanh dương) ngoài Sáng và Tối, ở Màn hình › Giao diện. Thêm Màu xe ở Trang chủ: giữ ảnh thật của xe hoặc vẽ xe theo màu bạn chọn.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1854,6 +1854,14 @@ public final class MainActivity extends Activity {
             }, new Runnable() {
                 @Override public void run() {
                     look.nextAccent();
+                    rebuild();
+                }
+            })
+            .action("Màu xe", "Xe hiện ở Trang chủ. Ảnh thật dùng ảnh xe của bạn; chọn màu thì vẽ xe theo màu đó.", new FormPage.Label() {
+                @Override public String get() { return Look.CAR_COLORS[look.carColor()]; }
+            }, new Runnable() {
+                @Override public void run() {
+                    look.nextCarColor();
                     rebuild();
                 }
             })
@@ -3402,7 +3410,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 53;
+    static final int VERSION = 54;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {

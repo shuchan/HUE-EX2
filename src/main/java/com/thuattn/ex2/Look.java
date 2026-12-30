@@ -8,7 +8,7 @@ import java.util.List;
 /** Lựa chọn về hình thức: giao diện sáng tối, widget, thanh trên và thanh dưới. */
 final class Look {
     static final String FILE = "giao-dien";
-    static final String[] THEMES = {"Tối", "Sáng", "Theo xe"};
+    static final String[] THEMES = {"Tối", "Sáng", "Theo xe", "Hồng", "Be", "Xanh lá", "Xanh dương"};
     static final int[] SIZES = {24, 32, 42};
     static final String[] SIZE_NAMES = {"Nhỏ", "Vừa", "Lớn"};
     private final SharedPreferences p;
@@ -28,9 +28,14 @@ final class Look {
     int accent() { return limit(p.getInt("mau", p.contains("accent") ? OLD[limit(p.getInt("accent", 0), OLD.length)] : 2), ACCENTS.length); }
     void nextAccent() { p.edit().putInt("mau", (accent() + 1) % ACCENTS.length).apply(); }
 
+    /** Màu xe ở Trang chủ: 0 = ảnh thật của xe, còn lại vẽ xe theo màu. */
+    static final String[] CAR_COLORS = {"Ảnh thật", "Hồng", "Xám", "Be", "Xanh lá", "Trắng", "Ghi"};
+    int carColor() { return limit(p.getInt("mau-xe", 0), CAR_COLORS.length); }
+    void nextCarColor() { p.edit().putInt("mau-xe", (carColor() + 1) % CAR_COLORS.length).apply(); }
+
     /** Đổi khi và chỉ khi phần nhìn thấy của lớp nổi đổi: keys là đầu tên các khóa liên quan. */
     String stamp(String... keys) {
-        StringBuilder s = new StringBuilder().append(Ui.isLight()).append(accent()).append(english());
+        StringBuilder s = new StringBuilder().append(Ui.isLight()).append(theme()).append(accent()).append(english());
         for (java.util.Map.Entry<String, ?> e : new java.util.TreeMap<String, Object>(p.getAll()).entrySet()) {
             for (String k : keys) if (e.getKey().startsWith(k)) s.append('|').append(e);
         }
