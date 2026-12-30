@@ -127,7 +127,7 @@ final class Speaker {
 
     void say(String s) { if (on()) speak(s); }
 
-    void test() { speak("Xin chào. Shu chan đây. Bạn nghe rõ không"); }
+    void test() { speak("Xin chào. Mình là Huế EX2 đây. Bạn nghe rõ không!"); }
 
     private void speak(String s) {
         if (!ready) {

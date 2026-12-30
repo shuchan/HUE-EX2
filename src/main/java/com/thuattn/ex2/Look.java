@@ -80,6 +80,17 @@ final class Look {
             }
             p.edit().putBoolean("co-dung-app", true).apply();
         }
+        if (!p.getBoolean("chin-phim-tat", false)) {
+            // Trang chủ chỉ hiện 9 phím tắt: giữ hai nút vừa thêm ở 0.25.0, bỏ bớt từ cuối danh sách.
+            if (p.contains("phim-tat")) {
+                List<String> keys = slots("phim-tat", "");
+                for (int i = keys.size() - 1; i >= 0 && keys.size() > 9; i--) {
+                    if (!keys.get(i).equals("Khởi động lại CarPlay") && !keys.get(i).equals("Dừng app ngầm")) keys.remove(i);
+                }
+                slots("phim-tat", keys);
+            }
+            p.edit().putBoolean("chin-phim-tat", true).apply();
+        }
         if (!p.getBoolean("doi-phim-tat", false)) {
             // Hai nút này không còn ở Trang chủ; vẫn thêm lại được trong Sửa.
             if (p.contains("phim-tat")) {

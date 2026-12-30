@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit;
  * Mọi hàm chạy trên luồng nền.
  */
 final class WirelessCarPlay {
-    static final String NO_PHONE = "Hotspot đã bật nhưng chưa thấy iPhone nối Bluetooth với xe. Nối Bluetooth rồi bấm lại";
+    static final String NO_PHONE = "Hotspot đã bật, đang chờ iPhone. Thấy iPhone vào Hotspot là xe tự nối Bluetooth với máy đó";
     static final String TRYING = "Đang nối CarPlay không dây. Nếu iPhone hỏi thì bấm đồng ý";
     static final String FAILED = "Đã khởi động lại CarPlay nhưng điện thoại chưa nối. Đang dùng cáp thì rút ra cắm lại";
     static final String READY = "CarPlay đang chạy rồi";
@@ -83,33 +83,88 @@ final class WirelessCarPlay {
     /** Lần nối đã cũ: người dùng tắt hẳn thì dọn Hotspot, chỉ đổi ý thì để lần chọn mới tự lo. */
     private static String leave(Context c) { return wanted(c) || yielded ? STOPPED : off(c); }
 
-    /** Bật Bluetooth rồi gọi lần lượt các điện thoại đã ghép, máy nối CarPlay lần cuối trước. Trả về địa chỉ máy đã nối, null nếu không thấy. */
+    /**
+     * Bật Bluetooth rồi gọi lần lượt các điện thoại đã ghép, máy nối CarPlay lần cuối trước. Có máy vào Hotspot thì chỉ gọi đúng máy mang tên đó.
+     * Trả về địa chỉ máy đã nối, null nếu không thấy.
+     */
     private static String dial(Context c, int order, int seconds) {
         bluetoothOn();
-        String address = null, favorite = new Memory(c).favorite();
-        for (int i = 0; i < seconds && !stale(c, order) && (address = iphone(i < seconds / 2 ? favorite : "")) == null; i++) {
+        String address, favorite = new Memory(c).favorite(), guest = null;
+        for (int i = 0; i < seconds && !stale(c, order); i++) {
+            if (guest == null && i % 3 == 0 && (guest = guest()) != null) {
+                Log.i("HueEx2", "Nhận ra iPhone vừa vào Hotspot, nối Bluetooth với máy đó");
+                // Vừa biết tên: gọi ngay và cho đủ giờ, dù trước đó đang gọi máy khác.
+                i = 0;
+                seconds = 30;
+                ring(c, 0, guest);
+            }
+            if ((address = iphone(guest != null ? guest : i < seconds / 2 ? favorite : "")) != null) return address;
             // Mỗi lần gọi một máy mất khoảng 5 giây; giây đầu chờ Bluetooth bật xong.
-            if (i % 6 == 1) ring(c, i / 6);
+            if (i % 6 == (guest == null ? 1 : 5)) ring(c, i / 6, guest);
             SystemClock.sleep(1000);
         }
-        return address;
+        return null;
     }
+
+    /** Địa chỉ Bluetooth của máy đang vào Hotspot, tìm theo tên máy; null nếu chưa có máy nào hoặc không nhận ra. */
+    private static String guest() {
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (a == null || !a.isEnabled() || a.getBondedDevices() == null || !joined()) return null;
+        java.util.Map<String, String> phones = new java.util.HashMap<String, String>();
+        for (BluetoothDevice d : a.getBondedDevices()) if (phone(d) && d.getName() != null) phones.put(d.getAddress(), d.getName());
+        try {
+            return named(phones, RootShell.run(RootShell.PORT, "cat /data/misc/dhcp/dnsmasq.leases"));
+        } catch (IOException e) {
+            Log.w("HueEx2", "Không xem được máy nào vào Hotspot", e);
+            return null;
+        }
+    }
+
+    /**
+     * Mỗi dòng của leases: giờ hết hạn, địa chỉ mạng, IP, tên máy, mã. iPhone đổi "iPhone của Thuật" thành "iPhone-cua-Thuat" nên chỉ so chữ và số không dấu.
+     * Nhiều máy cùng khớp thì lấy máy vào sau cùng; hai máy ghép trùng tên thì không đoán.
+     */
+    static String named(java.util.Map<String, String> phones, String leases) {
+        String best = null;
+        long latest = -1;
+        for (String line : leases.split("\n")) {
+            String[] f = line.trim().split(" +");
+            if (f.length < 4 || !f[0].matches("[0-9]{1,18}")) continue;
+            String name = letters(f[3]), found = null;
+            int n = 0;
+            for (java.util.Map.Entry<String, String> e : phones.entrySet()) {
+                if (name.length() == 0 || !name.equals(letters(e.getValue()))) continue;
+                found = e.getKey();
+                n++;
+            }
+            if (n != 1 || Long.parseLong(f[0]) < latest) continue;
+            latest = Long.parseLong(f[0]);
+            best = found;
+        }
+        return best;
+    }
+
+    private static String letters(String s) { return VoiceIntent.plain(s).replace(" ", ""); }
 
     private static int turn;
 
-    private static void ring(Context c, int n) {
+    /** guest khác null thì chỉ gọi máy đó và ngắt máy khác đang chiếm chỗ. */
+    private static void ring(Context c, int n, final String guest) {
         final BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled() || a.getBondedDevices() == null) return;
         java.util.List<String> phones = new java.util.ArrayList<String>();
         for (BluetoothDevice d : a.getBondedDevices()) if (phone(d)) phones.add(d.getAddress());
         Memory m = new Memory(c);
-        String next = next(phones, m.favorite(), m.phone(), n == 0 ? 0 : ++turn);
+        String next = guest != null ? guest : next(phones, m.favorite(), m.phone(), n == 0 ? 0 : ++turn);
         if (next == null) return;
         final BluetoothDevice to = a.getRemoteDevice(next);
         // 16 = HEADSET_CLIENT, vai của xe khi nối điện thoại.
         a.getProfileProxy(c.getApplicationContext(), new android.bluetooth.BluetoothProfile.ServiceListener() {
             @Override public void onServiceConnected(int profile, android.bluetooth.BluetoothProfile p) {
                 try {
+                    if (guest != null) for (BluetoothDevice d : p.getConnectedDevices()) {
+                        if (!d.equals(to)) p.getClass().getMethod("disconnect", BluetoothDevice.class).invoke(p, d);
+                    }
                     p.getClass().getMethod("connect", BluetoothDevice.class).invoke(p, to);
                 } catch (Exception e) {
                     Log.w("HueEx2", "Không gọi được điện thoại qua Bluetooth", e);

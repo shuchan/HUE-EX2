@@ -18,7 +18,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +38,8 @@ final class SideCamera {
     /** Bốn ô của khung: trên trái, trên phải, dưới trái, dưới phải (anh Thuật đối chiếu trên xe 30/12/2026). */
     static final String[] CELLS = {"Trước", "Sau", "Trái", "Phải"};
     private static final int REAR = 1, LEFT = 2, RIGHT = 3;
-    /** Mỗi hình trong cửa sổ xi nhan. */
-    private static final int TILE_W = 800, TILE_H = 333;
+    /** Cỡ gốc của một ô camera, tức nửa khung mỗi chiều. */
+    private static final int CELL_W = WIDTH / 2, CELL_H = HEIGHT / 2;
     private static SideCamera one;
     /** Ô camera đang mở: bộ ghi hình dùng chung khung "dvr" nên lúc này không có hình. */
     static volatile boolean showing;
@@ -52,9 +51,9 @@ final class SideCamera {
     private final Handler cam;
     private volatile FrameLayout view;
     private volatile long lastFrame;
+    /** Hình bên, sau. */
     private final TextureView[] textures = new TextureView[2];
     private TextView name;
-    private LinearLayout tiles;
     private final List<Surface> surfaces = new ArrayList<Surface>();
     private boolean picture;
     private Result current;
@@ -98,28 +97,26 @@ final class SideCamera {
             return;
         }
         final FrameLayout f = new FrameLayout(context);
-        tiles = new LinearLayout(context);
-        f.addView(tiles, new FrameLayout.LayoutParams(-2, -2));
-        for (int i = 0; i < 2; i++) {
+        String[] names = {"", "Camera sau"};
+        for (int i = 0; i < textures.length; i++) {
             FrameLayout tile = new FrameLayout(context);
             textures[i] = new TextureView(context);
-            tile.addView(textures[i], new FrameLayout.LayoutParams(Ui.dp(context, TILE_W), Ui.dp(context, TILE_H), Gravity.CENTER));
-            TextView n = label(i == 0 ? "" : "Camera sau");
+            tile.addView(textures[i], new FrameLayout.LayoutParams(CELL_W, CELL_H, Gravity.CENTER));
+            TextView n = label(names[i]);
             if (i == 0) name = n;
             tile.addView(n, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
-            // Hình xoay dọc rộng hơn ô trước khi xoay.
+            // Hình lớn hơn ô, và khi xoay dọc thì nằm ngoài khung của nó; mép ô vẫn cắt gọn.
             tile.setClipChildren(false);
-            tile.setBackgroundColor(0xFF000000);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(context, TILE_W), Ui.dp(context, TILE_H));
-            p.gravity = Gravity.TOP;
-            tiles.addView(tile, p);
+            tile.setBackground(Ui.shape(context, 0xFF000000, Ui.CARD_RADIUS));
+            tile.setClipToOutline(true);
+            tile.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    prefs(context).edit().putBoolean("doc", !tall(context)).apply();
+                    place(side);
+                }
+            });
+            f.addView(tile);
         }
-        f.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                prefs(context).edit().putBoolean("doc", !tall(context)).apply();
-                place(side);
-            }
-        });
         TextView close = Ui.text(context, "✕", 30, 0xFFFFFFFF, true);
         close.setGravity(Gravity.CENTER);
         close.setBackground(Ui.shape(context, 0x99000000, Ui.RADIUS));
@@ -127,11 +124,11 @@ final class SideCamera {
         close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { hide(); }
         });
-        f.addView(close, new FrameLayout.LayoutParams(Ui.dp(context, 72), Ui.dp(context, 72), Gravity.TOP | Gravity.RIGHT));
-        begin(f, textures[0], textures[1]);
+        ((FrameLayout) textures[0].getParent()).addView(close, new FrameLayout.LayoutParams(Ui.dp(context, 72), Ui.dp(context, 72), Gravity.TOP | Gravity.RIGHT));
+        begin(f, textures.clone());
         f.setBackground(null);
         try {
-            windows.addView(f, params(left));
+            windows.addView(f, params(area()));
         } catch (RuntimeException e) {
             view = null;
             showing = false;
@@ -263,39 +260,83 @@ final class SideCamera {
         });
     }
 
-    private WindowManager.LayoutParams params(boolean left) {
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-2, -2, OVERLAY,
+    /** MainActivity báo chỗ của bốn thẻ Trang chủ trên màn hình; camera nằm trong chỗ đó, kể cả khi đang mở app khác. */
+    static void home(Context c, View grid) {
+        int[] at = new int[2];
+        grid.getLocationOnScreen(at);
+        int wide = c.getResources().getDisplayMetrics().widthPixels, w = grid.getWidth(), h = grid.getHeight();
+        // Đang ở trang khác, hoặc app nằm trong cửa sổ nhỏ: số đo không dùng được.
+        if (at[0] < 0 || at[0] + w > wide || w < 1200 || h < 500) return;
+        String now = at[0] + " " + at[1] + " " + w + " " + h;
+        if (!now.equals(prefs(c).getString("cho", ""))) prefs(c).edit().putString("cho", now).apply();
+    }
+
+    /** Trái, trên, rộng, cao. */
+    private int[] area() {
+        // Mặc định cho đầu xe 1920x1080, khi Trang chủ chưa mở lần nào.
+        String[] s = prefs(context).getString("cho", "184 90 1712 860").split(" ");
+        int[] out = new int[4];
+        for (int i = 0; i < 4; i++) out[i] = Integer.parseInt(s[i]);
+        return out;
+    }
+
+    private WindowManager.LayoutParams params(int[] a) {
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(a[2], a[3], OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
                 | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.TOP | (left ? Gravity.START : Gravity.END);
+        p.gravity = Gravity.TOP | Gravity.LEFT;
+        p.x = a[0];
+        p.y = a[1];
         return p;
     }
 
-    /** Mỗi hình phóng gấp đôi rồi dời để chỉ còn ô cần xem. Hình bên nằm ngoài cùng, phía đang rẽ. */
+    /**
+     * Ô của hình bên, sau trong khung w x h: trái, trên, rộng, cao. Rẽ phải thì đối xứng lại.
+     * Ngang: hai thẻ Trang chủ ở phía đang rẽ, hình bên trên hình sau, nửa màn hình kia vẫn thấy. Dọc: hình bên là dải đứng sát mép, hình sau ở dưới, cạnh nó.
+     */
+    static int[][] cells(int w, int h, int gap, boolean left, boolean tall) {
+        int row = (h - gap) / 2, low = h - row, half = (w - gap) / 2, strip = h * CELL_H / CELL_W;
+        int[][] out = tall ? new int[][]{{0, 0, strip, h}, {strip + gap, low, Math.min(row * CELL_W / CELL_H, w - strip - gap), row}}
+            : new int[][]{{0, 0, half, row}, {0, low, half, row}};
+        if (!left) for (int[] c : out) c[0] = w - c[0] - c[2];
+        return out;
+    }
+
+    /** Mỗi hình phóng gấp đôi rồi dời để chỉ còn ô cần xem. */
     private void place(boolean left) {
         side = left;
-        int w = Ui.dp(context, TILE_W), h = Ui.dp(context, TILE_H);
-        for (int i = 0; i < 2; i++) {
+        boolean tall = tall(context);
+        int[] a = area();
+        // Mỗi thẻ Trang chủ có lề 6: khung lùi vào 6, giữa hai thẻ là 12.
+        int edge = Ui.dp(context, 6);
+        int[][] cells = cells(a[2] - 2 * edge, a[3] - 2 * edge, 2 * edge, left, tall);
+        // Cửa sổ chỉ rộng vừa hai hình, để phần còn lại của app bên dưới vẫn chạm được.
+        int from = Math.min(cells[0][0], cells[1][0]), to = Math.max(cells[0][0] + cells[0][2], cells[1][0] + cells[1][2]);
+        for (int i = 0; i < textures.length; i++) {
             int cell = i == 1 ? REAR : left ? LEFT : RIGHT;
+            boolean turned = i == 0 && tall;
             Matrix m = new Matrix();
             m.setScale(2, 2);
-            m.postTranslate(cell % 2 == 0 ? 0 : -w, cell < 2 ? 0 : -h);
+            m.postTranslate(cell % 2 == 0 ? 0 : -CELL_W, cell < 2 ? 0 : -CELL_H);
             // Khung gốc bị soi gương: lật lại rồi xoay thì đầu xe ở trên và thân xe nằm phía trong, như nhìn từ trên xuống.
-            if (i == 0 && tall(context)) m.postScale(-1, 1, w / 2f, 0);
+            if (turned) m.postScale(-1, 1, CELL_W / 2f, 0);
             textures[i].setTransform(m);
             textures[i].invalidate();
+            // Xoay và phóng cả khung chứ không đổi cỡ: đổi cỡ là phải tạo lại khung đang nhận hình.
+            int[] c = cells[i];
+            float scale = turned ? Math.max((float) c[2] / CELL_H, (float) c[3] / CELL_W) : Math.max((float) c[2] / CELL_W, (float) c[3] / CELL_H);
+            textures[i].setScaleX(scale);
+            textures[i].setScaleY(scale);
+            textures[i].setRotation(!turned ? 0 : left ? -90 : 90);
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(c[2], c[3]);
+            p.leftMargin = c[0] - from;
+            p.topMargin = c[1];
+            ((View) textures[i].getParent()).setLayoutParams(p);
         }
-        // Xoay cả khung chứ không đổi cỡ: đổi cỡ là phải tạo lại khung đang nhận hình.
-        textures[0].setRotation(!tall(context) ? 0 : left ? -90 : 90);
-        View own = (View) textures[0].getParent();
-        own.getLayoutParams().width = tall(context) ? h : w;
-        own.getLayoutParams().height = tall(context) ? w : h;
-        own.requestLayout();
-        // Đổi thứ tự mà không gỡ hình ra: gỡ là mất khung đang nhận hình.
-        ((View) textures[left ? 1 : 0].getParent()).bringToFront();
         name.setText(Lang.t(left ? "Camera trái" : "Camera phải"));
         try {
-            windows.updateViewLayout(view, params(left));
+            windows.updateViewLayout(view, params(new int[]{a[0] + edge + from, a[1] + edge, to - from, a[3] - 2 * edge}));
         } catch (RuntimeException e) {
             hide();
         }
@@ -306,7 +347,7 @@ final class SideCamera {
         View v = view;
         view = null;
         showing = false;
-        textures[0] = textures[1] = null;
+        java.util.Arrays.fill(textures, null);
         try {
             if (inside) ((ViewGroup) v.getParent()).removeView(v);
             else windows.removeView(v);

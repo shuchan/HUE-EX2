@@ -1,4 +1,4 @@
-# HUE-EX2 0.25.0
+# HUE-EX2 0.25.1
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -39,7 +39,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Khi chạy, thẻ hình xe tự đổi thành **Chuyến đi này**: quãng đường, thời gian, phần trăm pin đã dùng; về P là hình xe trở lại
 - Vuốt thẻ hình xe sang trái hai lần để xem camera quanh xe, chạm một ô để phóng to
 - Vuốt thẻ Chế độ lái sang trái để chỉnh điều hòa, vuốt tiếp để chỉnh đèn viền và độ sáng
-- Vuốt thẻ Phím tắt sang trái để thấy phím tắt chưa chọn và mọi app trên xe
+- 9 phím tắt tự chọn, thêm được cả app trên xe
 
 ### Chế độ lái và an toàn
 ![Chế độ lái và an toàn](anh/che-do-lai.png)
@@ -79,7 +79,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
-- Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để xoay camera bên thành ảnh dọc
+- Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để đổi kiểu ngang hoặc dọc
 - Giới hạn camera xi nhan khi dưới 30 km/h
 - Xem thử camera trái, phải
 - Mở camera 360 bằng phím tắt hoặc giọng nói; mở, đóng bằng nút vô lăng
@@ -118,7 +118,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe là tự bật Bluetooth và nối theo cách bạn chọn: Wi-Fi (nhà hoặc điện thoại phát), hoặc Hotspot và Bluetooth cho CarPlay không dây
 - Mở CarPlay không được thì tự khởi động lại CarPlay rồi nối lại
-- **Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe**
+- **Tự mở app khi bật xe: HUE-EX2, 2 app cạnh nhau hoặc app khác; chọn riêng mạng tự mở: Wi-Fi hoặc Hotspot**
 - **Hai app cạnh nhau, chỉnh tỉ lệ**
 - **Lưu 3 cặp app để mở nhanh**
 - **Cài app từ file APK trên USB**
@@ -144,7 +144,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Cài đặt](anh/cai-dat.png)
 
 - Tự cập nhật từ GitHub
-- Bật, tắt khởi động cùng xe; mở app là thanh trên, thanh dưới tự hiện
+- Bật, tắt khởi động cùng xe (tắt thì mạng và Bluetooth vẫn tự bật); mở app là thanh trên, thanh dưới tự hiện
 - Gửi báo lỗi ẩn danh để cải tiến app: tắt sẵn, xem trước được nội dung
 - **Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng**
 - Sao lưu và khôi phục mọi cài đặt qua USB

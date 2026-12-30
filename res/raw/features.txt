@@ -3,7 +3,7 @@
 - Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp sau để mở
 - Đóng hết kính, đèn viền, chờ khi rời xe, độ sáng màn hình
 * Phím tắt tự chọn, tự xếp, thêm được cả app
-- Vuốt thẻ Chế độ lái để chỉnh điều hòa, đèn viền, độ sáng; vuốt thẻ Phím tắt để thấy mọi app
+- Vuốt thẻ Chế độ lái để chỉnh điều hòa, đèn viền, độ sáng; 9 phím tắt tự chọn
 - Vuốt thẻ tốc độ để điều khiển nhạc, vuốt thẻ hình xe để xem chuyến đi và camera quanh xe
 - Khi chạy tự hiện chuyến đi này: quãng đường, thời gian, pin đã dùng
 # Chế độ lái và an toàn
@@ -32,7 +32,7 @@
 # Camera
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
-- Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để xoay camera bên thành ảnh dọc
+- Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để đổi kiểu ngang hoặc dọc
 - Giới hạn camera xi nhan khi dưới 30 km/h
 - Xem thử camera trái, phải
 - Mở camera 360 bằng phím tắt hoặc giọng nói; mở, đóng bằng nút vô lăng
@@ -59,7 +59,7 @@
 - CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây
 - Mở CarPlay không được thì tự khởi động lại rồi nối lại
-* Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe
+* Tự mở HUE-EX2, 2 app hoặc app khác khi bật xe; chọn riêng mạng Wi-Fi hoặc Hotspot
 * Hai app cạnh nhau, chỉnh tỉ lệ
 * Lưu 3 cặp app để mở nhanh
 * Cài app từ file APK trên USB

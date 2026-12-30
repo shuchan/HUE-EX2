@@ -369,9 +369,15 @@ public final class BackgroundService extends Service {
 
     /** Đầu xe thường ngủ chứ không tắt hẳn, nên lên xe lại sau khi nghỉ cũng tính là một lần bật xe. */
     private void turnedOn() {
-        if (offAt > 0 && !memory.autoStart() && !MainActivity.visible && arrived(offAt, SystemClock.elapsedRealtime())) stopSelf();
-        else schedule();
+        if (!quiet && offAt > 0 && !memory.autoStart() && !MainActivity.visible && arrived(offAt, SystemClock.elapsedRealtime())) {
+            // Chạy lại từ đầu, lần này chỉ lo mạng: tắt dịch vụ là dọn sạch thanh, widget và các việc đang theo dõi.
+            memory.quiet(true);
+            again = true;
+            stopSelf();
+        } else schedule();
     }
+
+    private boolean quiet, again;
 
     /** Dịch vụ xe ghi 0 khi tắt nguồn, 1 khi bật. */
     private static final String POWER = "set_back_light";
@@ -397,7 +403,7 @@ public final class BackgroundService extends Service {
                 network.removeCallbacks(radio);
                 network.removeCallbacks(seek);
                 bootLog(BackgroundService.this, "Xe tắt nguồn");
-                if (LockSound.chosen(BackgroundService.this)) worker.post(lockSound);
+                if (!quiet && LockSound.chosen(BackgroundService.this)) worker.post(lockSound);
             } else if (powerOff && now - scheduledAt > 20000) {
                 // Vừa thức từ giấc ngủ thì SCREEN_ON đã lo, không làm lại.
                 bootLog(BackgroundService.this, "Xe bật nguồn");
@@ -431,8 +437,23 @@ public final class BackgroundService extends Service {
     /** Xe đang ở số R: không vẽ gì đè lên camera lùi. */
     static volatile boolean reversing;
 
+    private static final String CALL = "goi-iphone";
+
+    /** Hotspot đã bật mà chưa nối được iPhone: dịch vụ nền gọi tiếp 10 phút, người dùng không phải bấm lại. Trả lại đúng câu đã nhận. */
+    static String keepCalling(Context c, String told) {
+        if (WirelessCarPlay.NO_PHONE.equals(told)) start(c, new Intent(c, BackgroundService.class).putExtra(CALL, true));
+        return told;
+    }
+
+    /** Gọi từ giao diện: người dùng đang dùng app nên chạy đủ mọi việc. */
     static void sync(Context c, Memory m) {
-        Intent i = new Intent(c, BackgroundService.class);
+        m.quiet(false);
+        start(c);
+    }
+
+    static void start(Context c) { start(c, new Intent(c, BackgroundService.class)); }
+
+    private static void start(Context c, Intent i) {
         if (Workshop.on(c)) {
             c.stopService(i);
             return;
@@ -452,6 +473,7 @@ public final class BackgroundService extends Service {
         startForeground(1, notification());
         Apps.renewKeep(getApplicationContext());
         memory = new Memory(this);
+        quiet = memory.quiet();
         source = new CarSource(getApplicationContext());
         doors = new CarSource(getApplicationContext());
         commands = new Commands(source, 120);
@@ -533,6 +555,7 @@ public final class BackgroundService extends Service {
         Tasks.watch(new Tasks.Watcher() {
             @Override public void created(int id) { }
             @Override public void front(int id) {
+                if (quiet) return;
                 worker.removeCallbacks(BackgroundService.this.screen);
                 worker.post(BackgroundService.this.screen);
             }
@@ -576,6 +599,18 @@ public final class BackgroundService extends Service {
     };
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
+        if (i != null && i.getBooleanExtra(CALL, false)) {
+            wirelessTries = 0;
+            wirelessUntil = SystemClock.elapsedRealtime() + 600000;
+            network.removeCallbacks(wireless);
+            network.postDelayed(wireless, 5000);
+        }
+        if (memory.quiet()) return START_STICKY;
+        if (quiet) {
+            quiet = false;
+            // Mở app giữa đường thì không tính là vừa lên xe.
+            scheduleCar(boarded && SystemClock.elapsedRealtime() - scheduledAt < 180000);
+        }
         network.removeCallbacks(tidy);
         network.postDelayed(tidy, Smooth.EVERY_MS);
         worker.removeCallbacks(watch);
@@ -705,9 +740,37 @@ public final class BackgroundService extends Service {
         powerOff = !powered();
         if (!powerOff) scheduledAt = SystemClock.elapsedRealtime();
         if (!memory.wireless()) wifiOn();
+        if (!quiet) scheduleCar(arrived(offAt, SystemClock.elapsedRealtime()));
+        worker.removeCallbacks(carplayStart);
+        // Dịch vụ vừa chạy lại giữa đường (cập nhật, lỗi) thì không phải là bật xe: không mở app đè lên hay cắt Wi-Fi.
+        int boot = SplitWindows.bootCount(this);
+        boolean awake = awake(), woke = woke(offAt, SystemClock.elapsedRealtime(), awake, boot, memory.bootSeen());
+        bootLog(this, (woke ? "Bật xe" : "Chạy lại giữa đường") + ", máy đã chạy " + SystemClock.elapsedRealtime() / 1000 + " giây, màn hình " + (awake ? "sáng" : "tắt")
+            + ", mốc tắt " + offAt / 1000 + ", ưu tiên " + (memory.wireless() ? "CarPlay không dây" : "Wi-Fi") + ", tự mở " + memory.startApp());
+        memory.bootSeen(boot);
+        if (awake) memory.slept(0, boot);
+        boarded = arrived(offAt, SystemClock.elapsedRealtime());
+        if (woke && memory.autoStart()) worker.postDelayed(carplayStart, 10000);
+        network.removeCallbacks(wireless);
+        // Lần bật xe mới: lại theo cách nối đã chọn.
+        if (woke) WirelessCarPlay.cancel();
+        wirelessTries = 0;
+        wirelessUntil = seekUntil = SystemClock.elapsedRealtime() + 600000;
+        network.removeCallbacks(seek);
+        network.postDelayed(seek, 15000);
+        radioPasses = 0;
+        network.removeCallbacks(radio);
+        if (woke) network.post(radio);
+        if (woke && memory.wireless()) network.postDelayed(wireless, 3000);
+        network.removeCallbacks(battery);
+        network.postDelayed(battery, 5000);
+    }
+
+    /** Việc của xe và của app, chờ tới khi app được mở nếu "Khởi động cùng xe" đang tắt. */
+    private void scheduleCar(boolean arrived) {
         worker.removeCallbacks(airStart);
-        if (memory.airStart() && arrived(offAt, SystemClock.elapsedRealtime())) worker.postDelayed(airStart, 5000);
-        if (arrived(offAt, SystemClock.elapsedRealtime())) new Trip(this).begin();
+        if (memory.airStart() && arrived) worker.postDelayed(airStart, 5000);
+        if (arrived) new Trip(this).begin();
         deadline = SystemClock.elapsedRealtime() + WINDOW_MS;
         worker.removeCallbacks(recircStart);
         recircPasses = 0;
@@ -743,29 +806,6 @@ public final class BackgroundService extends Service {
         worker.post(cap);
         worker.removeCallbacks(watch);
         worker.post(watch);
-        worker.removeCallbacks(carplayStart);
-        // Dịch vụ vừa chạy lại giữa đường (cập nhật, lỗi) thì không phải là bật xe: không mở app đè lên hay cắt Wi-Fi.
-        int boot = SplitWindows.bootCount(this);
-        boolean awake = awake(), woke = woke(offAt, SystemClock.elapsedRealtime(), awake, boot, memory.bootSeen());
-        bootLog(this, (woke ? "Bật xe" : "Chạy lại giữa đường") + ", máy đã chạy " + SystemClock.elapsedRealtime() / 1000 + " giây, màn hình " + (awake ? "sáng" : "tắt")
-            + ", mốc tắt " + offAt / 1000 + ", ưu tiên " + (memory.wireless() ? "CarPlay không dây" : "Wi-Fi") + ", tự mở " + memory.startApp());
-        memory.bootSeen(boot);
-        if (awake) memory.slept(0, boot);
-        boarded = arrived(offAt, SystemClock.elapsedRealtime());
-        if (woke) worker.postDelayed(carplayStart, 10000);
-        network.removeCallbacks(wireless);
-        // Lần bật xe mới: lại theo cách nối đã chọn.
-        if (woke) WirelessCarPlay.cancel();
-        wirelessTries = 0;
-        wirelessUntil = seekUntil = SystemClock.elapsedRealtime() + 600000;
-        network.removeCallbacks(seek);
-        network.postDelayed(seek, 15000);
-        radioPasses = 0;
-        network.removeCallbacks(radio);
-        if (woke) network.post(radio);
-        if (woke && memory.wireless()) network.postDelayed(wireless, 3000);
-        network.removeCallbacks(battery);
-        network.postDelayed(battery, 5000);
         // Chờ Wi-Fi hoặc 4G nối lại sau khi xe thức.
         network.removeCallbacks(update);
         network.postDelayed(update, 60000);
@@ -1072,7 +1112,7 @@ public final class BackgroundService extends Service {
                     @Override public void run() {
                         String told;
                         try {
-                            told = WirelessCarPlay.open(getApplicationContext());
+                            told = keepCalling(getApplicationContext(), WirelessCarPlay.open(getApplicationContext()));
                         } catch (RuntimeException e) {
                             told = "Lỗi: " + e;
                         }
@@ -1281,6 +1321,7 @@ public final class BackgroundService extends Service {
             }
         });
         thread.quitSafely();
+        if (again) start(getApplicationContext());
         super.onDestroy();
     }
 

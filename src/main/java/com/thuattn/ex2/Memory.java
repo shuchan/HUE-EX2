@@ -100,9 +100,12 @@ final class Memory {
     void toldKit(boolean v) { p.edit().putBoolean("toldKit", v).apply(); }
     int shot() { return p.getInt("shot", 0); }
     void shot(int v) { p.edit().putInt("shot", v).apply(); }
-    /** Tự chạy nền khi bật xe; tắt thì chỉ chạy từ lúc người dùng mở app. */
+    /** Tự chạy đủ mọi việc khi bật xe; tắt thì chỉ mạng và Bluetooth, phần còn lại chờ người dùng mở app. */
     boolean autoStart() { return p.getBoolean("cungXe", true); }
     void autoStart(boolean v) { p.edit().putBoolean("cungXe", v).apply(); }
+    /** "Khởi động cùng xe" đang tắt và app chưa được mở từ lúc bật xe: dịch vụ nền chỉ lo Bluetooth, Wi-Fi, Hotspot. */
+    boolean quiet() { return p.getBoolean("chiMang", false); }
+    void quiet(boolean v) { if (v != quiet()) p.edit().putBoolean("chiMang", v).apply(); }
     /** Có việc nào cần theo dõi tín hiệu xe liên tục không. */
     boolean watching() { return camera() || turn() || recirc() || doorPause() || gear() || fresh() || doorVent() || bright(); }
     String left() { return p.getString("left", ""); }

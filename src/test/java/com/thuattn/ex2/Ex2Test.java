@@ -188,6 +188,31 @@ public class Ex2Test {
         return "" + type + "J" + (char) (url.length() & 127 | (url.length() > 127 ? 128 : 0)) + (url.length() > 127 ? "" + (char) (url.length() >> 7) : "") + url + "Rhi";
     }
 
+    @Test public void turnCamerasFitTheHomeCards() {
+        for (boolean tall : new boolean[]{false, true}) for (boolean left : new boolean[]{false, true}) {
+            int[][] c = SideCamera.cells(1700, 862, 12, left, tall);
+            for (int i = 0; i < 2; i++) {
+                assertTrue(c[i][0] >= 0 && c[i][1] >= 0 && c[i][0] + c[i][2] <= 1700 && c[i][1] + c[i][3] <= 862);
+                for (int k = 0; k < i; k++) assertTrue(c[i][0] >= c[k][0] + c[k][2] || c[k][0] >= c[i][0] + c[i][2] || c[i][1] >= c[k][1] + c[k][3]);
+            }
+            // Hình bên luôn nằm sát mép phía đang rẽ.
+            assertEquals(left ? 0 : 1700, left ? c[0][0] : c[0][0] + c[0][2]);
+        }
+    }
+
+    @Test public void findsTheIphoneThatJoinedTheHotspot() {
+        java.util.Map<String, String> phones = new java.util.HashMap<String, String>();
+        phones.put("A", "iPhone của Thuật");
+        phones.put("B", "Huong's iPhone");
+        assertEquals("A", WirelessCarPlay.named(phones, "100 aa 192.168.43.5 iPhone-cua-Thuat 01:aa\n"));
+        assertEquals("B", WirelessCarPlay.named(phones, "100 aa 192.168.43.5 iPhone-cua-Thuat *\n200 bb 192.168.43.6 Huongs-iPhone *\n"));
+        assertNull(WirelessCarPlay.named(phones, "100 aa 192.168.43.5 iPhone *\n"));
+        assertNull(WirelessCarPlay.named(phones, "100 aa 192.168.43.5 * *\n"));
+        assertNull(WirelessCarPlay.named(phones, ""));
+        phones.put("C", "iPhone cua Thuat");
+        assertNull(WirelessCarPlay.named(phones, "100 aa 192.168.43.5 iPhone-cua-Thuat *"));
+    }
+
     @Test public void shopReadsPages() {
         assertEquals("https://play-lh.googleusercontent.com/ab=s128", Shop.pictureIn("<meta property=\"og:image\" content=\"https://play-lh.googleusercontent.com/ab=w9\">"));
         assertNull(Shop.pictureIn(""));

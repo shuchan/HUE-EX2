@@ -3,7 +3,7 @@
 - Car picture shows open doors, windows and trunks; tap the hood or trunk to open
 - Close all windows, ambient light, stay on when leaving, screen brightness
 * Shortcuts you choose and arrange, including apps
-- Swipe the Drive mode card for climate, ambient light and brightness; swipe the Shortcuts card for every app
+- Swipe the Drive mode card for climate, ambient light and brightness; 9 shortcuts of your choice
 - Swipe the speed card for music controls, swipe the car card for this trip and the cameras around the car
 - Shows this trip while driving: distance, time, battery used
 # Driving and safety
@@ -32,7 +32,7 @@
 # Cameras
 - 360 camera opens in D and gives the app back once moving
 - Camera opens with the turn signal, stays 5 seconds after
-- Show the turning side and rear cameras together, tap to turn the side camera upright
+- Show the turning side and rear cameras together, tap to switch between wide and upright layouts
 - Limit the turn signal camera to under 30 km/h
 - Preview the left and right cameras
 - Open the 360 camera by shortcut or voice; open and close it by wheel button
@@ -59,7 +59,7 @@
 - Wireless CarPlay (experimental), remembers phones and lets you prefer one
 - Turns Bluetooth on at every start and connects the way you choose: Wi-Fi or wireless CarPlay
 - Restarts CarPlay and reconnects when it fails to open
-* Open an app when the car starts
+* Open HUE-EX2, two apps or another app when the car starts; choose Wi-Fi or Hotspot separately
 * Two apps side by side, adjustable split
 * 3 saved app pairs for quick opening
 * Install apps from APK files on USB

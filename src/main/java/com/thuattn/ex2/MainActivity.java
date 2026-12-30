@@ -427,7 +427,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm). Bản 0.24.1: Sửa lỗi tắt xe rồi bật lại trong vài phút thì app không tự mở, không bật Bluetooth, Wi-Fi và không nối CarPlay. Giọng nói mở hai app: nói mở 2 app, chia đôi màn hình, hoặc gọi tên như mở Vietmap và SmartTube. Mở CarPlay không còn khởi động lại CarPlay đang chạy.";
+    private static final String NEWS = "Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -491,14 +491,20 @@ public final class MainActivity extends Activity {
         second.setPadding(0, 0, 0, 0);
         carSwipe = swipe(second, car, tripCard(), cameras = cameraCard());
 
-        // Hai cột bằng nhau, hai thẻ dưới cao bằng nhau nên các mép thẳng hàng.
+        grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(final View v, int l, int t, int r, int b, int l0, int t0, int r0, int b0) {
+                // Chờ cửa sổ đặt xong mới hỏi được vị trí trên màn hình.
+                v.post(new Runnable() {
+                    @Override public void run() { if (v.isShown()) SideCamera.home(MainActivity.this, v); }
+                });
+            }
+        });
+        // Bốn thẻ bằng nhau.
         View[][] cards = {{first, third}, {second, shortcutCard()}};
         for (View[] c : cards) {
             LinearLayout side = column();
             side.addView(c[0], fillDown());
-            LinearLayout.LayoutParams p = cell(-1, dp(350));
-            p.weight = 0;
-            side.addView(c[1], p);
+            side.addView(c[1], fillDown());
             grid.addView(side, new LinearLayout.LayoutParams(0, -1, 1));
         }
         return grid;
@@ -983,7 +989,7 @@ public final class MainActivity extends Activity {
 
     private static final String HOME_SLOTS = "phim-tat";
     private static final String HOME_FIRST = "Mở CarPlay\nCarPlay không dây\nKhởi động lại CarPlay\nDừng app ngầm\nMở 2 app\nSấy kính trước\nAuto Hold\nSạc không dây\nTắt màn hình\nKhóa trẻ em\nXem ghi hình";
-    private static final int HOME_MAX = 12, PAGE = 9;
+    private static final int HOME_MAX = 9;
 
     private Map<String, Act> acts() {
         Map<String, Act> m = new LinkedHashMap<String, Act>();
@@ -1148,7 +1154,7 @@ public final class MainActivity extends Activity {
 
     private View shortcutCard() {
         LinearLayout c = panel();
-        c.setPadding(dp(15), dp(12), dp(15), 0);
+        c.setPadding(dp(15), dp(12), dp(15), dp(12));
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(heading("Phím tắt", "car"), new LinearLayout.LayoutParams(0, -2, 1));
@@ -1169,19 +1175,17 @@ public final class MainActivity extends Activity {
         head.addView(edit, new LinearLayout.LayoutParams(-2, dp(44)));
         c.addView(head);
         List<String> ids = homeSlots(acts);
-        // Vuốt sang: những phím tắt chưa chọn, rồi mọi app còn lại trên xe.
-        List<String> rest = new ArrayList<String>(acts.keySet());
-        for (String p : appsNow = launchable()) rest.add(QuickBar.APP + p);
-        rest.removeAll(ids);
-        List<View> pages = new ArrayList<View>();
-        pages.add(shortcutPage(ids, acts));
-        for (int i = 0; i < rest.size(); i += PAGE) pages.add(shortcutPage(rest.subList(i, Math.min(rest.size(), i + PAGE)), acts));
-        swipe(c, pages.toArray(new View[0]));
+        appsNow = launchable();
+        c.addView(shortcutPage(ids.subList(0, Math.min(ids.size(), HOME_MAX)), acts), new LinearLayout.LayoutParams(-1, 0, 1));
+        // Phím tắt chưa chọn không hiện, nhưng giọng nói vẫn gọi được.
+        spare = new LinearLayout(this);
+        for (String id : acts.keySet()) if (!ids.contains(id)) shortcut(spare, id, acts);
         return c;
     }
 
     private List<String> appsNow;
     private Map<String, Act> shortcuts;
+    private LinearLayout spare;
 
     /** Mã các app mở được, xếp theo tên, trừ HUE-EX2. */
     private List<String> launchable() {
@@ -1199,10 +1203,9 @@ public final class MainActivity extends Activity {
     private View shortcutPage(List<String> ids, Map<String, Act> acts) {
         LinearLayout c = column();
         LinearLayout line = null;
-        // Chỉ đủ hàng cần dùng để nút lấp đầy thẻ; quá ba hàng thì chữ bị cắt trên màn hình xe nên thêm cột.
-        int wide = ids.size() > PAGE ? 4 : 3;
-        for (int i = 0; i < Math.max(wide, (ids.size() + wide - 1) / wide * wide); i++) {
-            if (i % wide == 0) {
+        // Chỉ đủ hàng cần dùng để nút lấp đầy thẻ.
+        for (int i = 0; i < Math.max(3, (ids.size() + 2) / 3 * 3); i++) {
+            if (i % 3 == 0) {
                 line = new LinearLayout(this);
                 c.addView(line, new LinearLayout.LayoutParams(-1, 0, 1));
             }
@@ -1214,7 +1217,6 @@ public final class MainActivity extends Activity {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
             p.setMargins(dp(5), dp(4), dp(5), dp(4));
             b.setLayoutParams(p);
-            if (wide == 4) b.setPadding(0, b.getPaddingTop(), 0, b.getPaddingBottom());
         }
         return c;
     }
@@ -1764,7 +1766,7 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.turnLinger(); }
                 @Override void save(boolean v) { memory.turnLinger(v); }
             }).only(turning)
-            .toggle("Hiện camera bên và camera sau", "Rẽ trái hiện camera trái và sau, rẽ phải hiện camera phải và sau, thay vì mở camera 360. Chạm vào hình để xoay camera bên thành ảnh dọc hoặc ngang.", new Setting() {
+            .toggle("Hiện camera bên và camera sau", "Rẽ bên nào hiện camera bên đó cùng camera sau, thay vì mở camera 360. Chạm vào hình để đổi kiểu ngang hoặc dọc.", new Setting() {
                 @Override public boolean get() { return memory.turnSide(); }
                 @Override void save(boolean v) { memory.turnSide(v); }
             }).only(turning)
@@ -2116,7 +2118,7 @@ public final class MainActivity extends Activity {
         triedSide = true;
         cam.show(left, new SideCamera.Result() {
             @Override public void done(boolean picture, String why) {
-                set(result, picture ? "Có hình. Chạm vào hình để xoay dọc, ngang; bấm ✕ để đóng" : "Không xem được: " + why);
+                set(result, picture ? "Có hình. Chạm vào hình để đổi kiểu ngang, dọc; bấm ✕ để đóng" : "Không xem được: " + why);
                 final String told = "Xem thử camera " + (left ? "trái: " : "phải: ") + (picture ? "có hình" : why);
                 log.add(stamp("HH:mm:ss") + " " + told);
                 // Đọc logcat lâu, không để chặn việc đọc xe.
@@ -2508,13 +2510,15 @@ public final class MainActivity extends Activity {
             .action("Nối Bluetooth cho CarPlay không dây", "Làm trước khi bật: nối Bluetooth iPhone với xe, bật Wi-Fi trên iPhone.", label("Mở Bluetooth"), new Runnable() {
                 @Override public void run() { settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); }
             })
+            .action("Khởi động lại CarPlay", "Khi màn hình đen, không nối được iPhone hoặc mất tiếng.", label("Khởi động lại"), new Runnable() {
+                @Override public void run() { restartPhone(Phone.CARPLAY); }
+            })
             .action("Mở Android Auto", "", label("Mở"), new Runnable() {
                 @Override public void run() { openApp(Phone.AUTO); }
             })
             .action("Khởi động lại Android Auto", "Khi màn hình đen, không nối được điện thoại hoặc mất tiếng.", label("Khởi động lại"), new Runnable() {
                 @Override public void run() { restartPhone(Phone.AUTO); }
             })
-            .note(label("Mở và khởi động lại CarPlay: phím tắt ở Trang chủ."))
             .view;
     }
 
@@ -2543,7 +2547,8 @@ public final class MainActivity extends Activity {
 
     private String startName() {
         String s = memory.startApp();
-        return s.length() == 0 ? "Tắt" : s.equals(Memory.PAIR) ? "Mở 2 app" : s.equals(Memory.OWN) ? "HUE-EX2" : Phone.isProjection(s) ? Phone.name(s) : appName(s);
+        // Bản cũ cho chọn Tắt: người đã chọn thì vẫn giữ là không mở gì.
+        return s.length() == 0 ? "Không mở" : s.equals(Memory.PAIR) ? "Mở 2 app" : s.equals(Memory.OWN) ? "HUE-EX2" : Phone.isProjection(s) ? Phone.name(s) : appName(s);
     }
 
     private void start(String what) {
@@ -2553,29 +2558,45 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseStart() {
-        final String[] what = {"", Memory.OWN, Phone.CARPLAY, Phone.AUTO, Memory.PAIR, null};
-        int now = 5;
-        for (int i = 0; i < 5; i++) if (what[i].equals(memory.startApp())) now = i;
-        choose("Tự mở khi bật xe", new String[]{"Tắt", "HUE-EX2", "CarPlay", "Android Auto", "Mở 2 app", "App khác"}, now, new Choice() {
+        String s = memory.startApp();
+        choose("Tự mở app khi bật xe", new String[]{"HUE-EX2", "Mở 2 app", "App khác"}, s.length() == 0 ? -1 : s.equals(Memory.OWN) ? 0 : s.equals(Memory.PAIR) ? 1 : 2, new Choice() {
             @Override public void take(int v) {
-                if (what[v] != null) start(what[v]);
-                else pick("Tự mở khi bật xe", null, new Picked() {
+                if (v == 0) start(Memory.OWN);
+                else if (v == 1) {
+                    start(Memory.PAIR);
+                    // Chưa chọn cặp app hoặc chưa bật cửa sổ tự do thì lúc bật xe sẽ không mở được.
+                    if (memory.left().length() == 0 || memory.right().length() == 0) pickPair();
+                    else if (!SplitWindows.enabled(MainActivity.this)) openPair();
+                } else pick("Tự mở app khi bật xe", null, new Picked() {
                     @Override public void take(String pkg) { start(pkg); }
-                });
+                }, Phone.CARPLAY, Phone.AUTO);
             }
         });
     }
 
     private View generalPage() {
+        FormPage.Flag withCar = new FormPage.Flag() {
+            @Override public boolean get() { return memory.autoStart(); }
+            @Override public void set(boolean v) { }
+        };
         return form(6, 0)
-            .toggle("Khởi động cùng xe", "Tắt thì HUE-EX2 chỉ chạy từ lúc bạn mở app: thanh trên, thanh dưới, widget, nút vô lăng và các việc tự động đều chờ tới lúc đó.", new Setting() {
+            .toggle("Khởi động cùng xe", "Tắt thì lúc bật xe không tự mở app; thanh trên, thanh dưới, widget, nút vô lăng và các việc tự động chờ tới khi bạn mở HUE-EX2. Mạng và Bluetooth vẫn tự bật.", new Setting() {
                 @Override public boolean get() { return memory.autoStart(); }
                 @Override void save(boolean v) { memory.autoStart(v); }
             })
-            .action("Tự mở khi bật xe", "Màn hình hiện ra sau khoảng 10 giây, không mở khi đang ở số R. Chọn CarPlay mà chưa có iPhone thì mở HUE-EX2.", new FormPage.Label() {
+            .action("Tự mở app khi bật xe", "Hiện ra sau khoảng 10 giây, không mở khi đang ở số R. CarPlay nối xong thì tự hiện lên trên.", new FormPage.Label() {
                 @Override public String get() { return startName(); }
             }, new Runnable() {
                 @Override public void run() { chooseStart(); }
+            }).only(withCar)
+            .action("Tự mở mạng khi bật xe", "Chọn một trong hai, Bluetooth thì luôn tự bật. Hotspot là để nối CarPlay không dây, giống nút CarPlay không dây. Đổi là chuyển mạng ngay.", new Pick("Tự mở mạng khi bật xe") {
+                @Override String[] names() { return new String[]{"Wi-Fi", "Hotspot"}; }
+                @Override int now() { return memory.wireless() ? 1 : 0; }
+                @Override void take(int v) {
+                    if (v == now()) return;
+                    wireless(v == 1);
+                    refreshForms();
+                }
             })
             .action("Ngôn ngữ", "Language of this app. Lệnh giọng nói và giọng đọc vẫn là tiếng Việt.", new Pick("Ngôn ngữ") {
                 @Override String[] names() { return new String[]{"Tiếng Việt", "English"}; }
@@ -3104,7 +3125,7 @@ public final class MainActivity extends Activity {
                     @Override public String run() {
                         String told = Phone.restart(getApplicationContext(), pkg, reverse);
                         // App gốc dừng là quên cờ không dây.
-                        return Phone.CARPLAY.equals(pkg) && memory.wireless() && !reverse ? WirelessCarPlay.connect(getApplicationContext()) : told;
+                        return Phone.CARPLAY.equals(pkg) && memory.wireless() && !reverse ? BackgroundService.keepCalling(getApplicationContext(), WirelessCarPlay.connect(getApplicationContext())) : told;
                     }
                 });
             }
@@ -3123,7 +3144,7 @@ public final class MainActivity extends Activity {
         apart("MỞ CARPLAY", "Đang mở CarPlay", new Job() {
             @Override public String run() {
                 try {
-                    return WirelessCarPlay.open(getApplicationContext());
+                    return BackgroundService.keepCalling(getApplicationContext(), WirelessCarPlay.open(getApplicationContext()));
                 } finally {
                     carPlayAsked = false;
                 }
@@ -3138,7 +3159,7 @@ public final class MainActivity extends Activity {
             @Override public String run() {
                 // Đã bấm lại trong lúc chờ tới lượt: chỉ làm theo lần bấm cuối.
                 if (!WirelessCarPlay.current(order)) return "";
-                return v ? WirelessCarPlay.connect(getApplicationContext(), order) : WirelessCarPlay.off(getApplicationContext());
+                return v ? BackgroundService.keepCalling(getApplicationContext(), WirelessCarPlay.connect(getApplicationContext(), order)) : WirelessCarPlay.off(getApplicationContext());
             }
         });
     }
@@ -3478,7 +3499,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 56;
+    static final int VERSION = 57;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -3743,6 +3764,7 @@ public final class MainActivity extends Activity {
             for (int k = 0; k < SUBS[t].length; k++) said.add(new Said(SUBS[t][k], FIRST[t] + k, null, 0, null));
         }
         for (int p = 0; p < pager.getChildCount(); p++) buttons(pager.getChildAt(p), p);
+        buttons(spare, 0);
         sayNames.clear();
         for (Said w : said) sayNames.add(w.name);
         // Lần đầu bỏ dấu mọi tên mất hơn 1 giây, nên làm trước ở luồng khác.
@@ -3971,18 +3993,23 @@ public final class MainActivity extends Activity {
                         memory.pair(left, right);
                         set(result, "Đã lưu hai app");
                         refreshControls();
+                        // Mời bật cửa sổ tự do ngay, không thì cặp này không mở được.
+                        if (!SplitWindows.enabled(MainActivity.this)) openPair();
                     }
                 });
             }
         });
     }
 
-    /** skip: app không hiện trong danh sách, null là hiện hết. */
-    private void pick(String title, final String skip, final Picked picked) {
+    /** skip: app không hiện trong danh sách, null là hiện hết. first: app không có biểu tượng trên màn hình, xếp lên đầu nếu xe có. */
+    private void pick(String title, final String skip, final Picked picked, String... first) {
         final PackageManager pm = getPackageManager();
         List<ResolveInfo> apps = pm.queryIntentActivities(
             new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
         Collections.sort(apps, new ResolveInfo.DisplayNameComparator(pm));
+        Map<String, String> all = new LinkedHashMap<String, String>();
+        for (String p : first) if (Phone.open(this, p) != null) all.put(p, Phone.name(p));
+        for (ResolveInfo a : apps) if (!all.containsKey(a.activityInfo.packageName)) all.put(a.activityInfo.packageName, a.loadLabel(pm).toString());
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout c = panel();
@@ -3991,14 +4018,14 @@ public final class MainActivity extends Activity {
         LinearLayout list = column();
         LinearLayout line = null;
         int n = 0;
-        for (final ResolveInfo a : apps) {
-            final String pkg = a.activityInfo.packageName;
+        for (Map.Entry<String, String> a : all.entrySet()) {
+            final String pkg = a.getKey();
             if (pkg.equals(getPackageName()) || pkg.equals(skip)) continue;
             if (n++ % 3 == 0) {
                 line = new LinearLayout(this);
                 list.addView(line);
             }
-            Button b = control(line, a.loadLabel(pm).toString());
+            Button b = control(line, a.getValue());
             b.setSingleLine();
             b.setEllipsize(TextUtils.TruncateAt.END);
             paint(b, false, true);
