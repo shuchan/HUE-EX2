@@ -30,7 +30,6 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.VideoView;
 import android.widget.MediaController;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -55,9 +54,9 @@ public final class MainActivity extends Activity {
     private TextView rawText;
     private static final String[] TABS = {"Trang chủ", "Lái xe", "Âm thanh", "Giọng nói", "Ứng dụng", "Màn hình", "Cài đặt"};
     /** Trang đầu tiên của mỗi nhóm trong menu dọc bên trái. */
-    private static final int[] FIRST = {0, 1, 6, 8, 10, 14, 17};
-    private static final int DRIVE = 1, EQ = 6, MUSIC = 7, CARPLAY = 10, APPS = 11, RAW = 20;
-    private static final String[][] SUBS = {{}, {"Chế độ lái", "Điều hòa", "Cửa và kính", "Camera", "Ghi hình"}, {"Bộ chỉnh âm", "Nhạc và âm lượng"}, {"Nút vô lăng", "Giọng đọc"}, {"CarPlay", "Hai app", "Quản lý app", "Kho app"}, {"Giao diện", "Widget", "Thanh trên, dưới"}, {"Cập nhật", "Bảo trì", "Giới thiệu", "Tín hiệu"}};
+    private static final int[] FIRST = {0, 1, 6, 8, 10, 14, 18};
+    private static final int DRIVE = 1, EQ = 6, MUSIC = 7, CARPLAY = 10, APPS = 11, SHOP = 13, RAW = 21;
+    private static final String[][] SUBS = {{}, {"Chế độ lái", "Điều hòa", "Cửa và kính", "Camera", "Ghi hình"}, {"Bộ chỉnh âm", "Nhạc và âm lượng"}, {"Nút vô lăng", "Giọng đọc"}, {"CarPlay", "Hai app", "Quản lý app", "Kho app"}, {"Giao diện", "Độ sáng và đèn viền", "Widget", "Thanh trên, dưới"}, {"Chung", "Bảo trì, báo lỗi", "Giới thiệu", "Tín hiệu"}};
     private static final String[] TAB_ICONS = {"m_home", "m_car", "m_sound", "m_speech", "m_apps", "m_screen", "m_settings"};
     private final Button[] tabs = new Button[TABS.length];
     private Pager pager;
@@ -152,6 +151,7 @@ public final class MainActivity extends Activity {
         super.onCreate(saved);
         Ui.theme(this);
         look = new Look(this);
+        look.addNew();
         source = new CarSource(getApplicationContext());
         commands = new Commands(source, 120);
         memory = new Memory(this);
@@ -378,9 +378,10 @@ public final class MainActivity extends Activity {
         pager.add(managePage());
         pager.add(shopPage());
         pager.add(lookPage());
+        pager.add(lightPage());
         pager.add(widgetPage());
         pager.add(barPage());
-        pager.add(updatePage());
+        pager.add(generalPage());
         pager.add(maintenancePage());
         pager.add(aboutPage());
         pager.add(rawPage());
@@ -426,7 +427,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Sửa lỗi tắt xe rồi bật lại trong vài phút thì app không tự mở, không bật Bluetooth, Wi-Fi và không nối CarPlay. Giọng nói mở hai app: nói mở 2 app, chia đôi màn hình, hoặc gọi tên như mở Vietmap và SmartTube. Mở CarPlay không còn khởi động lại CarPlay đang chạy. Bản 0.24.0: Thêm nền dịu cho giao diện (Hồng, Be, Xanh lá, Xanh dương) ngoài Sáng và Tối, ở Màn hình › Giao diện. Thêm Màu xe ở Trang chủ: giữ ảnh thật của xe hoặc vẽ xe theo màu bạn chọn. Kho app có thêm Google và Giọng đọc Google để dùng giọng nói.";
+    private static final String NEWS = "Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm). Bản 0.24.1: Sửa lỗi tắt xe rồi bật lại trong vài phút thì app không tự mở, không bật Bluetooth, Wi-Fi và không nối CarPlay. Giọng nói mở hai app: nói mở 2 app, chia đôi màn hình, hoặc gọi tên như mở Vietmap và SmartTube. Mở CarPlay không còn khởi động lại CarPlay đang chạy.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -981,8 +982,8 @@ public final class MainActivity extends Activity {
     }
 
     private static final String HOME_SLOTS = "phim-tat";
-    private static final String HOME_FIRST = "Mở CarPlay\nCarPlay không dây\nMở 2 app\nSấy kính trước\nAuto Hold\nSạc không dây\nTắt màn hình\nKhóa trẻ em\nXem ghi hình";
-    private static final int HOME_MAX = 9;
+    private static final String HOME_FIRST = "Mở CarPlay\nCarPlay không dây\nKhởi động lại CarPlay\nDừng app ngầm\nMở 2 app\nSấy kính trước\nAuto Hold\nSạc không dây\nTắt màn hình\nKhóa trẻ em\nXem ghi hình";
+    private static final int HOME_MAX = 12, PAGE = 9;
 
     private Map<String, Act> acts() {
         Map<String, Act> m = new LinkedHashMap<String, Act>();
@@ -994,6 +995,12 @@ public final class MainActivity extends Activity {
             @Override public void onClick(View v) { wireless(!memory.wireless()); }
         });
         m.put("CarPlay không dây", new Act("hotspot", carWifi, null));
+        m.put("Khởi động lại CarPlay", new Act("m_update", null, new Runnable() {
+            @Override public void run() { restartPhone(Phone.CARPLAY); }
+        }));
+        m.put("Dừng app ngầm", new Act("ram", null, new Runnable() {
+            @Override public void run() { stopApps(); }
+        }));
         m.put("Rời xe", new Act("leave", leave, null));
         m.put("Auto Hold", new Act("hold", autoHold, null));
         m.put("Sạc không dây", new Act("charge", wireless, null));
@@ -1145,7 +1152,7 @@ public final class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(heading("Phím tắt", "car"), new LinearLayout.LayoutParams(0, -2, 1));
-        final Map<String, Act> acts = acts();
+        final Map<String, Act> acts = shortcuts = acts();
         Button edit = button("Sửa");
         edit.setTextSize(18);
         paint(edit, false, true);
@@ -1168,12 +1175,13 @@ public final class MainActivity extends Activity {
         rest.removeAll(ids);
         List<View> pages = new ArrayList<View>();
         pages.add(shortcutPage(ids, acts));
-        for (int i = 0; i < rest.size(); i += HOME_MAX) pages.add(shortcutPage(rest.subList(i, Math.min(rest.size(), i + HOME_MAX)), acts));
+        for (int i = 0; i < rest.size(); i += PAGE) pages.add(shortcutPage(rest.subList(i, Math.min(rest.size(), i + PAGE)), acts));
         swipe(c, pages.toArray(new View[0]));
         return c;
     }
 
     private List<String> appsNow;
+    private Map<String, Act> shortcuts;
 
     /** Mã các app mở được, xếp theo tên, trừ HUE-EX2. */
     private List<String> launchable() {
@@ -1191,9 +1199,10 @@ public final class MainActivity extends Activity {
     private View shortcutPage(List<String> ids, Map<String, Act> acts) {
         LinearLayout c = column();
         LinearLayout line = null;
-        // Chỉ đủ hàng cần dùng để nút lấp đầy thẻ.
-        for (int i = 0; i < Math.max(3, (ids.size() + 2) / 3 * 3); i++) {
-            if (i % 3 == 0) {
+        // Chỉ đủ hàng cần dùng để nút lấp đầy thẻ; quá ba hàng thì chữ bị cắt trên màn hình xe nên thêm cột.
+        int wide = ids.size() > PAGE ? 4 : 3;
+        for (int i = 0; i < Math.max(wide, (ids.size() + wide - 1) / wide * wide); i++) {
+            if (i % wide == 0) {
                 line = new LinearLayout(this);
                 c.addView(line, new LinearLayout.LayoutParams(-1, 0, 1));
             }
@@ -1205,6 +1214,7 @@ public final class MainActivity extends Activity {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
             p.setMargins(dp(5), dp(4), dp(5), dp(4));
             b.setLayoutParams(p);
+            if (wide == 4) b.setPadding(0, b.getPaddingTop(), 0, b.getPaddingBottom());
         }
         return c;
     }
@@ -1478,16 +1488,12 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.chargeAlert(); }
                 @Override void save(boolean v) { memory.chargeAlert(v); }
             })
-            .action("Mức báo rút sạc", "Bấm để đổi: 70, 80, 90 hoặc 100%.", new FormPage.Label() {
-                @Override public String get() { return memory.chargeLevel() + "%"; }
-            }, new Runnable() {
-                @Override public void run() {
-                    int[] steps = {70, 80, 90, 100};
-                    int next = steps[0];
-                    for (int i = 0; i < steps.length; i++) if (steps[i] == memory.chargeLevel()) next = steps[(i + 1) % steps.length];
-                    memory.chargeLevel(next);
-                    refreshForms();
-                }
+            .action("Mức báo rút sạc", "", new PickNumber("Mức báo rút sạc", "%", 70, 80, 90, 100) {
+                @Override int value() { return memory.chargeLevel(); }
+                @Override void value(int v) { memory.chargeLevel(v); }
+            }).only(new FormPage.Flag() {
+                @Override public boolean get() { return memory.chargeAlert(); }
+                @Override public void set(boolean v) { }
             }).custom(extras)).view;
     }
 
@@ -1498,20 +1504,23 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return rec.on(); }
                 @Override void save(boolean v) { rec.on(v); }
             })
-            .action("Lưu vào", "Thẻ nhớ hoặc USB phải cắm sẵn. Rút ra thì dừng ghi, không tự ghi sang chỗ khác.", new FormPage.Label() {
+            .action("Lưu vào", "Thẻ nhớ hoặc USB phải cắm sẵn. Rút ra thì dừng ghi, không tự ghi sang chỗ khác.", new Pick("Lưu vào") {
+                @Override String[] names() {
+                    String[] out = new String[Recorder.stores(MainActivity.this).size()];
+                    for (int i = 0; i < out.length; i++) out[i] = rec.storeName(i);
+                    return out;
+                }
+                @Override int now() { return rec.store(); }
+                @Override void take(int v) { if (v != rec.store()) rec.store(v); }
                 @Override public String get() { return rec.storeName(); }
-            }, new Runnable() {
-                @Override public void run() { rec.nextStore(); }
             })
-            .action("Độ dài mỗi đoạn", "Đoạn ngắn dễ tìm và giữ đúng lúc cần, đoạn dài ít file hơn. Áp dụng từ lần ghi sau.", new FormPage.Label() {
-                @Override public String get() { return rec.minutes() + " phút"; }
-            }, new Runnable() {
-                @Override public void run() { rec.nextMinutes(); }
+            .action("Độ dài mỗi đoạn", "Đoạn ngắn dễ tìm và giữ đúng lúc cần, đoạn dài ít file hơn. Áp dụng từ lần ghi sau.", new PickNumber("Độ dài mỗi đoạn", " phút", Recorder.MINUTES) {
+                @Override int value() { return rec.minutes(); }
+                @Override void value(int v) { rec.minutes(v); }
             })
-            .action("Giới hạn dung lượng", "Đầy thì tự xóa đoạn cũ nhất. Đoạn đã giữ không bị xóa nhưng vẫn tính vào giới hạn.", new FormPage.Label() {
-                @Override public String get() { return Recorder.LIMITS_GB[rec.limit()] + " GB"; }
-            }, new Runnable() {
-                @Override public void run() { rec.nextLimit(); }
+            .action("Giới hạn dung lượng", "Đầy thì tự xóa đoạn cũ nhất. Đoạn đã giữ không bị xóa nhưng vẫn tính vào giới hạn.", new PickNumber("Giới hạn dung lượng", " GB", Recorder.LIMITS_GB) {
+                @Override int value() { return Recorder.LIMITS_GB[rec.limit()]; }
+                @Override void value(int v) { rec.limit(v); }
             })
             .toggle("Ghi kèm ngày giờ và tốc độ", "Lưu thành file phụ đề .srt cạnh video. Hiện khi xem lại trong app hoặc bằng VLC trên máy tính.", new FormPage.Flag() {
                 @Override public boolean get() { return rec.subtitles(); }
@@ -1584,20 +1593,17 @@ public final class MainActivity extends Activity {
                 for (final Map.Entry<File, Button> e : list.entrySet()) {
                     if (!first && !d.isShowing()) return;
                     first = false;
-                    android.media.MediaMetadataRetriever m = new android.media.MediaMetadataRetriever();
                     try {
-                        m.setDataSource(e.getKey().getPath());
-                        Bitmap big = m.getFrameAtTime(0);
-                        if (big == null) continue;
-                        final Drawable p = new android.graphics.drawable.BitmapDrawable(getResources(), Bitmap.createScaledBitmap(big, w, h, true));
+                        final Drawable p = new android.graphics.drawable.BitmapDrawable(getResources(), Film.picture(e.getKey(), w, h));
                         p.setBounds(0, 0, w, h);
                         runOnUiThread(new Runnable() {
                             @Override public void run() { e.getValue().setCompoundDrawables(p, null, null, null); }
                         });
-                    } catch (RuntimeException ignored) {
-                        // Đoạn hỏng do mất điện giữa chừng thì không có ảnh.
-                    } finally {
-                        try { m.release(); } catch (Exception ignored) { }
+                    } catch (IOException x) {
+                        // Xe hoặc app dừng giữa lúc ghi thì file thiếu phần mục lục, không xem được.
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() { e.getValue().setText(e.getValue().getText() + "  · " + Lang.t("không xem được")); }
+                        });
                     }
                 }
             }
@@ -1660,19 +1666,43 @@ public final class MainActivity extends Activity {
     /** Video đang xem, chỉ ở số P. */
     private Dialog playing;
 
-    private void play(File f) {
+    private void play(final File f) {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        final VideoView v = new VideoView(this);
-        MediaController mc = new MediaController(this);
+        final android.view.SurfaceView v = new android.view.SurfaceView(this) {
+            // Thanh điều khiển nằm trong hộp này nên tính chỗ theo hộp, không theo màn hình.
+            @Override public void getLocationOnScreen(int[] at) { getLocationInWindow(at); }
+        };
+        // MediaController mặc định gắn vào cửa sổ của Activity nên nằm khuất sau hộp này.
+        final MediaController mc = new MediaController(new android.content.ContextWrapper(this) {
+            @Override public Object getSystemService(String name) {
+                return WINDOW_SERVICE.equals(name) ? d.getWindow().getWindowManager() : super.getSystemService(name);
+            }
+        });
         mc.setAnchorView(v);
-        v.setMediaController(mc);
-        v.setVideoPath(f.getPath());
-        v.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
-            @Override public boolean onError(android.media.MediaPlayer m, int what, int extra) {
-                d.dismiss();
-                set(result, "Không phát được video này");
-                return true;
+        final Film[] film = new Film[1];
+        v.getHolder().addCallback(new android.view.SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(android.view.SurfaceHolder h) {
+                film[0] = new Film(f, h.getSurface(), new Film.Failed() {
+                    @Override public void run() {
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                if (d.isShowing()) d.dismiss();
+                                set(result, "Không phát được: đoạn này ghi dở do xe hoặc app dừng giữa chừng");
+                            }
+                        });
+                    }
+                });
+                mc.setMediaPlayer(film[0]);
+                mc.setEnabled(true);
+            }
+            @Override public void surfaceChanged(android.view.SurfaceHolder h, int format, int w, int height) { }
+            @Override public void surfaceDestroyed(android.view.SurfaceHolder h) { if (film[0] != null) film[0].close(); }
+        });
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View x) {
+                if (mc.isShowing()) mc.hide();
+                else if (film[0] != null) mc.show();
             }
         });
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
@@ -1690,7 +1720,7 @@ public final class MainActivity extends Activity {
         box.addView(words, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
         final Runnable follow = new Runnable() {
             @Override public void run() {
-                String now = cues.get(v.getCurrentPosition() / 1000);
+                String now = film[0] == null ? null : cues.get(film[0].getCurrentPosition() / 1000);
                 if (now != null) set(words, now);
                 words.postDelayed(this, 500);
             }
@@ -1702,14 +1732,14 @@ public final class MainActivity extends Activity {
             @Override public void onDismiss(android.content.DialogInterface x) {
                 playing = null;
                 words.removeCallbacks(follow);
-                v.stopPlayback();
+                mc.hide();
+                if (film[0] != null) film[0].close();
             }
         });
         playing = d;
         d.show();
         // Khung 1920x800 thu theo chiều ngang màn hình.
         d.getWindow().setLayout(dp(1800), dp(750));
-        v.start();
     }
 
     private View cameraPage() {
@@ -1734,7 +1764,7 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.turnLinger(); }
                 @Override void save(boolean v) { memory.turnLinger(v); }
             }).only(turning)
-            .toggle("Chỉ hiện camera bên đang rẽ", "Hiện một ô nhỏ bên trái hoặc phải thay vì mở camera 360. Hãy xem thử bên dưới trước.", new Setting() {
+            .toggle("Hiện camera bên và camera sau", "Rẽ trái hiện camera trái và sau, rẽ phải hiện camera phải và sau, thay vì mở camera 360. Chạm vào hình để xoay camera bên thành ảnh dọc hoặc ngang.", new Setting() {
                 @Override public boolean get() { return memory.turnSide(); }
                 @Override void save(boolean v) { memory.turnSide(v); }
             }).only(turning)
@@ -1744,8 +1774,6 @@ public final class MainActivity extends Activity {
             .action("Xem thử camera phải", "", label("Xem"), new Runnable() {
                 @Override public void run() { trySide(false); }
             })
-            .action("Hình của camera trái", "Bấm để đổi nếu xem thử ra sai hướng.", cell(true), nextCell(true))
-            .action("Hình của camera phải", "Bấm để đổi nếu xem thử ra sai hướng.", cell(false), nextCell(false))
             .view;
     }
 
@@ -1828,49 +1856,51 @@ public final class MainActivity extends Activity {
     }
 
     private View lookPage() {
+        return form(5, 0)
+            .action("Giao diện", "Theo xe: sáng ban ngày, tối ban đêm nếu xe tự đổi.", new Pick("Giao diện") {
+                @Override String[] names() { return Look.THEMES; }
+                @Override int now() { return look.theme(); }
+                @Override void take(int v) {
+                    look.theme(v);
+                    if (Ui.stale(MainActivity.this)) rebuild();
+                }
+            })
+            .action("Màu nút", "Màu của nút đang chọn, công tắc và chữ nổi bật.", new Pick("Màu nút") {
+                @Override String[] names() { return Look.ACCENTS; }
+                @Override int now() { return look.accent(); }
+                @Override void take(int v) {
+                    look.accent(v);
+                    rebuild();
+                }
+            })
+            .action("Hình nền", "Chép ảnh JPG hoặc PNG vào USB hoặc thư mục Download của xe rồi bấm Tìm.", label("Tìm"), new Runnable() {
+                @Override public void run() { findWallpapers(); }
+            })
+            .action("DPI", "Cỡ chữ và nút của mọi app khác: số nhỏ thì hiện được nhiều hơn, số lớn thì to hơn. Không làm app nhanh hơn. Gốc của xe là 160.", new FormPage.Label() {
+                @Override public String get() { return String.valueOf(Dpi.now(MainActivity.this)); }
+            }, new Runnable() {
+                @Override public void run() { chooseDpi(); }
+            })
+            .action("Tắt màn hình", "Màn hình đen, nhạc vẫn chạy. Chạm để sáng lại; vào số R thì tự sáng.", label("Tắt"), new Runnable() {
+                @Override public void run() { ChildLock.dark(MainActivity.this); }
+            })
+            .action("Khóa màn hình cho trẻ em", "Chặn chạm nhưng hình vẫn hiện, kể cả camera lùi. Giữ 3 giây để mở.", label("Khóa"), new Runnable() {
+                @Override public void run() { lockScreen(); }
+            }).view;
+    }
+
+    private View lightPage() {
         FormPage.Flag lamps = new FormPage.Flag() {
             @Override public boolean get() { return memory.bright(); }
             @Override public void set(boolean v) { }
         };
-        return form(5, 0)
-            .action("Ngôn ngữ", "Language of this app. Lệnh giọng nói và giọng đọc vẫn là tiếng Việt.", new FormPage.Label() {
-                @Override public String get() { return look.english() ? "English" : "Tiếng Việt"; }
-            }, new Runnable() {
-                @Override public void run() {
-                    look.english(!look.english());
-                    reload();
-                }
-            })
-            .action("Giao diện", "Theo xe: sáng ban ngày, tối ban đêm nếu xe tự đổi.", new FormPage.Label() {
-                @Override public String get() { return Look.THEMES[look.theme()]; }
-            }, new Runnable() {
-                @Override public void run() {
-                    look.nextTheme();
-                    if (Ui.stale(MainActivity.this)) rebuild();
-                }
-            })
-            .action("Màu nút", "Màu của nút đang chọn, công tắc và chữ nổi bật. Bấm để đổi.", new FormPage.Label() {
-                @Override public String get() { return Look.ACCENTS[look.accent()]; }
-            }, new Runnable() {
-                @Override public void run() {
-                    look.nextAccent();
-                    rebuild();
-                }
-            })
-            .action("Màu xe", "Xe hiện ở Trang chủ. Ảnh thật dùng ảnh xe của bạn; chọn màu thì vẽ xe theo màu đó.", new FormPage.Label() {
-                @Override public String get() { return Look.CAR_COLORS[look.carColor()]; }
-            }, new Runnable() {
-                @Override public void run() {
-                    look.nextCarColor();
-                    rebuild();
-                }
-            })
+        return form(5, 1)
             .toggle("Độ sáng theo đèn pha", "Đổi độ sáng màn hình khi đèn pha bật hoặc tắt. " + sapo(), new Setting() {
                 @Override public boolean get() { return memory.bright(); }
                 @Override void save(boolean v) { memory.bright(v); }
             })
-            .action("Độ sáng ban ngày", "Khi đèn pha tắt. Bấm để đổi và xem thử.", brightLabel(false), brightNext(false)).only(lamps)
-            .action("Độ sáng ban đêm", "Khi đèn pha bật. Bấm để đổi và xem thử.", brightLabel(true), brightNext(true)).only(lamps)
+            .action("Độ sáng ban ngày", "Khi đèn pha tắt. Chọn là thấy ngay.", brightness("Độ sáng ban ngày", false)).only(lamps)
+            .action("Độ sáng ban đêm", "Khi đèn pha bật. Chọn là thấy ngay.", brightness("Độ sáng ban đêm", true)).only(lamps)
             .toggle("Tự bật đèn viền theo đèn pha", "Đèn pha bật (trời tối) thì bật đèn viền, tắt thì tắt. Đèn viền là lệnh xe nên chỉ đổi khi xe ở số P.", new Setting() {
                 @Override public boolean get() { return memory.ambientAuto(); }
                 @Override void save(boolean v) { memory.ambientAuto(v); }
@@ -1882,32 +1912,15 @@ public final class MainActivity extends Activity {
             .toggle("Đèn viền theo điều hòa", "Để xe tự đổi đèn viền theo nhiệt độ điều hòa.", new FormPage.Flag() {
                 @Override public boolean get() { return Boolean.TRUE.equals(last == null ? null : last.flag(Signals.AMBIENT_HVAC)); }
                 @Override public void set(boolean v) { send(Commands.Kind.AMBIENT_HVAC, v ? 1 : 0); }
-            })
-            .action("DPI", "Cỡ chữ và nút của mọi app khác: số nhỏ thì hiện được nhiều hơn, số lớn thì to hơn. Không làm app nhanh hơn. Gốc của xe là 160.", new FormPage.Label() {
-                @Override public String get() { return String.valueOf(Dpi.now(MainActivity.this)); }
-            }, new Runnable() {
-                @Override public void run() { chooseDpi(); }
-            })
-            .info("Tần số quét: " + rates(), "Do phần cứng màn hình, không đổi được. Để app mượt hơn: Ứng dụng › Quản lý app › Tự làm máy nhẹ.")
-            .action("Tắt màn hình", "Màn hình đen, nhạc vẫn chạy. Chạm để sáng lại; vào số R thì tự sáng.", label("Tắt"), new Runnable() {
-                @Override public void run() { ChildLock.dark(MainActivity.this); }
-            })
-            .action("Hình nền", "Chép ảnh JPG hoặc PNG vào USB hoặc thư mục Download của xe rồi bấm Tìm.", label("Tìm"), new Runnable() {
-                @Override public void run() { findWallpapers(); }
             }).view;
     }
 
-    private FormPage.Label brightLabel(final boolean night) {
-        return new FormPage.Label() {
-            @Override public String get() { return memory.brightness(night) + "%"; }
-        };
-    }
-
-    private Runnable brightNext(final boolean night) {
-        return new Runnable() {
-            @Override public void run() {
-                memory.nextBrightness(night);
-                if (memory.bright()) BackgroundService.bright(MainActivity.this, memory, night);
+    private Pick brightness(String title, final boolean night) {
+        return new PickNumber(title, "%", 10, 20, 30, 40, 50, 60, 70, 80, 90, 100) {
+            @Override int value() { return memory.brightness(night); }
+            @Override void value(int v) {
+                memory.brightness(night, v);
+                BackgroundService.bright(MainActivity.this, memory, night);
             }
         };
     }
@@ -1946,7 +1959,7 @@ public final class MainActivity extends Activity {
     }
 
     private View widgetPage() {
-        FormPage f = form(5, 1);
+        FormPage f = form(5, 2);
         for (final HomeCards.Kind k : HomeCards.Kind.values()) {
             f.toggle("Widget " + k.label.toLowerCase(Locale.ROOT), CARD_ABOUT[k.ordinal()], new Setting() {
                 @Override public boolean get() { return look.card(k); }
@@ -1962,13 +1975,16 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return look.widget(); }
                 @Override void save(boolean v) { look.widget(v); }
             })
-            .action("Cỡ widget", "", new FormPage.Label() {
-                @Override public String get() { return Look.SIZE_NAMES[look.size()]; }
-            }, new Runnable() {
-                @Override public void run() {
-                    look.nextSize();
+            .action("Cỡ widget", "Áp dụng cho widget số và tốc độ.", new Pick("Cỡ widget") {
+                @Override String[] names() { return Look.SIZE_NAMES; }
+                @Override int now() { return look.size(); }
+                @Override void take(int v) {
+                    look.size(v);
                     BackgroundService.sync(MainActivity.this, memory);
                 }
+            }).only(new FormPage.Flag() {
+                @Override public boolean get() { return look.widget(); }
+                @Override public void set(boolean v) { }
             })
             .toggle("Khóa vị trí widget", "Tránh kéo nhầm khi chạm lúc đang lái.", new Setting() {
                 @Override public boolean get() { return look.locked(); }
@@ -2015,16 +2031,6 @@ public final class MainActivity extends Activity {
         return see.line;
     }
 
-    /** Màn hình của xe chỉ có một tần số nên không có gì để chọn, chỉ nói rõ. */
-    private String rates() {
-        StringBuilder s = new StringBuilder();
-        for (android.view.Display.Mode m : getWindowManager().getDefaultDisplay().getSupportedModes()) {
-            String one = Math.round(m.getRefreshRate()) + " Hz";
-            if (s.indexOf(one) < 0) s.append(s.length() > 0 ? ", " : "").append(one);
-        }
-        return s.toString();
-    }
-
     private void chooseDpi() {
         if (last == null || !last.parked()) {
             dialog("DPI", "Chỉ đổi DPI khi xe ở số P và đứng yên.", null, null);
@@ -2068,11 +2074,12 @@ public final class MainActivity extends Activity {
         "Eco, Comfort, Sport.", "Thấp, Vừa, Cao.", "Đóng, hé hoặc mở cả bốn kính, bấm là chạy ngay.", "Camera 360, hai app, nói, ứng dụng, tắt màn hình, khóa trẻ em."};
 
     private View barPage() {
-        return form(5, 2)
+        return form(5, 3)
             .toggle("Thanh trên", "Phủ lên thanh trạng thái gốc: Wi-Fi, Bluetooth và USB của xe sẽ bị che.", barFlag(QuickBar.TOP))
             .action("Icon thanh trên", "Thêm, xóa, xếp lại.", label("Sửa"), barEdit(QuickBar.TOP, "Icon thanh trên"))
             .toggle("Thanh dưới", "Phủ lên thanh gốc dưới màn hình. Điều hòa, quạt, âm lượng hiện số, bấm mũi tên để chỉnh, bấm vào số nhiệt độ để bật tắt.", barFlag(QuickBar.BOTTOM))
             .action("Icon thanh dưới", "Thêm, xóa, xếp lại. Thêm được cả app đã cài.", label("Sửa"), barEdit(QuickBar.BOTTOM, "Icon thanh dưới"))
+            .info("Mở bảng điều khiển của xe", "Vuốt từ thanh trên xuống như bình thường, không cần ẩn thanh.")
             .info("Cần dùng thanh gốc", "Bấm mũi tên ở đầu thanh để ẩn thanh và dùng thanh gốc; bấm mũi tên nhỏ ở góc để hiện lại. Mỗi lần mở HUE-EX2, cả hai thanh tự bật lại.")
             .info("Khi vào số R", "Cả hai thanh tự ẩn để không che camera lùi. App chạy toàn màn hình cũng vậy.").view;
     }
@@ -2109,7 +2116,7 @@ public final class MainActivity extends Activity {
         triedSide = true;
         cam.show(left, new SideCamera.Result() {
             @Override public void done(boolean picture, String why) {
-                set(result, picture ? "Có hình, chạm vào hình để đóng" : "Không xem được: " + why);
+                set(result, picture ? "Có hình. Chạm vào hình để xoay dọc, ngang; bấm ✕ để đóng" : "Không xem được: " + why);
                 final String told = "Xem thử camera " + (left ? "trái: " : "phải: ") + (picture ? "có hình" : why);
                 log.add(stamp("HH:mm:ss") + " " + told);
                 // Đọc logcat lâu, không để chặn việc đọc xe.
@@ -2118,21 +2125,6 @@ public final class MainActivity extends Activity {
                 }, "camera-log").start();
             }
         });
-    }
-
-    private FormPage.Label cell(final boolean left) {
-        return new FormPage.Label() {
-            @Override public String get() { return "Ô " + SideCamera.CELLS[SideCamera.cell(MainActivity.this, left)]; }
-        };
-    }
-
-    private Runnable nextCell(final boolean left) {
-        return new Runnable() {
-            @Override public void run() {
-                SideCamera.nextCell(MainActivity.this, left);
-                trySide(left);
-            }
-        };
     }
 
     private void climateRows(FormPage f) {
@@ -2224,7 +2216,53 @@ public final class MainActivity extends Activity {
             .toggle("Âm báo khi khóa xe", "Bật, tắt tiếng bíp khi khóa xe.", new FormPage.Flag() {
                 @Override public boolean get() { return Boolean.TRUE.equals(last == null ? null : last.flag(Signals.LOCK_SOUND)); }
                 @Override public void set(boolean v) { send(Commands.Kind.LOCK_SOUND, v ? 1 : 0); }
-            });
+            })
+            .action("Âm thanh khóa xe riêng", "Thử nghiệm. Phát file bạn chọn (mp3, m4a, wav, ogg; tối đa 10 giây) khi xe tắt nguồn ở số P. Chép file vào USB hoặc thư mục Download. Muốn chỉ nghe tiếng này thì tắt tiếng bíp ở trên.", new FormPage.Label() {
+                @Override public String get() { return LockSound.chosen(MainActivity.this) ? memory.lockName() : "Chọn file"; }
+            }, new Runnable() {
+                @Override public void run() { chooseLockSound(); }
+            })
+            .action("Phát âm thanh khóa xe ra", "Loa ngoài là loa của âm báo người đi bộ.", new Pick("Phát âm thanh khóa xe ra") {
+                @Override String[] names() { return new String[]{"Loa trong xe", "Loa ngoài"}; }
+                @Override int now() { return memory.lockOutside() ? 1 : 0; }
+                @Override void take(int v) { memory.lockOutside(v == 1); }
+            }).only(ownLock)
+            .action("Nghe thử âm thanh khóa xe", "", label("Nghe thử"), new Runnable() {
+                @Override public void run() {
+                    apart("NGHE THỬ KHÓA XE", "Đang phát", new Job() {
+                        @Override public String run() { return LockSound.play(getApplicationContext()); }
+                    });
+                }
+            }).only(ownLock);
+    }
+
+    private final FormPage.Flag ownLock = new FormPage.Flag() {
+        @Override public boolean get() { return LockSound.chosen(MainActivity.this); }
+        @Override public void set(boolean v) { }
+    };
+
+    private void chooseLockSound() {
+        final Runnable look = new Runnable() {
+            @Override public void run() {
+                find("Đang tìm file âm thanh", "Không thấy file âm thanh trong USB hoặc Download", "Chọn âm thanh khóa xe", new Taker() {
+                    @Override public void take(final File f) {
+                        apart("ÂM KHÓA XE", "Đang đọc file", new Job() {
+                            @Override public String run() { return LockSound.choose(getApplicationContext(), f); }
+                        });
+                    }
+                }, LockSound.ENDS);
+            }
+        };
+        if (!LockSound.chosen(this)) {
+            look.run();
+            return;
+        }
+        choose("Âm thanh khóa xe riêng", new String[]{"Chọn file khác", "Không dùng"}, -1, new Choice() {
+            @Override public void take(int v) {
+                if (v == 0) look.run();
+                else LockSound.clear(MainActivity.this);
+            }
+        });
     }
 
     private void window(Button b, final Commands.Kind kind, final int value) {
@@ -2243,10 +2281,9 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.cap(); }
                 @Override void save(boolean v) { memory.cap(v); }
             })
-            .action("Mức tối đa lúc khởi động", "Bấm để đổi, từ 20% tới 60%.", new FormPage.Label() {
-                @Override public String get() { return memory.capPercent() + "%"; }
-            }, new Runnable() {
-                @Override public void run() { memory.nextCapPercent(); }
+            .action("Mức tối đa lúc khởi động", "", new PickNumber("Mức tối đa lúc khởi động", "%", 20, 25, 30, 35, 40, 45, 50, 55, 60) {
+                @Override int value() { return memory.capPercent(); }
+                @Override void value(int v) { memory.capPercent(v); }
             }).only(new FormPage.Flag() {
                 @Override public boolean get() { return memory.cap(); }
                 @Override public void set(boolean v) { }
@@ -2258,12 +2295,7 @@ public final class MainActivity extends Activity {
 
     private FormPage backupRows(FormPage f) {
         return f
-            .action("Sao lưu EQ", "Bản sao cũng tự tạo mỗi khi bạn đổi EQ, và máy tính chép về cùng nhật ký.", label("Sao lưu"), new Runnable() {
-                @Override public void run() {
-                    backupResult = SoundBackup.save(MainActivity.this, sounds) ? "Đã sao lưu" : "Không ghi được bản sao";
-                }
-            })
-            .action("Khôi phục EQ", "Thay mức đang chỉnh và ba chỗ lưu bằng bản sao gần nhất.", label("Khôi phục"), new Runnable() {
+            .action("Khôi phục EQ", "Bản sao tự tạo mỗi khi bạn đổi EQ. Bấm để thay mức đang chỉnh và ba chỗ lưu bằng bản sao gần nhất.", label("Khôi phục"), new Runnable() {
                 @Override public void run() { restoreSound(); }
             })
             .note(new FormPage.Label() {
@@ -2293,10 +2325,10 @@ public final class MainActivity extends Activity {
             @Override void save(boolean v) { wheel.on(v); }
         });
         f.action("Nút mic dùng cho", "Tự động: Siri khi có CarPlay hoặc Android Auto, HUE-EX2 khi không có. "
-            + "Luôn Siri: app bỏ qua mọi kiểu bấm nút mic. Luôn HUE-EX2: kể cả khi có CarPlay; xe vẫn có thể gọi Siri cùng lúc vì app không chặn được chức năng gốc.", new FormPage.Label() {
-                @Override public String get() { return WheelStore.MIC_MODES[wheel.micMode()]; }
-            }, new Runnable() {
-                @Override public void run() { wheel.micMode((wheel.micMode() + 1) % WheelStore.MIC_MODES.length); }
+            + "Luôn Siri: app bỏ qua mọi kiểu bấm nút mic. Luôn HUE-EX2: kể cả khi có CarPlay; xe vẫn có thể gọi Siri cùng lúc vì app không chặn được chức năng gốc.", new Pick("Nút mic dùng cho") {
+                @Override String[] names() { return WheelStore.MIC_MODES; }
+                @Override int now() { return wheel.micMode(); }
+                @Override void take(int v) { wheel.micMode(v); }
             });
         WheelTap.Gesture[] kinds = {WheelTap.Gesture.ONE, WheelTap.Gesture.TWO, WheelTap.Gesture.HOLD};
         final String[] names = {"Nút mic: bấm 1 lần", "Nút mic: bấm 2 lần", "Nút mic: giữ 2 giây"};
@@ -2334,6 +2366,55 @@ public final class MainActivity extends Activity {
 
     private interface Choice { void take(int v); }
 
+    /** Mục có nhiều lựa chọn: nút hiện lựa chọn đang dùng, bấm là hiện cả danh sách để chọn thẳng, không phải bấm nhiều lần. */
+    private abstract class Pick implements FormPage.Label, Runnable {
+        private final String title;
+
+        Pick(String title) { this.title = title; }
+
+        abstract String[] names();
+        abstract int now();
+        abstract void take(int v);
+
+        @Override public String get() {
+            int i = now();
+            return i < 0 ? "Chọn" : names()[i];
+        }
+
+        @Override public void run() {
+            choose(title, names(), now(), new Choice() {
+                @Override public void take(int v) { Pick.this.take(v); }
+            });
+        }
+    }
+
+    /** Lựa chọn là một trong các số cho sẵn. */
+    private abstract class PickNumber extends Pick {
+        private final int[] all;
+        private final String unit;
+
+        PickNumber(String title, String unit, int... all) {
+            super(title);
+            this.unit = unit;
+            this.all = all;
+        }
+
+        abstract int value();
+        abstract void value(int v);
+
+        @Override String[] names() {
+            String[] out = new String[all.length];
+            for (int i = 0; i < out.length; i++) out[i] = all[i] + unit;
+            return out;
+        }
+        @Override int now() {
+            for (int i = 0; i < all.length; i++) if (all[i] == value()) return i;
+            return -1;
+        }
+        @Override void take(int v) { value(all[v]); }
+        @Override public String get() { return value() + unit; }
+    }
+
     private void choose(String title, String[] names, int current, final Choice choice) {
         if (isFinishing() || isDestroyed()) return;
         final Dialog d = new Dialog(this);
@@ -2359,8 +2440,8 @@ public final class MainActivity extends Activity {
             paint(b, i == current, true);
             b.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View x) {
-                    choice.take(v);
                     d.dismiss();
+                    choice.take(v);
                     refreshForms();
                 }
             });
@@ -2385,15 +2466,16 @@ public final class MainActivity extends Activity {
             .action("Nghe thử", "Không nghe thấy thì đổi kênh phát bên dưới.", label("Nghe thử"), new Runnable() {
                 @Override public void run() { speaker.test(); }
             })
-            .action("Kênh phát", "Mỗi kênh có âm lượng riêng trên xe. Bấm để đổi và nghe thử.", new FormPage.Label() {
-                @Override public String get() { return speaker.channelName(); }
-            }, new Runnable() {
-                @Override public void run() { speaker.nextChannel(); }
-            })
-            .action("Giọng tiếng Việt", "Bấm để đổi sang giọng khác và nghe thử. Giọng chưa tải về xe thì cần Internet để đọc.", new FormPage.Label() {
+            .action("Giọng tiếng Việt", "Chọn là nghe thử ngay. Đọc bằng máy chủ của Google nên xe cần có Internet.", new Pick("Giọng tiếng Việt") {
+                @Override String[] names() { return speaker.voiceNames(); }
+                @Override int now() { return speaker.voiceNow(); }
+                @Override void take(int v) { speaker.voice(v); }
                 @Override public String get() { return speaker.voiceName(); }
-            }, new Runnable() {
-                @Override public void run() { speaker.nextVoice(); }
+            })
+            .action("Kênh phát", "Mỗi kênh có âm lượng riêng trên xe. Chọn là nghe thử ngay.", new Pick("Kênh phát") {
+                @Override String[] names() { return Speaker.CHANNELS; }
+                @Override int now() { return speaker.channel(); }
+                @Override void take(int v) { speaker.channel(v); }
             })
             .note(new FormPage.Label() {
                 @Override public String get() { return speaker.status(); }
@@ -2411,27 +2493,44 @@ public final class MainActivity extends Activity {
         FormPage f = form(4, 0).note(new FormPage.Label() {
             @Override public String get() { return carplay; }
         });
-        for (final String pkg : new String[]{Phone.CARPLAY, Phone.AUTO}) {
-            final String n = Phone.name(pkg);
-            f.action("Mở " + n, "", label("Mở"), new Runnable() {
-                @Override public void run() { openApp(pkg); }
-            }).action("Khởi động lại " + n, "Khi màn hình đen, không nối được điện thoại hoặc mất tiếng.", label("Khởi động lại"), new Runnable() {
-                @Override public void run() { restartPhone(pkg); }
-            });
-        }
-        return linkRow(f).toggle("CarPlay không dây", "Thử nghiệm. Bật thì xe bật Bluetooth, phát Hotspot, rời Wi-Fi rồi nối iPhone; các lần bật xe sau cũng vậy. Tắt thì xe tắt Hotspot, bật lại Wi-Fi và các lần sau ưu tiên Wi-Fi.", new Setting() {
+        return f.toggle("CarPlay không dây", "Thử nghiệm. Bật: xe phát Hotspot, rời Wi-Fi rồi nối iPhone, mỗi lần bật xe cũng vậy; chờ 10 phút không thấy thì về Wi-Fi. Tắt: xe dùng Wi-Fi. Bạn tự vào Wi-Fi thì xe thôi nối tới lần bật xe sau.", new Setting() {
             @Override public boolean get() { return memory.wireless(); }
             @Override void save(boolean v) { wireless(v); }
         })
+            .action("Điện thoại ưu tiên", "Dùng cho CarPlay không dây. Tự động: gọi máy nối lần cuối trước. Chọn một máy: chờ máy đó trước, không thấy mới nối máy khác.", new FormPage.Label() {
+                @Override public String get() {
+                    String name = memory.favorite().length() == 0 ? null : WirelessCarPlay.phones(MainActivity.this).get(memory.favorite());
+                    return name == null ? "Tự động" : name;
+                }
+            }, new Runnable() {
+                @Override public void run() { choosePhone(); }
+            })
             .action("Nối Bluetooth cho CarPlay không dây", "Làm trước khi bật: nối Bluetooth iPhone với xe, bật Wi-Fi trên iPhone.", label("Mở Bluetooth"), new Runnable() {
                 @Override public void run() { settings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); }
             })
-            .action("Tự mở khi bật xe", "Mở sau khoảng 10 giây, không mở khi đang ở số R. Chọn CarPlay mà chưa có iPhone thì mở HUE-EX2.", new FormPage.Label() {
-                @Override public String get() { return startName(); }
-            }, new Runnable() {
-                @Override public void run() { chooseStart(); }
+            .action("Mở Android Auto", "", label("Mở"), new Runnable() {
+                @Override public void run() { openApp(Phone.AUTO); }
             })
+            .action("Khởi động lại Android Auto", "Khi màn hình đen, không nối được điện thoại hoặc mất tiếng.", label("Khởi động lại"), new Runnable() {
+                @Override public void run() { restartPhone(Phone.AUTO); }
+            })
+            .note(label("Mở và khởi động lại CarPlay: phím tắt ở Trang chủ."))
             .view;
+    }
+
+    /** Các điện thoại đã nối, chọn một máy ưu tiên hoặc để tự động. */
+    private void choosePhone() {
+        final Map<String, String> all = WirelessCarPlay.phones(this);
+        final List<String> at = new ArrayList<String>(all.keySet());
+        final List<String> names = new ArrayList<String>(all.values());
+        names.add(0, "Tự động");
+        if (!memory.phones().isEmpty()) names.add("Quên các máy đã nhớ");
+        choose(at.isEmpty() ? "Chưa có điện thoại nào, hãy nối Bluetooth trước" : "Điện thoại ưu tiên", names.toArray(new String[0]), at.indexOf(memory.favorite()) + 1, new Choice() {
+            @Override public void take(int v) {
+                if (v > at.size()) memory.phones(new LinkedHashMap<String, String>());
+                memory.favorite(v == 0 || v > at.size() ? "" : at.get(v - 1));
+            }
+        });
     }
 
     private void settings(String action) {
@@ -2467,8 +2566,26 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private View updatePage() {
-        return linkRow(form(6, 0)
+    private View generalPage() {
+        return form(6, 0)
+            .toggle("Khởi động cùng xe", "Tắt thì HUE-EX2 chỉ chạy từ lúc bạn mở app: thanh trên, thanh dưới, widget, nút vô lăng và các việc tự động đều chờ tới lúc đó.", new Setting() {
+                @Override public boolean get() { return memory.autoStart(); }
+                @Override void save(boolean v) { memory.autoStart(v); }
+            })
+            .action("Tự mở khi bật xe", "Màn hình hiện ra sau khoảng 10 giây, không mở khi đang ở số R. Chọn CarPlay mà chưa có iPhone thì mở HUE-EX2.", new FormPage.Label() {
+                @Override public String get() { return startName(); }
+            }, new Runnable() {
+                @Override public void run() { chooseStart(); }
+            })
+            .action("Ngôn ngữ", "Language of this app. Lệnh giọng nói và giọng đọc vẫn là tiếng Việt.", new Pick("Ngôn ngữ") {
+                @Override String[] names() { return new String[]{"Tiếng Việt", "English"}; }
+                @Override int now() { return look.english() ? 1 : 0; }
+                @Override void take(int v) {
+                    if (v == now()) return;
+                    look.english(v == 1);
+                    reload();
+                }
+            })
             .action("Phiên bản đang dùng", "Bấm để xem có gì mới.", label(updater.current()), new Runnable() {
                 @Override public void run() { dialog("Có gì mới trong " + updater.current(), NEWS, null, null); }
             })
@@ -2479,13 +2596,20 @@ public final class MainActivity extends Activity {
             .action("Kiểm tra bản mới", "github.com/" + Updater.REPO, label("Kiểm tra"), new Runnable() {
                 @Override public void run() { checkUpdate(); }
             })
-            .action("Mạng Wi-Fi", "Chọn mạng và nhập mật khẩu một lần, xe tự nối lại những lần sau.", label("Mở"), new Runnable() {
-                @Override public void run() { settings(android.provider.Settings.ACTION_WIFI_SETTINGS); }
+            .action("Sao lưu cài đặt ra USB", "Làm trước khi khôi phục xuất xưởng. Sau đó app tự cập nhật bản sao mỗi khi bạn rời app.", label("Sao lưu"), new Runnable() {
+                @Override public void run() {
+                    perform("SAO LƯU CÀI ĐẶT", "Đang sao lưu", new Job() {
+                        @Override public String run() { return Keep.save(getApplicationContext(), false); }
+                    });
+                }
             })
-            .toggle("Khởi động cùng xe", "Tắt thì HUE-EX2 chỉ chạy từ lúc bạn mở app: thanh trên, thanh dưới, widget, nút vô lăng và các mục tự động đều chờ tới lúc đó.", new Setting() {
-                @Override public boolean get() { return memory.autoStart(); }
-                @Override void save(boolean v) { memory.autoStart(v); }
-            })).view;
+            .action("Khôi phục cài đặt", "Lấy lại mọi cài đặt của HUE-EX2 từ bản sao mới nhất trên USB hoặc trong máy.", label("Khôi phục"), new Runnable() {
+                @Override public void run() {
+                    File f = Keep.newest(MainActivity.this);
+                    if (f == null) set(result, "Chưa có bản sao nào");
+                    else askRestore(f);
+                }
+            }).view;
     }
 
     private FormPage installRows(FormPage f) {
@@ -2549,8 +2673,8 @@ public final class MainActivity extends Activity {
         memory.toldKit(true);
         List<String> missing = Kit.missing(this, false);
         if (missing.isEmpty()) return;
-        dialog("Cài đủ tính năng", lacking(missing) + "\n\n" + Lang.t("Chép bộ cài vào USB, cắm vào xe rồi bấm Kiểm tra. Lần sau vào Ứng dụng › Quản lý app."), "Kiểm tra", new Runnable() {
-            @Override public void run() { kit(); }
+        dialog("Cài đủ tính năng", lacking(missing) + "\n\n" + Lang.t("Tải ở Ứng dụng › Kho app khi xe có mạng."), "Mở Kho app", new Runnable() {
+            @Override public void run() { pager.open(SHOP); }
         });
     }
 
@@ -2646,7 +2770,7 @@ public final class MainActivity extends Activity {
     }
 
     private View managePage() {
-        return installRows(form(4, 2)
+        return form(4, 2)
             .action("App đã cài thêm", "Mở, dừng hoặc gỡ từng app. App gốc của xe không nằm trong danh sách.", label("Xem"), new Runnable() {
                 @Override public void run() { manage(); }
             })
@@ -2654,7 +2778,7 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.smooth(); }
                 @Override void save(boolean v) { memory.smooth(v); }
             })
-            .toggle("Giữ nhạc và dẫn đường chạy nền", "Xe tự đóng app cài thêm sau 30 giây ở nền, kể cả khi đang phát nhạc. Bật để xe không đóng SmartTube, Spotify, YouTube Music, Vietmap, Waze... Màn hình chính của xe mở lại một lần.", new FormPage.Flag() {
+            .toggle("Giữ nhạc và dẫn đường chạy nền", "Xe tự đóng app cài thêm sau 30 giây ở nền, kể cả khi đang phát nhạc. Bật để xe không đóng SmartTube, Metrolist, Spotify, Vietmap, Waze... Màn hình chính của xe mở lại một lần.", new FormPage.Flag() {
                 @Override public boolean get() { return Apps.keptAlive(); }
                 @Override public void set(final boolean v) {
                     perform("GIỮ APP CHẠY NỀN", "Đang đổi", new Job() {
@@ -2662,54 +2786,29 @@ public final class MainActivity extends Activity {
                     });
                 }
             })
-            .action("Dừng app chạy ngầm", "Dừng mọi app cài thêm để xe nhẹ hơn. App tự chạy lại khi bạn mở.", label("Dừng hết"), new Runnable() {
-                @Override public void run() {
-                    dialog("Dừng mọi app cài thêm?", "Nhạc hoặc chỉ đường đang chạy trong các app này sẽ tắt.", "Dừng hết", new Runnable() {
-                        @Override public void run() {
-                            perform("DỪNG APP", "Đang dừng app", new Job() {
-                                @Override public String run() { return Apps.stopAll(getApplicationContext()); }
-                            });
-                        }
-                    });
-                }
-            })).view;
+            .note(label("Dừng mọi app chạy ngầm: phím tắt ở Trang chủ.")).view;
+    }
+
+    private void stopApps() {
+        dialog("Dừng mọi app cài thêm?", "Nhạc hoặc chỉ đường đang chạy trong các app này sẽ tắt.", "Dừng hết", new Runnable() {
+            @Override public void run() {
+                perform("DỪNG APP", "Đang dừng app", new Job() {
+                    @Override public String run() { return Apps.stopAll(getApplicationContext()); }
+                });
+            }
+        });
     }
 
     private View shopPage() {
         FormPage f = form(4, 3);
-        f.action("Kho Aurora Store", "Cài kho này trước. Tìm và tải mọi app miễn phí như trên CH Play. App mã nguồn mở, không phải của Google.", new FormPage.Label() {
-                @Override public String get() { return Apps.installed(MainActivity.this, Shop.STORE) ? "Mở" : "Cài"; }
-            }, new Runnable() {
-                @Override public void run() {
-                    if (Apps.installed(MainActivity.this, Shop.STORE)) openStore(null);
-                    else askShop();
-                }
-            });
-        shopDetail(f, Shop.STORE).note(new FormPage.Label() {
+        f.note(new FormPage.Label() {
             @Override public String get() {
                 lookShop();
-                return Apps.installed(MainActivity.this, Shop.STORE)
-                    ? "Lần đầu mở kho: bấm Anonymous (không cần tài khoản). Sau đó chọn app bên dưới, bấm Open rồi Install; tải xong app tự cài."
-                    : "Bước 1: cài Kho Aurora Store ở trên. Các app dưới đây tải từ CH Play qua kho này nên phải có nó trước.";
+                return "Bấm Tải là app tự tải và tự cài. App lớn mất vài phút, nên dùng Wi-Fi.";
             }
         });
-        for (String[] app : Shop.APPS) if (app.length == 3) shopRow(f, app);
-        f.note(label("Các app dưới đây tải thẳng từ trang của tác giả, không cần kho Aurora."));
-        for (String[] app : Shop.APPS) if (app.length > 3) shopRow(f, app);
-        return f.view;
-    }
-
-    private FormPage shopDetail(FormPage f, final String pkg) {
-        return f.detail(new FormPage.Picture() {
-            @Override public android.graphics.drawable.Drawable get() { return Shop.icon(MainActivity.this, pkg); }
-        }, new FormPage.Label() {
-            @Override public String get() { return Shop.version(MainActivity.this, pkg); }
-        }, new FormPage.Shade() {
-            @Override public int get() {
-                if (Apps.installed(MainActivity.this, pkg)) return Ui.GREEN;
-                return Shop.STORE.equals(pkg) || Shop.direct(pkg) || Apps.installed(MainActivity.this, Shop.STORE) ? Ui.RED : 0;
-            }
-        });
+        for (String[] app : Shop.APPS) shopRow(f, app);
+        return installRows(f).view;
     }
 
     private boolean lookingShop;
@@ -2732,71 +2831,45 @@ public final class MainActivity extends Activity {
     }
 
     private void shopRow(FormPage f, final String[] app) {
+        final String pkg = app[2];
         f.action(app[0], app[1], new FormPage.Label() {
             @Override public String get() {
-                return Apps.installed(MainActivity.this, app[2]) ? "Mở" : app.length == 3 && !Apps.installed(MainActivity.this, Shop.STORE) ? "Cần cài kho" : "Tải";
+                int done = Shop.progress(pkg);
+                return done >= 0 ? done + "%" : !Apps.installed(MainActivity.this, pkg) ? "Tải" : Shop.stale(MainActivity.this, pkg) ? "Cập nhật" : "Mở";
             }
         }, new Runnable() {
             @Override public void run() {
-                if (Apps.installed(MainActivity.this, app[2])) openApp(app[2]);
-                else if (app.length > 3) askDirect(app);
-                else if (Apps.installed(MainActivity.this, Shop.STORE)) openStore(app[2]);
-                else askShop();
+                if (Shop.progress(pkg) >= 0) set(result, "Đang tải " + app[0]);
+                else if (Apps.installed(MainActivity.this, pkg) && !Shop.stale(MainActivity.this, pkg)) openApp(pkg);
+                else askShop(app);
             }
-        });
-        shopDetail(f, app[2]);
-    }
-
-    /** pkg: app cần tải, null là chỉ mở kho. Lần đầu phải đặt lại loại máy, không thì Google từ chối hầu hết app. */
-    private void openStore(final String pkg) {
-        if (BackgroundService.reversing) {
-            set(result, "Chưa mở được, xe đang lùi");
-            return;
-        }
-        if (Shop.ready(this)) {
-            if (pkg == null) openApp(Shop.STORE);
-            else startActivity(Shop.page(pkg));
-            return;
-        }
-        dialog("Chuẩn bị kho?", "Đặt cho kho nhận xe là một điện thoại, nếu không hầu hết app báo “not supported”. Chỉ làm một lần. Tài khoản đang đăng nhập và danh sách tải trong kho bị xóa: khi kho mở lại, bấm Anonymous, rồi quay về đây bấm Tải.", "Tiếp tục", new Runnable() {
-            @Override public void run() {
-                set(result, "Đang chuẩn bị kho");
-                new Thread("kho-app") {
-                    @Override public void run() {
-                        final String error = Shop.prepare(getApplicationContext());
-                        log.add(stamp("HH:mm:ss") + " KHO APP chuẩn bị: " + error);
-                        runOnUiThread(new Runnable() {
-                            @Override public void run() {
-                                if (error == null) openApp(Shop.STORE);
-                                else dialog("Chưa chuẩn bị được kho", Lang.t(error) + ". " + Lang.t("Cách làm tay: mở kho, bấm biểu tượng góc trên, Spoof manager, chọn Xiaomi Mi A1, rồi đăng nhập lại bằng Anonymous."), "Mở kho", new Runnable() {
-                                    @Override public void run() { openApp(Shop.STORE); }
-                                });
-                            }
-                        });
-                    }
-                }.start();
+        }).detail(new FormPage.Picture() {
+            @Override public android.graphics.drawable.Drawable get() { return Shop.icon(MainActivity.this, pkg); }
+        }, new FormPage.Label() {
+            @Override public String get() { return Shop.version(MainActivity.this, pkg); }
+        }, new FormPage.Shade() {
+            @Override public int get() {
+                return Shop.progress(pkg) >= 0 ? 0 : !Apps.installed(MainActivity.this, pkg) ? Ui.RED : Shop.stale(MainActivity.this, pkg) ? 0xFFE8850C : Ui.GREEN;
             }
         });
     }
 
-    private void askShop() {
-        dialog("Cài kho app?", "Tải Aurora Store (khoảng 10 MB) từ F-Droid. Kho lấy app thẳng từ máy chủ Google Play mà không cần dịch vụ Google. Nên dùng chế độ Anonymous: đăng nhập tài khoản Google vào app ngoài có thể bị Google hạn chế tài khoản.", "Cài", new Runnable() {
-            @Override public void run() {
-                download("Aurora Store", new Job() {
-                    @Override public String run() { return Shop.install(getApplicationContext()); }
-                });
-            }
-        });
+    private void askShop(final String[] app) {
+        dialog("Cài " + app[0] + "?", Shop.SETTINGS.equals(app[2]) ? "App này có quyền hệ thống. Đổi nhầm mạng, quyền hoặc xóa dữ liệu app gốc có thể làm đầu xe lỗi. Đừng bấm đặt lại về mặc định. Không thích thì gỡ ở Quản lý app."
+            : app[3].length() == 0 ? "Tải từ kho APKPure. HUE-EX2 kiểm tra đúng chữ ký của hãng rồi mới cài." : "Tải thẳng từ trang chính thức của app. HUE-EX2 kiểm tra chữ ký rồi mới cài.", "Cài", new Runnable() {
+                @Override public void run() { shop(app); }
+            });
     }
 
-    /** App không có trên CH Play: tải thẳng từ nguồn đã ghim chữ ký. */
-    private void askDirect(final String[] app) {
-        dialog("Cài " + app[0] + "?", Shop.SETTINGS.equals(app[2]) ? "App này có quyền hệ thống. Đổi nhầm mạng, quyền hoặc xóa dữ liệu app gốc có thể làm đầu xe lỗi. Đừng bấm đặt lại về mặc định. Không thích thì gỡ ở Quản lý app." : "Tải thẳng từ trang GitHub chính thức của app. HUE-EX2 kiểm tra chữ ký rồi mới cài.", "Cài", new Runnable() {
+    private void shop(final String[] app) {
+        result.postDelayed(new Runnable() {
             @Override public void run() {
-                download(app[0], new Job() {
-                    @Override public String run() { return Shop.install(getApplicationContext(), app[2], app[3], app[4]); }
-                });
+                refreshForms();
+                if (Shop.progress(app[2]) >= 0) result.postDelayed(this, 1000);
             }
+        }, 1000);
+        download(app[0], new Job() {
+            @Override public String run() { return Shop.install(getApplicationContext(), app[2], app[3], app[4]); }
         });
     }
 
@@ -2880,7 +2953,6 @@ public final class MainActivity extends Activity {
             worker.post(new Runnable() {
                 @Override public void run() {
                     Kit.allowMic(getApplicationContext());
-                    Shop.allow(getApplicationContext());
                 }
             });
             set(result, status == android.content.pm.PackageInstaller.STATUS_SUCCESS ? (gone ? "Đã gỡ app" : "Cài xong") : (gone ? "Gỡ" : "Cài") + " không thành công: " + msg);
@@ -2939,6 +3011,23 @@ public final class MainActivity extends Activity {
                 p.topMargin = dp(8);
                 list.addView(v, p);
             }
+        }
+        for (final Map.Entry<String, Act> e : shortcuts.entrySet()) {
+            if (!Find.matches(q, e.getKey()) && !Find.matches(q, Lang.t(e.getKey()))) continue;
+            n++;
+            TextView t = text(e.getKey() + "\nPhím tắt", 24, Ui.TEXT, false);
+            t.setPadding(dp(20), dp(14), dp(20), dp(14));
+            t.setBackground(Ui.shape(this, Ui.BUTTON, Ui.RADIUS));
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    d.dismiss();
+                    if (e.getValue().original != null) e.getValue().original.performClick();
+                    else e.getValue().go.run();
+                }
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+            p.topMargin = dp(8);
+            list.addView(t, p);
         }
         for (final FormPage f : forms) {
             for (int i = 0; i < f.items.size() && n < 30; i++) {
@@ -3022,48 +3111,44 @@ public final class MainActivity extends Activity {
         });
     }
 
+    private volatile boolean carPlayAsked;
+
     private void openCarPlay() {
+        // Bấm nhiều lần thì các lần sau từng xếp hàng rồi chạy nối nhau nhiều phút, giành lại Hotspot của người đang dùng Wi-Fi.
+        if (carPlayAsked) {
+            set(result, WirelessCarPlay.BUSY);
+            return;
+        }
+        carPlayAsked = true;
         apart("MỞ CARPLAY", "Đang mở CarPlay", new Job() {
-            @Override public String run() { return WirelessCarPlay.open(getApplicationContext()); }
-        });
-    }
-
-    private static final String[] LINKS = {"Wi-Fi", "CarPlay không dây"};
-
-    /** Hai cách nối dùng chung một phần phát sóng của xe nên chỉ nhớ được một. */
-    private FormPage linkRow(FormPage f) {
-        return f.action("Ưu tiên khi bật xe", "Chỉ nhớ một cách. Wi-Fi: vào Wi-Fi nhà hoặc Wi-Fi điện thoại phát. CarPlay không dây: bật cùng lúc Hotspot và Bluetooth, chờ iPhone 10 phút, không thấy thì về Wi-Fi.", new FormPage.Label() {
-            @Override public String get() { return LINKS[memory.wireless() ? 1 : 0]; }
-        }, new Runnable() {
-            @Override public void run() {
-                choose("Ưu tiên khi bật xe", LINKS, memory.wireless() ? 1 : 0, new Choice() {
-                    @Override public void take(int v) {
-                        if (memory.wireless() != (v == 1)) wireless(v == 1);
-                        // Chưa từng chọn thì mức đang hiện chỉ là mặc định: lưu lại.
-                        else memory.wireless(v == 1);
-                        refreshForms();
-                    }
-                });
+            @Override public String run() {
+                try {
+                    return WirelessCarPlay.open(getApplicationContext());
+                } finally {
+                    carPlayAsked = false;
+                }
             }
         });
     }
 
     private void wireless(final boolean v) {
         memory.wireless(v);
+        final int order = WirelessCarPlay.cancel();
         apart("CARPLAY KHÔNG DÂY", v ? "Đang bật CarPlay không dây" : "Đang tắt CarPlay không dây", new Job() {
             @Override public String run() {
-                return v ? WirelessCarPlay.connect(getApplicationContext()) : WirelessCarPlay.off(getApplicationContext());
+                // Đã bấm lại trong lúc chờ tới lượt: chỉ làm theo lần bấm cuối.
+                if (!WirelessCarPlay.current(order)) return "";
+                return v ? WirelessCarPlay.connect(getApplicationContext(), order) : WirelessCarPlay.off(getApplicationContext());
             }
         });
     }
 
     /** CH Play đưa bản cho xe hơi khi kho chưa được đặt làm điện thoại; bản đó không có màn hình (Spotify). */
     private void askPhoneVersion(final String pkg) {
-        dialog("Cài lại " + appName(pkg) + "?", "Đang cài bản dành cho xe hơi, bản này không có màn hình. Gỡ đi rồi tải bản điện thoại trong Kho app.", "Gỡ và tải lại", new Runnable() {
+        dialog("Cài lại " + appName(pkg) + "?", "Đang cài bản dành cho xe hơi, bản này không có màn hình. HUE-EX2 gỡ đi rồi tải bản điện thoại nếu Kho app có.", "Gỡ và tải lại", new Runnable() {
             @Override public void run() {
                 Apps.uninstall(getApplicationContext(), pkg);
-                if (Apps.installed(MainActivity.this, Shop.STORE)) openStore(pkg);
-                else askShop();
+                for (String[] app : Shop.APPS) if (app[2].equals(pkg)) shop(app);
             }
         });
     }
@@ -3105,10 +3190,9 @@ public final class MainActivity extends Activity {
             @Override public String get() {
                 return memory.left().length() == 0 ? "Chưa chọn app" : "Trái: " + appName(memory.left()) + " · Phải: " + appName(memory.right());
             }
-        }).action("Tỉ lệ chia màn hình", "Bề ngang của app bên trái. Áp dụng từ lần mở sau.", new FormPage.Label() {
-            @Override public String get() { return memory.split() + "%"; }
-        }, new Runnable() {
-            @Override public void run() { memory.nextSplit(); }
+        }).action("Tỉ lệ chia màn hình", "Bề ngang của app bên trái. Áp dụng từ lần mở sau.", new PickNumber("Tỉ lệ chia màn hình", "%", Memory.SPLITS) {
+            @Override int value() { return memory.split(); }
+            @Override void value(int v) { memory.split(v); }
         });
         for (int i = 0; i < Memory.PAIRS; i++) {
             final int n = i;
@@ -3121,9 +3205,7 @@ public final class MainActivity extends Activity {
                 @Override public void run() { savedPair(n); }
             });
         }
-        return page.action("Khóa màn hình cho trẻ em", "Chặn chạm nhưng hình vẫn hiện, kể cả camera lùi. Giữ 3 giây để mở.", label("Khóa"), new Runnable() {
-            @Override public void run() { lockScreen(); }
-        }).view;
+        return page.view;
     }
 
     private void savedPair(final int n) {
@@ -3280,7 +3362,7 @@ public final class MainActivity extends Activity {
             "Không tự thu thập dữ liệu", "HUE-EX2 không bán dữ liệu, không quảng cáo, không theo dõi, không cần tài khoản. App không gửi gì cho tác giả, trừ khi bạn bật báo lỗi ẩn danh hoặc tự bấm gửi.",
             "Báo lỗi ẩn danh", "Tắt sẵn. Khi bật, mỗi ngày tối đa một lần app gửi: phiên bản app, phần mềm và model đầu xe, tên lỗi và vị trí trong mã khi app bị dừng, số lần xe nhận hay từ chối từng lệnh, tên tín hiệu xe không có. Không gửi câu nói, vị trí, số khung, tên điện thoại, Wi-Fi, hình ảnh hay giá trị đọc từ xe, và không kèm mã nhận diện. Khi bạn tự bấm gửi, báo lỗi có thể kèm lời nhắn bạn tự gõ, và bạn xem trước toàn bộ nội dung trước khi gửi. Máy chủ đặt ở Cloudflare, không lưu địa chỉ IP, tự xóa sau 90 ngày. Tắt đi là xóa luôn phần chưa gửi.",
             "Mọi thứ nằm trên xe", "Cài đặt, bản sao lưu và nhật ký chỉ lưu trong bộ nhớ đầu xe và USB bạn cắm. Gỡ app là xóa hết.",
-            "Kết nối mạng", "App hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Cập nhật). Khi bạn bấm cài kho app, app tải Aurora Store từ F-Droid; các app ở đầu danh sách tải từ GitHub. Aurora Store là app riêng, có chính sách riêng.",
+            "Kết nối mạng", "App hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Chung). Khi bạn mở Kho app, app lấy hình và số phiên bản từ CH Play, APKPure, GitHub và VideoLAN; bấm Tải thì tải từ APKPure hoặc trang chính thức của app. Chỉ gửi tên app cần tải, bản Android và loại chip.",
             "Giọng nói", "Câu bạn nói do dịch vụ nhận giọng nói có sẵn trên đầu xe chuyển thành chữ, theo chính sách của nhà cung cấp dịch vụ đó. HUE-EX2 không ghi âm, chỉ ghi chữ của lệnh vào nhật ký trên xe. Câu hỏi không phải lệnh xe được tìm trên Google (tắt được ở Giọng nói › Giọng đọc). Tên bài hát, ca sĩ bạn nói được tìm trên YouTube.",
             "Mã nguồn công khai", "Ai cũng kiểm tra được tại github.com/shuchan/HUE-EX2.");
     }
@@ -3342,21 +3424,17 @@ public final class MainActivity extends Activity {
                     });
                 }
             })
-            .action("Sao lưu cài đặt ra USB", "Làm trước khi khôi phục xuất xưởng. Sau đó app tự cập nhật bản sao mỗi khi bạn rời app.", label("Sao lưu"), new Runnable() {
-                @Override public void run() {
-                    perform("SAO LƯU CÀI ĐẶT", "Đang sao lưu", new Job() {
-                        @Override public String run() { return Keep.save(getApplicationContext(), false); }
-                    });
-                }
-            })
-            .action("Khôi phục cài đặt", "Lấy lại mọi cài đặt của HUE-EX2 từ bản sao mới nhất trên USB hoặc trong máy.", label("Khôi phục"), new Runnable() {
-                @Override public void run() {
-                    File f = Keep.newest(MainActivity.this);
-                    if (f == null) set(result, "Chưa có bản sao nào");
-                    else askRestore(f);
-                }
-            })
             .info("Cách thoát chế độ xưởng", "Chạm nhanh 5 lần trong 3 giây vào góc dưới bên trái màn hình, ngay trên vòng tròn về màn hình chính. Hoặc từ máy tính: adb shell am start -n com.thuattn.ex2/.MainActivity")
+            .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
+                @Override public void run() { saveLog(); }
+            })
+            .toggle("Gửi báo lỗi ẩn danh", "Tắt sẵn. Mỗi ngày tối đa một lần, gửi lỗi làm app dừng và lệnh nào xe không nhận, để tác giả sửa cho đúng từng đời xe. Không gửi câu nói, vị trí hay tên thiết bị.", new Setting() {
+                @Override public boolean get() { return Report.on(); }
+                @Override void save(boolean v) { Report.on(v); }
+            })
+            .action("Gửi báo lỗi ngay", "Thêm mô tả nếu muốn, xem trước nội dung rồi gửi.", label("Soạn"), new Runnable() {
+                @Override public void run() { report(); }
+            })
             .info("Những gì không đổi", "App không đổi phần mềm gốc nên không có gì cần khôi phục thêm. Chế độ lái, AEB, AVAS mà bạn đã chỉnh vẫn giữ nguyên như trong cài đặt gốc của xe.").view;
     }
 
@@ -3376,9 +3454,6 @@ public final class MainActivity extends Activity {
             .action("Tất cả tính năng", "Danh sách đầy đủ. Chữ đậm là tính năng mà app khác cho EX2 thu phí.", label("Xem"), new Runnable() {
                 @Override public void run() { features(); }
             })
-            .action("Nhật ký", "Lưu dữ liệu xe và các lệnh đã gửi để tìm lỗi.", label("Lưu nhật ký"), new Runnable() {
-                @Override public void run() { saveLog(); }
-            })
             .action("Dev", "App miễn phí. Bản chính thức chỉ có tại github.com/shuchan/HUE-EX2.", label("Thuat Ice Tea (Shuchan)"), new Runnable() {
                 @Override public void run() { }
             })
@@ -3391,13 +3466,6 @@ public final class MainActivity extends Activity {
                         "Nếu không tương thích với xe của bạn", "App không sửa phần mềm gốc của xe. Gặp lỗi: tắt mục đó trong app, hoặc gỡ app là xe trở lại như cũ. Những gì app đã đổi trên xe (chế độ lái, AEB, AVAS, EQ…) vẫn chỉnh lại được trong cài đặt gốc của xe. Cách cuối cùng: khôi phục cài đặt gốc của đầu xe.");
                 }
             })
-            .toggle("Gửi báo lỗi ẩn danh", "Tắt sẵn. Mỗi ngày tối đa một lần, gửi lỗi làm app dừng và lệnh nào xe không nhận, để tác giả sửa cho đúng từng đời xe. Không gửi câu nói, vị trí hay tên thiết bị.", new Setting() {
-                @Override public boolean get() { return Report.on(); }
-                @Override void save(boolean v) { Report.on(v); }
-            })
-            .action("Gửi báo lỗi ngay", "Thêm mô tả nếu muốn, xem trước nội dung rồi gửi.", label("Soạn"), new Runnable() {
-                @Override public void run() { report(); }
-            })
             .action("Riêng tư", "App không tự gửi dữ liệu nào của xe hay của bạn. Báo lỗi chỉ gửi khi bạn đồng ý.", label("Xem"), new Runnable() {
                 @Override public void run() { privacy(); }
             })
@@ -3407,10 +3475,10 @@ public final class MainActivity extends Activity {
             .action("Liên hệ tác giả", "Quét mã Zalo để báo lỗi hoặc hỏi về app.", label("Zalo"), new Runnable() {
                 @Override public void run() { zalo(); }
             })
-            .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
+            .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 55;
+    static final int VERSION = 56;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {

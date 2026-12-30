@@ -48,6 +48,25 @@ final class Apps {
         return Class.forName("android.content.om.IOverlayManager$Stub").getMethod("asInterface", android.os.IBinder.class).invoke(null, b);
     }
 
+    /** Tăng cùng versionCode trong giu-app/AndroidManifest.xml mỗi khi thêm app vào danh sách. */
+    private static final int KEEP_VERSION = 2;
+
+    private static int version(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(KEEP, 0).versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
+    /** Xe đang dùng danh sách cũ thì thay bằng danh sách mới. */
+    static void renewKeep(final Context c) {
+        if (version(c) == 0 || version(c) >= KEEP_VERSION) return;
+        new Thread("giu-app") {
+            @Override public void run() { if (keptAlive()) keepAlive(c, true); }
+        }.start();
+    }
+
     static boolean keptAlive() {
         try {
             Object o = overlays();
@@ -64,7 +83,7 @@ final class Apps {
      */
     static String keepAlive(Context c, boolean v) {
         try {
-            if (v && !installed(c, KEEP)) {
+            if (v && version(c) < KEEP_VERSION) {
                 java.io.File f = new java.io.File(c.getCacheDir(), "giu-app.apk");
                 java.io.InputStream in = c.getResources().openRawResource(c.getResources().getIdentifier("keep_apps", "raw", c.getPackageName()));
                 java.io.FileOutputStream out = new java.io.FileOutputStream(f);
@@ -76,7 +95,7 @@ final class Apps {
                     out.close();
                 }
                 Updater.installFile(c, f);
-                for (int i = 0; i < 40 && !installed(c, KEEP); i++) Thread.sleep(500);
+                for (int i = 0; i < 40 && version(c) < KEEP_VERSION; i++) Thread.sleep(500);
                 // Dịch vụ gói phủ biết tới gói mới trễ hơn trình cài một chút.
                 Thread.sleep(1000);
             }

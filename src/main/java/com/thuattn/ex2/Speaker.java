@@ -11,8 +11,6 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -56,15 +54,15 @@ final class Speaker {
         if (!v) stop();
     }
 
-    private int channel() {
+    int channel() {
         int v = p.getInt("channel", 0);
         return v < 0 || v >= CHANNELS.length ? 0 : v;
     }
 
     String channelName() { return CHANNELS[channel()]; }
 
-    void nextChannel() {
-        p.edit().putInt("channel", (channel() + 1) % CHANNELS.length).apply();
+    void channel(int v) {
+        p.edit().putInt("channel", v).apply();
         test();
     }
 
@@ -95,10 +93,14 @@ final class Speaker {
         if (tts == null) return;
         int lang = code == TextToSpeech.SUCCESS ? tts.setLanguage(new Locale("vi", "VN")) : -9;
         ready = lang >= TextToSpeech.LANG_AVAILABLE;
-        if (ready) for (Voice v : voices()) if (v.getName().equals(p.getString("voice", ""))) tts.setVoice(v);
+        if (ready) {
+            voices = voices();
+            int now = voiceNow();
+            if (now >= 0) tts.setVoice(voices.get(now));
+        }
         if (!ready) {
             status = code != TextToSpeech.SUCCESS ? "Không mở được dịch vụ đọc (" + code + ")"
-                : lang == TextToSpeech.LANG_MISSING_DATA ? "Chưa có giọng tiếng Việt, bấm Đổi giọng" : "Dịch vụ đọc không hỗ trợ tiếng Việt (" + lang + ")";
+                : lang == TextToSpeech.LANG_MISSING_DATA ? "Chưa có giọng tiếng Việt, xem Ứng dụng › Kho app" : "Dịch vụ đọc không hỗ trợ tiếng Việt (" + lang + ")";
             // Lần sau mở lại, vì giọng có thể vừa được cài.
             tts.shutdown();
             tts = null;
@@ -125,7 +127,7 @@ final class Speaker {
 
     void say(String s) { if (on()) speak(s); }
 
-    void test() { speak("Xin chào, Su Bin đây. Bạn nghe rõ không?"); }
+    void test() { speak("Xin chào. Shu chan đây. Bạn nghe rõ không"); }
 
     private void speak(String s) {
         if (!ready) {
@@ -176,46 +178,54 @@ final class Speaker {
         release();
     }
 
-    /** Các giọng tiếng Việt, xếp theo tên để số thứ tự không đổi. */
+    /** Dịch vụ đọc liệt kê mỗi người đọc hai lần (đọc trên xe và đọc qua máy chủ), cộng một giọng mặc định trùng với một người. */
+    private volatile List<Voice> voices = new ArrayList<Voice>();
+
+    static String person(String name) { return name.replaceAll("-(local|network|language)$", ""); }
+
+    private static boolean onCar(Voice v) {
+        return !v.isNetworkConnectionRequired() && (v.getFeatures() == null || !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
+    }
+
+    /** Mỗi người đọc một giọng: bản đã có trên xe, không có thì bản qua máy chủ. Xếp theo tên để số thứ tự không đổi. */
     private List<Voice> voices() {
-        List<Voice> out = new ArrayList<Voice>();
+        java.util.TreeMap<String, Voice> out = new java.util.TreeMap<String, Voice>();
         try {
             Set<Voice> all = tts.getVoices();
-            if (all != null) for (Voice v : all) if (v.getLocale().getLanguage().startsWith("vi")) out.add(v);
+            if (all != null) for (Voice v : all) {
+                if (!v.getLocale().getLanguage().startsWith("vi") || v.getName().endsWith("-language")) continue;
+                Voice old = out.get(person(v.getName()));
+                if (old == null || onCar(v) || !onCar(old) && v.isNetworkConnectionRequired()) out.put(person(v.getName()), v);
+            }
         } catch (RuntimeException e) {
             last = "không liệt kê được giọng: " + e;
         }
-        Collections.sort(out, new Comparator<Voice>() {
-            @Override public int compare(Voice a, Voice b) { return a.getName().compareTo(b.getName()); }
-        });
+        return new ArrayList<Voice>(out.values());
+    }
+
+    String[] voiceNames() {
+        String[] out = new String[voices.size()];
+        for (int i = 0; i < out.length; i++) out[i] = "Giọng " + (i + 1) + (onCar(voices.get(i)) ? " · có sẵn trên xe" : "");
         return out;
     }
 
-    /** Tên hiện trên nút, đọc từ lựa chọn đã lưu vì trang gọi lại mỗi 2 giây. */
-    String voiceName() { return p.getString("voice-label", "Đổi giọng"); }
+    /** -1 khi chưa chọn. */
+    int voiceNow() {
+        String now = person(p.getString("voice", ""));
+        for (int i = 0; i < voices.size(); i++) if (person(voices.get(i).getName()).equals(now)) return i;
+        return -1;
+    }
 
-    /**
-     * Đổi sang giọng kế tiếp và đọc thử. Màn hình cài giọng của Google bị crash trên đầu xe này nên không mở nó:
-     * giọng chưa tải thì dịch vụ đọc qua máy chủ, cần Internet.
-     */
-    void nextVoice() {
-        if (!ready) {
-            test();
-            return;
-        }
-        List<Voice> all = voices();
-        if (all.isEmpty()) {
-            last = "không có giọng tiếng Việt nào để chọn";
-            return;
-        }
-        String now = p.getString("voice", "");
-        int next = 0;
-        for (int i = 0; i < all.size(); i++) if (all.get(i).getName().equals(now)) next = (i + 1) % all.size();
-        Voice v = all.get(next);
-        boolean missing = v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
-        p.edit().putString("voice", v.getName()).putString("voice-label", "Giọng " + (next + 1) + "/" + all.size()
-            + (v.isNetworkConnectionRequired() ? ", cần mạng" : missing ? ", chưa tải" : "")).apply();
-        tts.setVoice(v);
+    String voiceName() {
+        int i = voiceNow();
+        return i < 0 ? "Chọn giọng" : "Giọng " + (i + 1);
+    }
+
+    /** Chọn giọng và đọc thử. Màn hình cài giọng của Google bị crash trên đầu xe này nên không mở nó. */
+    void voice(int i) {
+        if (i >= voices.size()) return;
+        p.edit().putString("voice", voices.get(i).getName()).remove("voice-label").apply();
+        if (ready) tts.setVoice(voices.get(i));
         test();
     }
 
@@ -224,8 +234,8 @@ final class Speaker {
         StringBuilder b = new StringBuilder(status()).append("\nkênh ").append(channelName()).append('\n');
         if (!ready) return b.toString();
         try {
-            for (Voice v : voices()) {
-                b.append(v.getName()).append(" mạng=").append(v.isNetworkConnectionRequired()).append(' ').append(v.getFeatures()).append('\n');
+            for (Voice v : tts.getVoices()) {
+                if (v.getLocale().getLanguage().startsWith("vi")) b.append(v.getName()).append(" mạng=").append(v.isNetworkConnectionRequired()).append(' ').append(v.getFeatures()).append('\n');
             }
         } catch (RuntimeException e) {
             b.append("không liệt kê được giọng: ").append(e).append('\n');

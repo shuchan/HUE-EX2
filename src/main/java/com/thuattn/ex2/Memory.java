@@ -93,8 +93,7 @@ final class Memory {
     void ventCycle(boolean v) { p.edit().putBoolean("ventCycle", v).apply(); }
     boolean fresh() { return p.getBoolean("fresh", false); }
     void fresh(boolean v) { p.edit().putBoolean("fresh", v).apply(); }
-    /** 20 tới 60, mỗi lần 5. */
-    void nextCapPercent() { p.edit().putInt("capPercent", capPercent() >= 60 ? 20 : capPercent() + 5).apply(); }
+    void capPercent(int v) { p.edit().putInt("capPercent", v).apply(); }
     /** Phiên bản đã chụp các trang để kiểm tra giao diện. */
     /** Đã nhắc phần còn thiếu một lần sau khi cài. */
     boolean toldKit() { return p.getBoolean("toldKit", false); }
@@ -135,6 +134,26 @@ final class Memory {
     /** Tên điện thoại nối lần cuối, để thanh trên vẫn hiện khi CarPlay không dây đã tắt Bluetooth. Không chép vào sao lưu. */
     String phoneName() { return p.getString("tenDienThoai", ""); }
     void phoneName(String v) { if (!v.equals(phoneName())) p.edit().putString("tenDienThoai", v).apply(); }
+    /** Các điện thoại đã từng nối, mỗi dòng "địa chỉ|tên". Chỉ nằm trên xe, không chép vào sao lưu. */
+    java.util.LinkedHashMap<String, String> phones() { return phones(p.getString("dienThoaiDaNoi", "")); }
+    void phones(java.util.Map<String, String> all) {
+        StringBuilder b = new StringBuilder();
+        for (java.util.Map.Entry<String, String> e : all.entrySet()) b.append(e.getKey()).append('|').append(e.getValue().replace('\n', ' ')).append('\n');
+        p.edit().putString("dienThoaiDaNoi", b.toString()).apply();
+    }
+    static java.util.LinkedHashMap<String, String> phones(String s) {
+        java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<String, String>();
+        for (String l : s.split("\n")) if (l.indexOf('|') > 0) m.put(l.substring(0, l.indexOf('|')), l.substring(l.indexOf('|') + 1));
+        return m;
+    }
+    /** Địa chỉ điện thoại ưu tiên nối CarPlay không dây; rỗng là tự động: máy nối lần cuối trước. */
+    String favorite() { return p.getString("dienThoaiUuTien", ""); }
+    void favorite(String v) { p.edit().putString("dienThoaiUuTien", v).apply(); }
+    /** Tên file âm thanh riêng khi khóa xe, chỉ để hiện; file nằm ở LockSound. */
+    String lockName() { return p.getString("khoaXeTen", ""); }
+    void lockName(String v) { p.edit().putString("khoaXeTen", v).apply(); }
+    boolean lockOutside() { return p.getBoolean("khoaXeNgoai", true); }
+    void lockOutside(boolean v) { p.edit().putBoolean("khoaXeNgoai", v).apply(); }
     /** Câu nói không phải lệnh xe thì hỏi Google. */
     boolean google() { return p.getBoolean("google", true); }
     void google(boolean v) { p.edit().putBoolean("google", v).apply(); }
@@ -163,20 +182,13 @@ final class Memory {
     boolean bright() { return p.getBoolean("bright", false); }
     void bright(boolean v) { p.edit().putBoolean("bright", v).apply(); }
     int brightness(boolean night) { return p.getInt(night ? "brightNight" : "brightDay", night ? 40 : 90); }
-    void nextBrightness(boolean night) {
-        int v = brightness(night);
-        p.edit().putInt(night ? "brightNight" : "brightDay", v >= 100 ? 10 : v + 10).apply();
-    }
+    void brightness(boolean night, int v) { p.edit().putInt(night ? "brightNight" : "brightDay", v).apply(); }
 
     static final int PAIRS = 3;
-    static final int[] SPLITS = {50, 60, 70, 30, 40};
+    static final int[] SPLITS = {30, 40, 50, 60, 70};
     /** Phần trăm bề ngang của app bên trái. */
     int split() { return p.getInt("split", 50); }
-    void nextSplit() {
-        int i = 0;
-        while (i < SPLITS.length - 1 && SPLITS[i] != split()) i++;
-        p.edit().putInt("split", SPLITS[(i + 1) % SPLITS.length]).apply();
-    }
+    void split(int v) { p.edit().putInt("split", v).apply(); }
     /** {trái, phải} hoặc null nếu chỗ này trống. */
     String[] saved(int i) {
         String[] s = p.getString("pair" + i, "").split("\\|");

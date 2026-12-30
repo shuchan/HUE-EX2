@@ -100,6 +100,7 @@ public final class BackgroundService extends Service {
             boolean ready = commands.parkedNow();
             if (ready) {
                 offAgain();
+                for (Commands.Kind k : Memory.KEPT) commands.keep(k, memory.kept(k), log, now());
                 if (memory.on()) ready = commands.restore(memory.drive(), memory.regen(), log, now());
             }
             boolean time = SystemClock.elapsedRealtime() <= deadline;
@@ -126,7 +127,6 @@ public final class BackgroundService extends Service {
                 if (ok) off += off.length() > 0 ? ", AVAS" : "AVAS";
             }
         }
-        for (Commands.Kind k : Memory.KEPT) commands.keep(k, memory.kept(k), log, now());
         if (off.length() == 0) return;
         final String said = Lang.t("Đã tắt như bạn chọn: ") + off;
         ui.post(new Runnable() {
@@ -134,9 +134,26 @@ public final class BackgroundService extends Service {
         });
     }
 
+    /** Xe có thể bật lại AEB, AVAS muộn hơn các lần kiểm của restore: ở số P thì kiểm tiếp mỗi 10 giây. */
+    private static final int OFF_TRIES = 10;
+    private int offTries;
+    private long offLook;
+
+    private void keepOff(Snapshot s, long now) {
+        if (!s.parked() || now - offLook < 10000 || offTries >= OFF_TRIES) return;
+        offLook = now;
+        boolean aeb = memory.aebOff() && Boolean.TRUE.equals(commands.on(Commands.Kind.AEB));
+        Integer avas = memory.avasOff() ? carSound.avas() : null;
+        if (!aeb && (avas == null || avas == 0)) return;
+        // Xe không chịu thì thôi, không giành nhau với xe mãi.
+        offTries++;
+        note("Xe bật lại " + (aeb ? "AEB" : "AVAS") + ", tắt lần " + offTries);
+        offAgain();
+    }
+
     private final Runnable watch = new Runnable() {
         @Override public void run() {
-            if (!memory.watching() && !ChildLock.isDark() && !look.widget() && !look.cards() && !barred() && !memory.chargeAlert() && !memory.ambientAuto() && !memory.ventCycle() && !Recorder.get(BackgroundService.this).on()) return;
+            if (!memory.aebOff() && !memory.avasOff() && !memory.watching() && !ChildLock.isDark() && !look.widget() && !look.cards() && !barred() && !memory.chargeAlert() && !memory.ambientAuto() && !memory.ventCycle() && !Recorder.get(BackgroundService.this).on()) return;
             try {
                 step();
             } catch (RuntimeException e) {
@@ -380,12 +397,35 @@ public final class BackgroundService extends Service {
                 network.removeCallbacks(radio);
                 network.removeCallbacks(seek);
                 bootLog(BackgroundService.this, "Xe tắt nguồn");
+                if (LockSound.chosen(BackgroundService.this)) worker.post(lockSound);
             } else if (powerOff && now - scheduledAt > 20000) {
                 // Vừa thức từ giấc ngủ thì SCREEN_ON đã lo, không làm lại.
                 bootLog(BackgroundService.this, "Xe bật nguồn");
                 turnedOn();
             }
         }
+    };
+
+    /** Chưa tìm được tín hiệu khóa cửa chạy thật trên xe, nên lấy lúc xe tắt nguồn. Không phát khi xe còn ở số khác P. */
+    private final Runnable lockSound = new Runnable() {
+        @Override public void run() {
+            Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
+            for (Signals x : new Signals[]{Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL}) m.put(x, source.read(x));
+            Snapshot s = new Snapshot(m);
+            if (!s.parked() && !Snapshot.NONE.equals(s.gear())) return;
+            new Thread("khoa-xe") {
+                @Override public void run() {
+                    String told = LockSound.play(BackgroundService.this);
+                    BackgroundService.this.note(told);
+                    bootLog(BackgroundService.this, told);
+                }
+            }.start();
+        }
+    };
+
+    /** Wi-Fi hoặc Hotspot vừa đổi: người dùng tự vào Wi-Fi thì thôi nối CarPlay không dây. */
+    private final BroadcastReceiver net = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { WirelessCarPlay.look(c); }
     };
 
     /** Xe đang ở số R: không vẽ gì đè lên camera lùi. */
@@ -410,6 +450,7 @@ public final class BackgroundService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         startForeground(1, notification());
+        Apps.renewKeep(getApplicationContext());
         memory = new Memory(this);
         source = new CarSource(getApplicationContext());
         doors = new CarSource(getApplicationContext());
@@ -479,6 +520,9 @@ public final class BackgroundService extends Service {
         IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
         screen.addAction(Intent.ACTION_SCREEN_OFF);
         registerReceiver(wake, screen);
+        IntentFilter radios = new IntentFilter(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION);
+        radios.addAction("android.net.wifi.WIFI_AP_STATE_CHANGED");
+        registerReceiver(net, radios);
         getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(POWER), false, power);
         // Hệ thống có thể tắt tiến trình lúc xe ngủ rồi chạy lại: lấy lại mốc tắt màn hình để lần sáng tới vẫn tính là bật xe.
         powerOff = !powered();
@@ -630,12 +674,12 @@ public final class BackgroundService extends Service {
     /** Chỉ khi nút CarPlay không dây đang bật, nhiều nhất 3 lần mỗi lần bật xe. */
     private final Runnable wireless = new Runnable() {
         @Override public void run() {
-            if (!memory.wireless()) return;
+            if (!memory.wireless() || WirelessCarPlay.yielded()) return;
             // Đang chạy rồi, kể cả qua cáp: gửi lại cờ hay phát Hotspot có thể làm nó ngắt.
             String told = Phone.look(BackgroundService.this).connected ? WirelessCarPlay.READY : WirelessCarPlay.connect(BackgroundService.this);
             boolean asked = WirelessCarPlay.TRYING.equals(told);
-            // Người dùng tắt trong lúc đang thử.
-            if (!memory.wireless()) return;
+            // Người dùng tắt, hoặc tự vào Wi-Fi, trong lúc đang thử.
+            if (!memory.wireless() || WirelessCarPlay.STOPPED.equals(told)) return;
             // Điện thoại chưa tới: giữ Hotspot và gọi tiếp trong 10 phút, không tính là một lần thử. Hết giờ thì Hotspot tự tắt, xe về Wi-Fi.
             if (WirelessCarPlay.NO_PHONE.equals(told) && SystemClock.elapsedRealtime() < wirelessUntil) {
                 network.postDelayed(this, 10000);
@@ -692,6 +736,7 @@ public final class BackgroundService extends Service {
             }
         });
         restorePasses = 0;
+        offTries = 0;
         worker.removeCallbacks(restore);
         worker.post(restore);
         worker.removeCallbacks(cap);
@@ -709,6 +754,8 @@ public final class BackgroundService extends Service {
         boarded = arrived(offAt, SystemClock.elapsedRealtime());
         if (woke) worker.postDelayed(carplayStart, 10000);
         network.removeCallbacks(wireless);
+        // Lần bật xe mới: lại theo cách nối đã chọn.
+        if (woke) WirelessCarPlay.cancel();
         wirelessTries = 0;
         wirelessUntil = seekUntil = SystemClock.elapsedRealtime() + 600000;
         network.removeCallbacks(seek);
@@ -884,6 +931,7 @@ public final class BackgroundService extends Service {
             }
         }
         long now = SystemClock.elapsedRealtime();
+        if (memory.aebOff() || memory.avasOff()) keepOff(s, now);
         if (!memory.turn()) sideOff();
         if (memory.turn() && !reverse) {
             DriveTrigger.Action a = turn.update(s.isOpen(Signals.TURN_LEVER),
@@ -1204,6 +1252,7 @@ public final class BackgroundService extends Service {
     @Override public void onDestroy() {
         ui.removeCallbacksAndMessages(null);
         unregisterReceiver(wake);
+        unregisterReceiver(net);
         getContentResolver().unregisterContentObserver(power);
         getPackageManager().getPackageInstaller().unregisterSessionCallback(installs);
         worker.removeCallbacksAndMessages(null);

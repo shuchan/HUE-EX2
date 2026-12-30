@@ -140,6 +140,12 @@ public final class CameraLink {
         return !BackgroundService.reversing && SideCamera.visible() ? SideCamera.attach(s) : mine.error;
     }
 
+    /** Đang qua tiến trình phụ, nên chia được hình cho nhiều khung. */
+    static boolean shared() {
+        Link l = now;
+        return l != null && l.healthy();
+    }
+
     private static void add(Surface s, boolean turned) {
         synchronized (targets) {
             for (Target t : targets) if (t.surface == s) return;

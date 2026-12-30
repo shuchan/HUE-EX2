@@ -58,7 +58,7 @@ final class Voice {
             }
         }
         if (service == null) {
-            out.failed("Thiếu app Google. Vào Ứng dụng › Quản lý app");
+            out.failed("Thiếu app Google. Vào Ứng dụng › Kho app");
             return;
         }
         current = this;

@@ -20,18 +20,13 @@ final class Look {
     void english(boolean v) { p.edit().putBoolean("english", v).commit(); }
 
     int theme() { return limit(p.getInt("theme", 0), THEMES.length); }
-    void nextTheme() { p.edit().putInt("theme", (theme() + 1) % THEMES.length).apply(); }
+    void theme(int v) { p.edit().putInt("theme", v).apply(); }
     /** Theo màu sơn của xe. */
     static final String[] ACCENTS = {"Xám", "Be", "Hồng", "Ghi", "Tím", "Trắng", "Xanh lá", "Xanh dương"};
     /** Trước 0.22.0 lưu ở khóa "accent" theo thứ tự Xanh lá, Xanh dương, Hồng, Tím, Cam. */
     private static final int[] OLD = {6, 7, 2, 2, 1};
     int accent() { return limit(p.getInt("mau", p.contains("accent") ? OLD[limit(p.getInt("accent", 0), OLD.length)] : 2), ACCENTS.length); }
-    void nextAccent() { p.edit().putInt("mau", (accent() + 1) % ACCENTS.length).apply(); }
-
-    /** Màu xe ở Trang chủ: 0 = ảnh thật của xe, còn lại vẽ xe theo màu. */
-    static final String[] CAR_COLORS = {"Ảnh thật", "Hồng", "Xám", "Be", "Xanh lá", "Trắng", "Ghi"};
-    int carColor() { return limit(p.getInt("mau-xe", 0), CAR_COLORS.length); }
-    void nextCarColor() { p.edit().putInt("mau-xe", (carColor() + 1) % CAR_COLORS.length).apply(); }
+    void accent(int v) { p.edit().putInt("mau", v).apply(); }
 
     /** Đổi khi và chỉ khi phần nhìn thấy của lớp nổi đổi: keys là đầu tên các khóa liên quan. */
     String stamp(String... keys) {
@@ -44,7 +39,7 @@ final class Look {
     boolean widget() { return p.getBoolean("widget", false); }
     void widget(boolean v) { p.edit().putBoolean("widget", v).apply(); }
     int size() { return limit(p.getInt("size", 1), SIZES.length); }
-    void nextSize() { p.edit().putInt("size", (size() + 1) % SIZES.length).apply(); }
+    void size(int v) { p.edit().putInt("size", v).apply(); }
     int x() { return p.getInt("x", 60); }
     int y() { return p.getInt("y", 120); }
     void place(int x, int y) { p.edit().putInt("x", x).putInt("y", y).apply(); }
@@ -76,6 +71,14 @@ final class Look {
                 slots("phim-tat", keys);
             }
             p.edit().putBoolean("co-carplay", true).apply();
+        }
+        if (!p.getBoolean("co-dung-app", false)) {
+            if (p.contains("phim-tat")) {
+                List<String> keys = slots("phim-tat", "");
+                for (String id : new String[]{"Khởi động lại CarPlay", "Dừng app ngầm"}) if (!keys.contains(id) && keys.size() < 12) keys.add(id);
+                slots("phim-tat", keys);
+            }
+            p.edit().putBoolean("co-dung-app", true).apply();
         }
         if (!p.getBoolean("doi-phim-tat", false)) {
             // Hai nút này không còn ở Trang chủ; vẫn thêm lại được trong Sửa.

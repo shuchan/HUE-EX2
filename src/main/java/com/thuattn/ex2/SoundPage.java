@@ -150,14 +150,24 @@ final class SoundPage {
         });
         compress = add(top, "", 220, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                sound.compress = (sound.compress + 1) % 3;
-                changed(true);
+                pick("Nén", new String[]{"Tắt", "Nhẹ", "Mạnh"}, sound.compress, new Change() {
+                    @Override public void to(int v) {
+                        sound.compress = v;
+                        changed(true);
+                    }
+                });
             }
         });
         bassPoint = add(top, "", 230, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                sound.bassPoint = (sound.bassPoint + 1) % Sound.BASS_HZ.length;
-                changed(true);
+                String[] names = new String[Sound.BASS_HZ.length];
+                for (int i = 0; i < names.length; i++) names[i] = Sound.BASS_HZ[i] + " Hz";
+                pick("Trầm từ", names, sound.bassPoint, new Change() {
+                    @Override public void to(int v) {
+                        sound.bassPoint = v;
+                        changed(true);
+                    }
+                });
             }
         });
         power = add(top, "", 180, new View.OnClickListener() {
@@ -333,6 +343,11 @@ final class SoundPage {
                 refresh();
             }
         });
+    }
+
+    private void pick(String title, String[] names, int now, Change done) {
+        for (int i = 0; i < names.length; i++) names[i] = (i == now ? "✓ " : "") + names[i];
+        dialog(title, "", names, done);
     }
 
     private void chooseSlot() {

@@ -18,7 +18,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Hình camera một bên. Dịch vụ camera của đầu xe trả về một khung 1920x800 chia bốn ô; ở đây chỉ phóng một ô lên.
@@ -32,7 +36,11 @@ final class SideCamera {
     private static final int WIDTH = 1920;
     private static final int HEIGHT = 800;
     private static final long WAIT_MS = 7000;
-    static final String[] CELLS = {"trên trái", "trên phải", "dưới trái", "dưới phải"};
+    /** Bốn ô của khung: trên trái, trên phải, dưới trái, dưới phải (anh Thuật đối chiếu trên xe 30/12/2026). */
+    static final String[] CELLS = {"Trước", "Sau", "Trái", "Phải"};
+    private static final int REAR = 1, LEFT = 2, RIGHT = 3;
+    /** Mỗi hình trong cửa sổ xi nhan. */
+    private static final int TILE_W = 800, TILE_H = 333;
     private static SideCamera one;
     /** Ô camera đang mở: bộ ghi hình dùng chung khung "dvr" nên lúc này không có hình. */
     static volatile boolean showing;
@@ -44,13 +52,14 @@ final class SideCamera {
     private final Handler cam;
     private volatile FrameLayout view;
     private volatile long lastFrame;
-    private TextureView texture;
+    private final TextureView[] textures = new TextureView[2];
     private TextView name;
-    private Surface surface;
+    private LinearLayout tiles;
+    private final List<Surface> surfaces = new ArrayList<Surface>();
     private boolean picture;
     private Result current;
     /** Lần nối trước chưa trả lời: không nối chồng thêm. */
-    private volatile boolean attaching;
+    private final AtomicInteger attaching = new AtomicInteger();
 
     private SideCamera(Context c) {
         context = c.getApplicationContext();
@@ -67,11 +76,8 @@ final class SideCamera {
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("camera-ben", Context.MODE_PRIVATE); }
 
-    static int cell(Context c, boolean left) { return prefs(c).getInt(left ? "trai" : "phai", left ? 0 : 1) & 3; }
-
-    static void nextCell(Context c, boolean left) {
-        prefs(c).edit().putInt(left ? "trai" : "phai", (cell(c, left) + 1) & 3).apply();
-    }
+    /** Hình camera bên xoay thành ảnh đứng, đầu xe ở trên; hình sau luôn nằm ngang. */
+    private static boolean tall(Context c) { return prefs(c).getBoolean("doc", false); }
 
     boolean on() { return view != null; }
 
@@ -87,20 +93,43 @@ final class SideCamera {
             if (picture) out.done(true, "");
             return;
         }
-        if (attaching) {
+        if (attaching.get() > 0) {
             out.done(false, "lần nối camera trước chưa xong");
             return;
         }
-        final TextureView t = new TextureView(context);
         final FrameLayout f = new FrameLayout(context);
-        f.addView(t, new FrameLayout.LayoutParams(Ui.dp(context, 960), Ui.dp(context, 400)));
-        name = Ui.text(context, "", 22, 0xFFFFFFFF, true);
-        name.setPadding(Ui.dp(context, 16), Ui.dp(context, 8), 0, 0);
-        f.addView(name, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
+        tiles = new LinearLayout(context);
+        f.addView(tiles, new FrameLayout.LayoutParams(-2, -2));
+        for (int i = 0; i < 2; i++) {
+            FrameLayout tile = new FrameLayout(context);
+            textures[i] = new TextureView(context);
+            tile.addView(textures[i], new FrameLayout.LayoutParams(Ui.dp(context, TILE_W), Ui.dp(context, TILE_H), Gravity.CENTER));
+            TextView n = label(i == 0 ? "" : "Camera sau");
+            if (i == 0) name = n;
+            tile.addView(n, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
+            // Hình xoay dọc rộng hơn ô trước khi xoay.
+            tile.setClipChildren(false);
+            tile.setBackgroundColor(0xFF000000);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(context, TILE_W), Ui.dp(context, TILE_H));
+            p.gravity = Gravity.TOP;
+            tiles.addView(tile, p);
+        }
         f.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                prefs(context).edit().putBoolean("doc", !tall(context)).apply();
+                place(side);
+            }
+        });
+        TextView close = Ui.text(context, "✕", 30, 0xFFFFFFFF, true);
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(Ui.shape(context, 0x99000000, Ui.RADIUS));
+        close.setContentDescription(Lang.t("Đóng"));
+        close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { hide(); }
         });
-        begin(f, t);
+        f.addView(close, new FrameLayout.LayoutParams(Ui.dp(context, 72), Ui.dp(context, 72), Gravity.TOP | Gravity.RIGHT));
+        begin(f, textures[0], textures[1]);
+        f.setBackground(null);
         try {
             windows.addView(f, params(left));
         } catch (RuntimeException e) {
@@ -112,6 +141,16 @@ final class SideCamera {
         place(left);
     }
 
+    /** Bên đang hiện, true là trái. */
+    private boolean side;
+
+    private TextView label(String s) {
+        TextView n = Ui.text(context, s, 22, 0xFFFFFFFF, true);
+        n.setPadding(Ui.dp(context, 16), Ui.dp(context, 8), 0, 0);
+        n.setShadowLayer(4, 0, 0, 0xFF000000);
+        return n;
+    }
+
     /** Hình nằm trong một thẻ của Trang chủ, không phải cửa sổ nổi. */
     private boolean inside;
 
@@ -119,7 +158,7 @@ final class SideCamera {
 
     /** Hiện cả bốn ô trong host; chạm một ô để phóng to, chạm lần nữa để về bốn ô. */
     void embed(ViewGroup host, Result out) {
-        if (view != null || attaching) {
+        if (view != null || attaching.get() > 0) {
             out.done(false, "camera đang dùng ở chỗ khác");
             return;
         }
@@ -130,6 +169,14 @@ final class SideCamera {
         int w = Math.min(host.getWidth() - host.getPaddingLeft() - host.getPaddingRight(),
             (host.getHeight() - host.getPaddingTop() - host.getPaddingBottom()) * WIDTH / HEIGHT);
         f.addView(t, new FrameLayout.LayoutParams(w, w * HEIGHT / WIDTH, Gravity.CENTER));
+        final FrameLayout names = new FrameLayout(context);
+        for (int i = 0; i < 4; i++) {
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2);
+            p.leftMargin = i % 2 * w / 2;
+            p.topMargin = i / 2 * w * HEIGHT / WIDTH / 2;
+            names.addView(label(CELLS[i]), p);
+        }
+        f.addView(names, new FrameLayout.LayoutParams(w, w * HEIGHT / WIDTH, Gravity.CENTER));
         t.setOnTouchListener(new View.OnTouchListener() {
             private boolean big;
 
@@ -141,6 +188,7 @@ final class SideCamera {
                     m.setScale(2, 2);
                     m.postTranslate(e.getX() < v.getWidth() / 2f ? 0 : -v.getWidth(), e.getY() < v.getHeight() / 2f ? 0 : -v.getHeight());
                 }
+                names.setVisibility(big ? View.GONE : View.VISIBLE);
                 t.setTransform(m);
                 t.invalidate();
                 return true;
@@ -151,48 +199,11 @@ final class SideCamera {
         host.addView(f, new FrameLayout.LayoutParams(-1, -1));
     }
 
-    private void begin(final FrameLayout f, TextureView t) {
+    /** ts[0] là hình chính; hình thêm vào hỏng thì chỉ mất hình đó. */
+    private void begin(final FrameLayout f, TextureView... ts) {
         if (!inside) f.setBackgroundColor(0xFF000000);
         picture = false;
-        t.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
-            @Override public void onSurfaceTextureAvailable(SurfaceTexture s, int a, int b) {
-                if (view != f) return;
-                s.setDefaultBufferSize(WIDTH, HEIGHT);
-                final Surface mine = new Surface(s);
-                surface = mine;
-                attaching = true;
-                cam.post(new Runnable() {
-                    @Override public void run() {
-                        // Đã đóng trong lúc chờ tới lượt.
-                        if (view != f) {
-                            attaching = false;
-                            return;
-                        }
-                        final String error = CameraLink.attach(context, mine, false);
-                        attaching = false;
-                        if (error == null) return;
-                        ui.post(new Runnable() {
-                            @Override public void run() {
-                                if (view != f) return;
-                                hide();
-                                current.done(false, error);
-                            }
-                        });
-                    }
-                });
-            }
-
-            @Override public void onSurfaceTextureUpdated(SurfaceTexture s) {
-                lastFrame = android.os.SystemClock.elapsedRealtime();
-                if (picture || view != f) return;
-                picture = true;
-                current.done(true, "");
-            }
-
-            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture s, int a, int b) { }
-            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture s) { return true; }
-        });
-        texture = t;
+        for (int i = 0; i < ts.length; i++) feed(f, ts[i], i == 0);
         view = f;
         showing = true;
         ui.postDelayed(new Runnable() {
@@ -212,24 +223,77 @@ final class SideCamera {
         }, WAIT_MS);
     }
 
+    private void feed(final FrameLayout f, final TextureView t, final boolean main) {
+        t.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture s, int a, int b) {
+                if (view != f) return;
+                s.setDefaultBufferSize(WIDTH, HEIGHT);
+                final Surface mine = new Surface(s);
+                surfaces.add(mine);
+                attaching.incrementAndGet();
+                cam.post(new Runnable() {
+                    @Override public void run() {
+                        String told = null;
+                        // Bỏ qua khi đã đóng trong lúc chờ tới lượt, hoặc khi camera chỉ gửi được vào một khung mà đây là hình thêm.
+                        if (view == f && (main || CameraLink.shared())) told = CameraLink.attach(context, mine, false);
+                        attaching.decrementAndGet();
+                        final String error = told;
+                        if (error == null || !main) return;
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                if (view != f) return;
+                                hide();
+                                current.done(false, error);
+                            }
+                        });
+                    }
+                });
+            }
+
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture s) {
+                if (!main) return;
+                lastFrame = android.os.SystemClock.elapsedRealtime();
+                if (picture || view != f) return;
+                picture = true;
+                current.done(true, "");
+            }
+
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture s, int a, int b) { s.setDefaultBufferSize(WIDTH, HEIGHT); }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture s) { return true; }
+        });
+    }
+
     private WindowManager.LayoutParams params(boolean left) {
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(Ui.dp(context, 960), Ui.dp(context, 400), OVERLAY,
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-2, -2, OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | (left ? Gravity.START : Gravity.END);
         return p;
     }
 
-    /** Phóng gấp đôi rồi dời để chỉ còn ô cần xem trong khung. */
+    /** Mỗi hình phóng gấp đôi rồi dời để chỉ còn ô cần xem. Hình bên nằm ngoài cùng, phía đang rẽ. */
     private void place(boolean left) {
-        int cell = cell(context, left);
-        int w = Ui.dp(context, 960);
-        int h = Ui.dp(context, 400);
-        Matrix m = new Matrix();
-        m.setScale(2, 2);
-        m.postTranslate(cell % 2 == 0 ? 0 : -w, cell < 2 ? 0 : -h);
-        texture.setTransform(m);
-        name.setText(left ? "Camera trái" : "Camera phải");
+        side = left;
+        int w = Ui.dp(context, TILE_W), h = Ui.dp(context, TILE_H);
+        for (int i = 0; i < 2; i++) {
+            int cell = i == 1 ? REAR : left ? LEFT : RIGHT;
+            Matrix m = new Matrix();
+            m.setScale(2, 2);
+            m.postTranslate(cell % 2 == 0 ? 0 : -w, cell < 2 ? 0 : -h);
+            // Khung gốc bị soi gương: lật lại rồi xoay thì đầu xe ở trên và thân xe nằm phía trong, như nhìn từ trên xuống.
+            if (i == 0 && tall(context)) m.postScale(-1, 1, w / 2f, 0);
+            textures[i].setTransform(m);
+            textures[i].invalidate();
+        }
+        // Xoay cả khung chứ không đổi cỡ: đổi cỡ là phải tạo lại khung đang nhận hình.
+        textures[0].setRotation(!tall(context) ? 0 : left ? -90 : 90);
+        View own = (View) textures[0].getParent();
+        own.getLayoutParams().width = tall(context) ? h : w;
+        own.getLayoutParams().height = tall(context) ? w : h;
+        own.requestLayout();
+        // Đổi thứ tự mà không gỡ hình ra: gỡ là mất khung đang nhận hình.
+        ((View) textures[left ? 1 : 0].getParent()).bringToFront();
+        name.setText(Lang.t(left ? "Camera trái" : "Camera phải"));
         try {
             windows.updateViewLayout(view, params(left));
         } catch (RuntimeException e) {
@@ -242,7 +306,7 @@ final class SideCamera {
         View v = view;
         view = null;
         showing = false;
-        texture = null;
+        textures[0] = textures[1] = null;
         try {
             if (inside) ((ViewGroup) v.getParent()).removeView(v);
             else windows.removeView(v);
@@ -250,14 +314,16 @@ final class SideCamera {
         } catch (RuntimeException e) {
             android.util.Log.w("HueEx2", "Không gỡ được cửa sổ camera", e);
         }
-        final Surface s = surface;
-        surface = null;
-        if (s != null) CameraLink.stop(s);
+        final List<Surface> old = new ArrayList<Surface>(surfaces);
+        surfaces.clear();
+        for (Surface s : old) CameraLink.stop(s);
         // Nhả sau khi lần nối đang chạy (nếu có) xong, cùng luồng camera.
-        if (s != null) cam.post(new Runnable() {
+        cam.post(new Runnable() {
             @Override public void run() {
-                CameraLink.stop(s);
-                s.release();
+                for (Surface s : old) {
+                    CameraLink.stop(s);
+                    s.release();
+                }
             }
         });
         // Trả khung "dvr" lại cho bộ ghi hình nếu đang ghi.

@@ -32,6 +32,9 @@ final class WirelessCarPlay {
     static final String FAILED = "Đã khởi động lại CarPlay nhưng điện thoại chưa nối. Đang dùng cáp thì rút ra cắm lại";
     static final String READY = "CarPlay đang chạy rồi";
     static final String OFF = "Đã tắt CarPlay không dây và Hotspot, đã bật Wi-Fi";
+    static final String STOPPED = "Đã thôi nối CarPlay không dây";
+    static final String BUSY = "Đang mở CarPlay, chờ một chút";
+    static final String NO_LINK = "Chưa có điện thoại nào nối CarPlay. Hãy cắm cáp, hoặc bật CarPlay không dây";
 
     private static final String SERVICE = "com.njda.carplay.connection.IConnectionManager";
     private static final int FEATURE_CONFIG = 3, UPDATED = 6, WIRELESS = 2;
@@ -43,11 +46,48 @@ final class WirelessCarPlay {
 
     private WirelessCarPlay() { }
 
+    /** Tăng mỗi khi người dùng chọn lại cách nối: việc đang chạy dở thấy số đổi thì dừng, không giành lại Wi-Fi. */
+    private static final java.util.concurrent.atomic.AtomicInteger orders = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicBoolean opening = new java.util.concurrent.atomic.AtomicBoolean();
+    /** Hotspot này do app bật. */
+    private static volatile boolean ours;
+    /** Người dùng đã tự vào Wi-Fi: thôi tự nối tới lần bật xe sau hoặc tới khi họ bấm CarPlay. */
+    private static volatile boolean yielded;
+
+    /** Dừng mọi lần nối đang chạy; trả về số của lần chọn mới. */
+    static int cancel() {
+        yielded = false;
+        // Bật xe lại thì Hotspot cũ đã tắt sẵn, không phải do người dùng.
+        ours = false;
+        return orders.incrementAndGet();
+    }
+
+    static boolean current(int order) { return orders.get() == order; }
+
+    static boolean yielded() { return yielded; }
+
+    /** Hotspot của app bị nơi khác tắt và Wi-Fi đang bật: người dùng vừa chọn Wi-Fi ở cài đặt gốc của xe. */
+    static void look(Context c) {
+        if (!ours || state(c) != 11 || !wifi(c).isWifiEnabled()) return;
+        ours = false;
+        yielded = true;
+        orders.incrementAndGet();
+        Log.w("HueEx2", "Wi-Fi được bật ở nơi khác, thôi nối CarPlay không dây");
+    }
+
+    private static boolean stale(Context c, int order) {
+        look(c);
+        return !current(order) || !wanted(c);
+    }
+
+    /** Lần nối đã cũ: người dùng tắt hẳn thì dọn Hotspot, chỉ đổi ý thì để lần chọn mới tự lo. */
+    private static String leave(Context c) { return wanted(c) || yielded ? STOPPED : off(c); }
+
     /** Bật Bluetooth rồi gọi lần lượt các điện thoại đã ghép, máy nối CarPlay lần cuối trước. Trả về địa chỉ máy đã nối, null nếu không thấy. */
-    private static String dial(Context c, int seconds) {
+    private static String dial(Context c, int order, int seconds) {
         bluetoothOn();
-        String address = null;
-        for (int i = 0; i < seconds && wanted(c) && (address = iphone()) == null; i++) {
+        String address = null, favorite = new Memory(c).favorite();
+        for (int i = 0; i < seconds && !stale(c, order) && (address = iphone(i < seconds / 2 ? favorite : "")) == null; i++) {
             // Mỗi lần gọi một máy mất khoảng 5 giây; giây đầu chờ Bluetooth bật xong.
             if (i % 6 == 1) ring(c, i / 6);
             SystemClock.sleep(1000);
@@ -61,11 +101,9 @@ final class WirelessCarPlay {
         final BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled() || a.getBondedDevices() == null) return;
         java.util.List<String> phones = new java.util.ArrayList<String>();
-        for (BluetoothDevice d : a.getBondedDevices()) {
-            android.bluetooth.BluetoothClass k = d.getBluetoothClass();
-            if (k == null || k.getMajorDeviceClass() == android.bluetooth.BluetoothClass.Device.Major.PHONE) phones.add(d.getAddress());
-        }
-        String next = next(phones, new Memory(c).phone(), n == 0 ? 0 : ++turn);
+        for (BluetoothDevice d : a.getBondedDevices()) if (phone(d)) phones.add(d.getAddress());
+        Memory m = new Memory(c);
+        String next = next(phones, m.favorite(), m.phone(), n == 0 ? 0 : ++turn);
         if (next == null) return;
         final BluetoothDevice to = a.getRemoteDevice(next);
         // 16 = HEADSET_CLIENT, vai của xe khi nối điện thoại.
@@ -80,6 +118,36 @@ final class WirelessCarPlay {
             }
             @Override public void onServiceDisconnected(int profile) { }
         }, 16);
+    }
+
+    private static boolean phone(BluetoothDevice d) {
+        android.bluetooth.BluetoothClass k = d.getBluetoothClass();
+        return k == null || k.getMajorDeviceClass() == android.bluetooth.BluetoothClass.Device.Major.PHONE;
+    }
+
+    /** Điện thoại đã nối trước đây và đang ghép Bluetooth: địa chỉ, tên. Bluetooth đang tắt thì chỉ có phần đã nhớ. */
+    static java.util.LinkedHashMap<String, String> phones(Context c) {
+        java.util.LinkedHashMap<String, String> all = new Memory(c).phones();
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (a == null || !a.isEnabled() || a.getBondedDevices() == null) return all;
+        for (BluetoothDevice d : a.getBondedDevices()) if (phone(d)) all.put(d.getAddress(), d.getName() == null ? d.getAddress() : d.getName());
+        return all;
+    }
+
+    private static void remember(Context c, String address) {
+        Memory m = new Memory(c);
+        m.phone(address);
+        String name = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(address).getName();
+        if (name != null) m.phoneName(name);
+        java.util.LinkedHashMap<String, String> all = m.phones();
+        all.put(address, name == null ? address : name);
+        m.phones(all);
+    }
+
+    /** Có máy ưu tiên thì cứ hai lần gọi có một lần gọi máy đó. */
+    static String next(java.util.List<String> phones, String favorite, String last, int n) {
+        boolean has = phones.contains(favorite);
+        return has && n % 2 == 0 ? favorite : next(phones, last, has ? n / 2 : n);
     }
 
     /** n = 0 là máy nối lần cuối; các lần sau xoay vòng. */
@@ -102,55 +170,75 @@ final class WirelessCarPlay {
     }
 
     /** Bật cờ rồi nhờ app gốc nối iPhone đang nối Bluetooth. */
-    static synchronized String connect(Context c) {
+    static String connect(Context c) { return connect(c, orders.get()); }
+
+    static synchronized String connect(Context c, int order) {
+        if (stale(c, order)) return leave(c);
+        ours = hotspot(c);
         // Đang chạy thì không đụng tới Bluetooth: app gốc cố ý tắt nó.
-        if (running() && hotspot(c)) return READY;
+        if (running() && ours) return READY;
         // Bật CarPlay không dây là bật Bluetooth và phát Hotspot ngay, không đợi iPhone.
         bluetoothOn();
         String bad = feature(c, true), error;
         keepUntil = SystemClock.elapsedRealtime() + 90000;
+        if (stale(c, order)) return leave(c);
         if (!hotspot(c)) {
-            error = openHotspot(c);
-            if (error != null) return error;
+            error = openHotspot(c, order);
             // Người dùng tắt đúng lúc Hotspot đang bật lên.
-            if (!wanted(c)) return off(c);
+            if (stale(c, order)) return leave(c);
+            if (error != null) return error;
             watch(c);
         }
         if (bad != null) return bad;
         if (Phone.look(c).connected) return READY;
-        String address = dial(c, 20);
-        if (!wanted(c)) return off(c);
+        String address = dial(c, order, 20);
+        if (stale(c, order)) return leave(c);
         if (address == null) return NO_PHONE;
         keepUntil = SystemClock.elapsedRealtime() + 90000;
         error = bridge();
-        if (!wanted(c)) return off(c);
+        if (stale(c, order)) return leave(c);
         if (error != null) return error;
         // Sau mỗi lần ngắt, app gốc cấm iPhone nối lại tới khi xe thức dậy lần sau; báo thức dậy là gỡ cấm.
         error = call(c, Phone.CARPLAY, PLATFORM + "session.SessionService", SESSION, new int[][]{{WAKEUP}});
         if (error != null) return error;
-        new Memory(c).phone(address);
-        String name = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(address).getName();
-        if (name != null) new Memory(c).phoneName(name);
+        remember(c, address);
         ask(c, "connect_carplay", address);
         return TRYING;
     }
 
-    /** Mở màn hình CarPlay; không lên được thì khởi động lại app CarPlay rồi nối lại một lần. Có thể mất hơn một phút. */
-    static synchronized String open(Context c) {
+    /**
+     * Người dùng bấm mở CarPlay. Đang ưu tiên Wi-Fi thì chỉ hiện màn hình CarPlay, không đụng tới Wi-Fi hay app gốc.
+     * Ưu tiên không dây mà không lên được thì khởi động lại app CarPlay rồi nối lại một lần, có thể mất hơn một phút.
+     */
+    static String open(Context c) {
         if (Phone.open(c, Phone.CARPLAY) == null) return "Không thấy app CarPlay gốc của xe";
+        if (!opening.compareAndSet(false, true)) return BUSY;
+        try {
+            if (BackgroundService.reversing) return "Chưa mở được, xe đang lùi";
+            if (!wanted(c)) return show(c) ? READY : NO_LINK;
+            yielded = false;
+            return open(c, orders.get());
+        } finally {
+            opening.set(false);
+        }
+    }
+
+    private static synchronized String open(Context c, int order) {
         for (int i = 0; i < 2; i++) {
+            if (stale(c, order)) return STOPPED;
             if (BackgroundService.reversing) return "Chưa mở được, xe đang lùi";
             if (i > 0) {
                 String error = Apps.stop(c, Phone.CARPLAY);
                 if (error != null) return "Không dừng được CarPlay: " + error;
                 SystemClock.sleep(1500);
             }
-            if (wanted(c) && !Phone.cable(c) && !running()) {
-                String told = connect(c);
-                // Không có điện thoại hoặc người dùng vừa tắt: khởi động lại cũng không giúp gì.
-                if (NO_PHONE.equals(told) || !wanted(c)) return told;
+            if (!Phone.cable(c) && !running()) {
+                String told = connect(c, order);
+                // Không có điện thoại hoặc người dùng vừa đổi ý: khởi động lại cũng không giúp gì.
+                if (NO_PHONE.equals(told) || stale(c, order)) return told;
                 if (!TRYING.equals(told)) continue;
-                for (int s = 0; s < 25 && !running(); s++) SystemClock.sleep(1000);
+                for (int s = 0; s < 25 && !running() && !stale(c, order); s++) SystemClock.sleep(1000);
+                if (stale(c, order)) return STOPPED;
                 if (!running()) continue;
             }
             if (show(c)) return READY;
@@ -173,8 +261,8 @@ final class WirelessCarPlay {
     private static boolean wanted(Context c) { return new Memory(c).wireless(); }
 
     /** Tắt CarPlay không dây thì luôn tắt Hotspot và bật lại Wi-Fi, kể cả khi app gốc báo lỗi. */
-    static String off(Context c) {
-        String address = iphone();
+    static synchronized String off(Context c) {
+        String address = iphone("");
         if (address != null) ask(c, "disconnect_carplay", address);
         String error = feature(c, false);
         String net = closeHotspot(c);
@@ -195,10 +283,12 @@ final class WirelessCarPlay {
     }
 
     /** Không lọc theo dịch vụ iAP: iPhone thật trên xe này không báo mã đó trong danh sách xe lưu. */
-    private static String iphone() {
+    private static String iphone(String only) {
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled() || a.getBondedDevices() == null) return null;
         for (BluetoothDevice d : a.getBondedDevices()) {
+            // Có máy ưu tiên thì chờ máy đó trước.
+            if (only.length() > 0 && !only.equals(d.getAddress())) continue;
             try {
                 if ((Boolean) BluetoothDevice.class.getMethod("isConnected").invoke(d)) return d.getAddress();
             } catch (Exception e) {
@@ -281,7 +371,7 @@ final class WirelessCarPlay {
     }
 
     /** App gốc có lệnh bật Hotspot nhưng lệnh đó lỗi trên xe này, nên tự bật. null nếu xong. */
-    private static String openHotspot(Context c) {
+    private static String openHotspot(Context c, int order) {
         try {
             // App gốc luôn báo cho iPhone băng 5 GHz kênh 149, nên phải phát đúng kênh đó.
             WifiConfiguration w = (WifiConfiguration) WifiManager.class.getMethod("getWifiApConfiguration").invoke(wifi(c));
@@ -292,8 +382,11 @@ final class WirelessCarPlay {
             Object net = Class.forName("android.net.IConnectivityManager$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
             Class.forName("android.net.IConnectivityManager").getMethod("startTethering", int.class, ResultReceiver.class, boolean.class, String.class)
                 .invoke(net, 0, new ResultReceiver(null), false, c.getPackageName());
-            for (int i = 0; i < 30; i++) {
-                if (hotspot(c)) return null;
+            for (int i = 0; i < 30 && !stale(c, order); i++) {
+                if (hotspot(c)) {
+                    ours = true;
+                    return null;
+                }
                 Thread.sleep(500);
             }
             int last = state(c);
@@ -386,6 +479,7 @@ final class WirelessCarPlay {
 
     @SuppressWarnings("deprecation")
     private static String closeHotspot(Context c) {
+        ours = false;
         try {
             // 11 là đã tắt; đang bật dở (12) cũng phải tắt.
             if (state(c) != 11) ConnectivityManager.class.getMethod("stopTethering", int.class).invoke(c.getSystemService(Context.CONNECTIVITY_SERVICE), 0);

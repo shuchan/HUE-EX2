@@ -10,10 +10,14 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -216,7 +220,7 @@ final class QuickBar {
 
     private void show(final int which, int height) {
         small = which == TOP;
-        LinearLayout line = new LinearLayout(context);
+        LinearLayout line = which == TOP ? new Pull(context) : new LinearLayout(context);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setBackgroundColor(Ui.BG);
         line.setPadding(Ui.dp(context, 8), 0, Ui.dp(context, 16), 0);
@@ -248,6 +252,69 @@ final class QuickBar {
         back.setVisibility(View.GONE);
         // Nằm sát ngoài thanh gốc để không che nút nào của nó.
         if (place(back, which, Ui.dp(context, 88), Ui.dp(context, 48), height, "mũi tên ")) handles[which] = back;
+    }
+
+    /** Thanh trên phủ kín chỗ vuốt của xe: nhận ra cái vuốt xuống rồi vuốt lại y như vậy trên thanh gốc, để bảng của xe mở ra. */
+    private final class Pull extends LinearLayout {
+        private float x, y;
+
+        Pull(Context c) { super(c); }
+
+        private boolean down(MotionEvent e) { return e.getY() - y > getHeight() / 3f && e.getY() - y > Math.abs(e.getX() - x); }
+
+        @Override public boolean onInterceptTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                x = e.getX();
+                y = e.getY();
+            }
+            return e.getActionMasked() == MotionEvent.ACTION_MOVE && down(e);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_UP && down(e)) pull(this, x);
+            return true;
+        }
+    }
+
+    private void pull(final View bar, final float x) {
+        final WindowManager.LayoutParams p = (WindowManager.LayoutParams) bar.getLayoutParams();
+        p.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        windows.updateViewLayout(bar, p);
+        new Thread("vuot-xuong") {
+            @Override public void run() {
+                boolean ok = true;
+                try {
+                    // Chờ cửa sổ nhận cờ mới, không thì cái vuốt lại rơi vào chính thanh này.
+                    sleep(100);
+                    long start = SystemClock.uptimeMillis();
+                    for (int i = 0; i <= 15; i++) {
+                        inject(start, i == 0 ? MotionEvent.ACTION_DOWN : i == 15 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE, x, 4 + i * 40);
+                        sleep(12);
+                    }
+                } catch (Exception e) {
+                    Log.w("HueEx2", "Không vuốt được thanh gốc", e);
+                    ok = false;
+                }
+                final boolean done = ok;
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        p.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                        if (bars[TOP] != bar) return;
+                        windows.updateViewLayout(bar, p);
+                        // Không vuốt hộ được thì nhường chỗ cho thanh gốc như bấm mũi tên.
+                        if (!done) lift(TOP, true).onClick(bar);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private static void inject(long start, int action, float x, float y) throws Exception {
+        MotionEvent e = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0);
+        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        Class<?> im = Class.forName("android.hardware.input.InputManager");
+        im.getMethod("injectInputEvent", InputEvent.class, int.class).invoke(im.getMethod("getInstance").invoke(null), e, 0);
+        e.recycle();
     }
 
     private View.OnClickListener lift(final int which, final boolean up) {

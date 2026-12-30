@@ -183,24 +183,26 @@ public class Ex2Test {
         assertFalse(Commands.valid(Commands.Kind.GUIDE_LIGHT, 13));
     }
 
-    @Test public void shopReadsPagesAndPicksAPhone() {
-        assertEquals("https://play-lh.googleusercontent.com/ab=s128", Shop.pictureIn("<meta property=\"og:image\" content=\"https://play-lh.googleusercontent.com/ab=w9\">"));
-        assertNull(Shop.pictureIn(""));
-        assertEquals("3.5.0", Shop.versionIn("x[[[\"3.5.0\"]],y"));
-        assertEquals("", Shop.versionIn("Varies"));
-        java.util.Properties old = phone(27, ""), good = phone(29, ""), newer = phone(33, ""), car = phone(28, "android.hardware.type.automotive");
-        assertFalse(Shop.better(old, null, 28));
-        assertFalse(Shop.better(car, null, 28));
-        assertTrue(Shop.better(good, newer, 28));
-        assertFalse(Shop.better(newer, good, 28));
+    private static String pure(String type, String c) {
+        String url = "https://download.pureapk.com/b/" + type + "/x?_fn=a&c=" + c;
+        return "" + type + "J" + (char) (url.length() & 127 | (url.length() > 127 ? 128 : 0)) + (url.length() > 127 ? "" + (char) (url.length() >> 7) : "") + url + "Rhi";
     }
 
-    private static java.util.Properties phone(int sdk, String features) {
-        java.util.Properties p = new java.util.Properties();
-        p.setProperty("Build.VERSION.SDK_INT", String.valueOf(sdk));
-        p.setProperty("Platforms", "arm64-v8a,armeabi-v7a,armeabi");
-        p.setProperty("Features", features);
-        return p;
+    @Test public void shopReadsPages() {
+        assertEquals("https://play-lh.googleusercontent.com/ab=s128", Shop.pictureIn("<meta property=\"og:image\" content=\"https://play-lh.googleusercontent.com/ab=w9\">"));
+        assertNull(Shop.pictureIn(""));
+        assertEquals("3.7.1", Shop.listed("<a href=\"VLC-Android-3.7.1-arm64-v8a.apk\">", "VLC-Android-{v}-arm64-v8a.apk"));
+        assertEquals("", Shop.listed("trống", "VLC-Android-{v}-arm64-v8a.apk"));
+    }
+
+    @Test public void shopPrefersTheWholeBundle() {
+        String c = "1%7CMAPS_AND_NAVIGATION%7CZGV2PVdhemUmdD14YXBrJnM9ODM1OTkyNDImdm49NS45LjUuNCZ2Yz0xMDMwNjI5";
+        Shop.Pure p = Shop.newest(pure("APK", "1%7CA%7Cdm49OQ") + pure("XAPK", c) + pure("XAPK", "1%7CA%7Cdm49MQ"));
+        assertEquals("5.9.5.4", p.name);
+        assertEquals(1030629, p.code);
+        assertTrue(p.url.endsWith(c));
+        assertEquals("9", Shop.newest(pure("APK", "1%7CA%7Cdm49OQ")).name);
+        assertNull(Shop.newest("không có gì"));
     }
 
     @Test public void doorVentOpensThenCloses() {
@@ -537,6 +539,33 @@ public class Ex2Test {
         assertEquals("A", WirelessCarPlay.next(all, "", 0));
         assertEquals("B", WirelessCarPlay.next(all, "A", 1));
         assertNull(WirelessCarPlay.next(new java.util.ArrayList<String>(), "A", 0));
+    }
+
+    @Test public void preferredPhoneIsCalledEveryOtherTime() {
+        java.util.List<String> all = Arrays.asList("A", "B", "C");
+        assertEquals("C", WirelessCarPlay.next(all, "C", "B", 0));
+        assertEquals("C", WirelessCarPlay.next(all, "C", "B", 2));
+        assertEquals(WirelessCarPlay.next(all, "B", 1), WirelessCarPlay.next(all, "C", "B", 3));
+        assertEquals("B", WirelessCarPlay.next(all, "", "B", 0));
+        // Máy ưu tiên đã bị gỡ khỏi Bluetooth.
+        assertEquals("B", WirelessCarPlay.next(all, "X", "B", 0));
+    }
+
+    @Test public void rememberedPhonesSurviveOddNames() {
+        java.util.Map<String, String> m = Memory.phones("AA:1|iPhone|của A\nhỏng\nBB:2|\n");
+        assertEquals(2, m.size()); assertEquals("iPhone|của A", m.get("AA:1")); assertEquals("", m.get("BB:2"));
+    }
+
+    @Test public void newChoiceStopsTheOldConnection() {
+        int first = WirelessCarPlay.cancel();
+        assertTrue(WirelessCarPlay.current(first));
+        int second = WirelessCarPlay.cancel();
+        assertFalse(WirelessCarPlay.current(first)); assertTrue(WirelessCarPlay.current(second));
+    }
+
+    @Test public void videoColours() {
+        assertEquals(0xFF000000, Film.rgb(16, 128, 128)); assertEquals(0xFFFFFFFF, Film.rgb(235, 128, 128));
+        assertTrue((Film.rgb(81, 90, 240) >> 16 & 255) > 240);
     }
 
     @Test public void loadIsAPercentage() {

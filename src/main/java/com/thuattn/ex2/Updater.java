@@ -199,18 +199,43 @@ final class Updater {
         return h;
     }
 
-    static void download(String url, File to, long max) throws IOException {
-        HttpURLConnection h = open(url);
-        try {
-            if (h.getResponseCode() != 200) throw new IOException("tải APK lỗi " + h.getResponseCode());
-            InputStream in = h.getInputStream();
-            OutputStream o = new FileOutputStream(to);
+    static void download(String url, File to, long max) throws IOException { download(url, to, max, new long[1]); }
+
+    /** size[0] nhận cỡ file ngay khi máy chủ trả lời, để hiện phần trăm; -1 nếu máy chủ không nói. */
+    static void download(String url, File to, long max, long[] size) throws IOException {
+        long had = 0;
+        for (int left = 5; ; left--) {
             try {
-                copy(in, o, max);
+                part(url, to, had, max, size);
+                return;
+            } catch (IOException e) {
+                // Mạng trên xe hay rớt giữa chừng: tải tiếp từ chỗ dừng, thử lại vài lần. Máy chủ từ chối thì thôi.
+                if (left == 0 || size[0] == 0 || to.length() >= max) throw e;
+                had = to.length();
+                android.os.SystemClock.sleep(2000);
+            }
+        }
+    }
+
+    private static void part(String url, File to, long had, long max, long[] size) throws IOException {
+        HttpURLConnection h = open(url);
+        if (had > 0) h.setRequestProperty("Range", "bytes=" + had + "-");
+        try {
+            int code = h.getResponseCode();
+            if (code != 200 && code != 206) throw new IOException("tải APK lỗi " + code);
+            // Máy chủ không cho tải tiếp thì tải lại từ đầu.
+            if (code == 200) had = 0;
+            long rest = h.getContentLengthLong();
+            size[0] = rest < 0 ? -1 : had + rest;
+            InputStream in = h.getInputStream();
+            OutputStream o = new FileOutputStream(to, had > 0);
+            try {
+                copy(in, o, max - had);
             } finally {
                 o.close();
                 in.close();
             }
+            if (rest >= 0 && to.length() < size[0]) throw new IOException("mất mạng giữa chừng");
         } finally {
             h.disconnect();
         }

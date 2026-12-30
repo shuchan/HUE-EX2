@@ -28,11 +28,11 @@
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
 - Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
-- Bật, tắt âm báo khi khóa xe
+- Bật, tắt âm báo khi khóa xe; âm thanh riêng từ file của bạn (thử nghiệm)
 # Camera
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
-- Chỉ hiện camera bên đang rẽ trong một ô nhỏ
+- Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để xoay camera bên thành ảnh dọc
 - Giới hạn camera xi nhan khi dưới 30 km/h
 - Xem thử camera trái, phải
 - Mở camera 360 bằng phím tắt hoặc giọng nói; mở, đóng bằng nút vô lăng
@@ -56,7 +56,7 @@
 - Giữ nút âm lượng, chuyển bài để gọi việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2
 # Ứng dụng
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
-- CarPlay không dây (thử nghiệm)
+- CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây
 - Mở CarPlay không được thì tự khởi động lại rồi nối lại
 * Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe
@@ -64,11 +64,11 @@
 * Lưu 3 cặp app để mở nhanh
 * Cài app từ file APK trên USB
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
-* Kho app: Google, Giọng đọc Google, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
-- Kho app: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Cài đặt Android và mọi app miễn phí qua Aurora Store
+* Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
+- Kho app: SmartTube, Metrolist (nghe YouTube Music), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
 - Khóa màn hình cho trẻ em
 # Màn hình
-- Giao diện sáng, tối, theo xe; màu nút theo màu xe; tiếng Việt và tiếng Anh
+- Giao diện sáng, tối, theo xe; nhiều màu nút; tiếng Việt và tiếng Anh
 - Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
 - Đèn viền theo đèn pha, chế độ lái, điều hòa
 - 13 widget: điều hòa, quạt, âm lượng, nhạc, đồng hồ, nhiệt độ ngoài trời, pin, độ sáng, chế độ lái, tái sinh, kính, nút nhanh, số và tốc độ; chỉnh độ trong suốt, kéo để dời, đổi cỡ

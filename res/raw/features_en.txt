@@ -28,11 +28,11 @@
 - Lower, crack or close windows by voice; Close all button on Home
 - Open the hood or trunk: tap the car on Home, or ask by voice
 - One-tap leave
-- Lock chime on or off
+- Lock chime on or off; your own sound from a file (experimental)
 # Cameras
 - 360 camera opens in D and gives the app back once moving
 - Camera opens with the turn signal, stays 5 seconds after
-- Show only the camera on the turning side in a small window
+- Show the turning side and rear cameras together, tap to turn the side camera upright
 - Limit the turn signal camera to under 30 km/h
 - Preview the left and right cameras
 - Open the 360 camera by shortcut or voice; open and close it by wheel button
@@ -56,7 +56,7 @@
 - Hold the volume and track buttons for your own actions; mic button for Siri or HUE-EX2
 # Apps
 - CarPlay and Android Auto: open, restart on a black screen
-- Wireless CarPlay (experimental)
+- Wireless CarPlay (experimental), remembers phones and lets you prefer one
 - Turns Bluetooth on at every start and connects the way you choose: Wi-Fi or wireless CarPlay
 - Restarts CarPlay and reconnects when it fails to open
 * Open an app when the car starts
@@ -64,11 +64,11 @@
 * 3 saved app pairs for quick opening
 * Install apps from APK files on USB
 - Open, stop and uninstall added apps, stop background apps
-* App store: Google, Speech Services by Google, Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
-- App store: SmartTube, NewPipe, LibreTube, ReVanced Manager, microG, Android Settings and any free app through Aurora Store
+* App store: Google, Speech Services by Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
+- App store: SmartTube, Metrolist (for YouTube Music), VLC, microG, Android Settings; checks the maker's signature before installing
 - Child screen lock
 # Display
-- Light, dark or automatic theme; button colour to match the car; Vietnamese and English
+- Light, dark or automatic theme; many button colours; Vietnamese and English
 - Brightness by headlights, screen off, wallpaper from USB
 - Ambient light by headlights, drive mode or climate
 - 13 widgets: climate, fan, volume, music, clock, outside temperature, battery, brightness, drive mode, regen, windows, quick buttons, gear and speed; adjustable transparency, drag, resize

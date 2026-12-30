@@ -13,6 +13,7 @@ import java.io.File;
 import java.nio.ByteBuffer;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -75,21 +76,17 @@ final class Recorder {
 
     int store() { return p.getInt("store", 0); }
 
-    void nextStore() {
-        p.edit().putInt("store", (store() + 1) % Math.max(1, stores(context).size())).apply();
+    void store(int v) {
+        p.edit().putInt("store", v).apply();
         if (running) stopSoon("Đổi chỗ lưu");
         lastTry = -1;
     }
 
     int limit() { int i = p.getInt("limit", 0); return i < 0 || i >= LIMITS_GB.length ? 0 : i; }
-    void nextLimit() { p.edit().putInt("limit", (limit() + 1) % LIMITS_GB.length).apply(); }
+    void limit(int gb) { p.edit().putInt("limit", Arrays.binarySearch(LIMITS_GB, gb)).apply(); }
     /** Mặc định 3 phút như trước. */
     int minutes() { int i = p.getInt("minutes", 2); return MINUTES[i < 0 || i >= MINUTES.length ? 2 : i]; }
-    void nextMinutes() {
-        int i = 0;
-        while (i < MINUTES.length - 1 && MINUTES[i] != minutes()) i++;
-        p.edit().putInt("minutes", (i + 1) % MINUTES.length).apply();
-    }
+    void minutes(int v) { p.edit().putInt("minutes", Arrays.binarySearch(MINUTES, v)).apply(); }
     /** Ghi ngày giờ và tốc độ thành phụ đề .srt cạnh video, nhẹ hơn nhiều so với vẽ lên từng khung hình. */
     boolean subtitles() { return p.getBoolean("phu-de", true); }
     void subtitles(boolean v) { p.edit().putBoolean("phu-de", v).apply(); }
@@ -141,9 +138,10 @@ final class Recorder {
         return out;
     }
 
-    String storeName() {
+    String storeName() { return storeName(store()); }
+
+    String storeName(int i) {
         int n = stores(context).size();
-        int i = store();
         if (i == 0) return "Bộ nhớ trong";
         if (i >= n) return "Thẻ nhớ / USB (chưa cắm)";
         return n > 2 ? "Thẻ nhớ / USB " + i : "Thẻ nhớ / USB";

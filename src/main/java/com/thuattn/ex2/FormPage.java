@@ -85,7 +85,7 @@ final class FormPage {
         {"Ghi hình", "m_video", RED}, {"Bộ chỉnh âm", "m_eq", PURPLE}, {"Nhạc và âm lượng", "m_music", PINK},
         {"Nút vô lăng", "m_wheel", GRAY}, {"Giọng đọc", "m_speech", ORANGE}, {"CarPlay", "m_phone", GREEN},
         {"Hai app", "m_pair", BLUE}, {"Quản lý app", "m_manage", GRAY}, {"Kho app", "m_apps", GREEN}, {"Giao diện", "m_look", PINK}, {"Widget", "m_widget", BLUE},
-        {"Thanh trên, dưới", "m_bars", TEAL}, {"Cập nhật", "m_update", GREEN}, {"Bảo trì", "m_service", ORANGE},
+        {"Thanh trên, dưới", "m_bars", TEAL}, {"Độ sáng và đèn viền", "sun", ORANGE}, {"Chung", "m_settings", BLUE}, {"Bảo trì, báo lỗi", "m_service", ORANGE},
         {"Giới thiệu", "m_info", GRAY}, {"Tín hiệu", "m_signal", PURPLE},
     };
 
@@ -198,6 +198,9 @@ final class FormPage {
         });
         return this;
     }
+
+    /** Nút hiện lựa chọn đang dùng, bấm là làm việc của chính nó. */
+    <T extends Label & Runnable> FormPage action(String title, String about, T both) { return action(title, about, both, both); }
 
     interface Picture {
         /** null khi chưa có hình. */

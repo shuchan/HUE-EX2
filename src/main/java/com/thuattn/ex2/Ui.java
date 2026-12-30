@@ -156,7 +156,7 @@ final class Ui {
         {" temp glass rear hood linger clock leave m_apps m_door ", 0xFFFFA63D, 0xFFB86200},
         {" sun weather regen lock ", 0xFFFFD24A, 0xFF9A6F00},
         {" sport video m_video aeb ", 0xFFFF6A61, 0xFFC9302C},
-        {" volume m_sound m_music play next prev ", 0xFFFF7BAC, 0xFFC2306B},
+        {" volume m_sound m_music play next prev m_update ", 0xFFFF7BAC, 0xFFC2306B},
         {" cpu ram ambient grid dark hotspot mic m_mic m_speech m_eq ", 0xFFBE8CFF, 0xFF7A3FC4},
     };
 
