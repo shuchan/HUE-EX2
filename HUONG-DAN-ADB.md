@@ -58,8 +58,8 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 | 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip) |
 | 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114.zip) |
 | 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1121.zip) |
-| 1136 (thử nghiệm) | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1136.zip) |
-| 1141 (thử nghiệm) | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1141.zip) |
+| 1136 | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1136.zip) |
+| 1141 | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1141.zip) |
 
 > Gói **1136, 1141 chưa thử trên xe thật**. Nếu nhập mã Engineering Mode mà **không thấy mục nạp** thì tên thư mục trong gói chưa khớp máy bạn: [báo cho tác giả](https://github.com/shuchan/HUE-EX2/issues) kèm phiên bản, hoặc dùng [Cách 1](#cách-1--đã-mở-khóa-adb-rồi) nếu đã mở ADB. Gói không ghi gì vào hệ thống nên không có rủi ro.
 
