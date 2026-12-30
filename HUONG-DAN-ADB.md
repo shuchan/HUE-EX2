@@ -56,11 +56,13 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 | Phiên bản | Tải gói (đã kèm HUE-EX2) |
 |---|---|
 | 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip) |
-| 1114, 1121 | [HUE-EX2-cai-lan-dau-xe-1114-1121.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114-1121.zip) |
+| 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114.zip) |
+| 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1121.zip) |
 
 Mã SHA-256 để kiểm tra (nếu muốn):
 - xe 1111: `436ac7d562aeb9ccabc1b405967c246ad47d860b83ba264d900230084e500fcf`
-- xe 1114, 1121: `11dfea614a1a5b3b622e3f5566f285c470452bda0481a4796a71c646321d4bdc`
+- xe 1114: `11dfea614a1a5b3b622e3f5566f285c470452bda0481a4796a71c646321d4bdc`
+- xe 1121: `50a08d10ca906b4da69c0ea322356a030c5038687f688827a8826596333fab8b`
 
 **Gói này làm gì:** kiểm tra đúng màn hình IHU629G, bật ADB qua Wi-Fi (`persist.adb.tcp.port=5555`), rồi đặt sẵn HUE-EX2 vào `/data/app` để màn hình **tự cài khi khởi động**. Gói **chỉ ghi vào vùng dữ liệu, không đụng vào hệ thống** — gỡ app hay khôi phục cài đặt gốc là xe trở lại như cũ. Phần mở khóa ADB là của cộng đồng EX2; HUE-EX2 chỉ thêm app của mình vào và ký lại bằng đúng khóa mà màn hình chấp nhận.
 
@@ -72,7 +74,7 @@ Một USB định dạng **FAT32**. USB trên 32 GB thì dùng [guiformat](https
 
 ### 3. Chép gói vào USB
 
-Giải nén gói đã tải, chép **nguyên thư mục** vào gốc USB. Đúng cấu trúc:
+Giải nén gói đã tải, chép **nguyên thư mục** vào gốc USB. Tên thư mục khác nhau theo phiên bản (xe tìm đúng tên này), cứ giữ nguyên tên có sẵn trong gói. Ví dụ gói xe 1114:
 
 ```
 USB:\3C6025_SW0E22H0306H111400000_user_995\OS\update.zip
