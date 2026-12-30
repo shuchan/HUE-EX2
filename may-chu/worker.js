@@ -39,7 +39,7 @@ async function receive(req, env) {
 
 const SOURCES = ['tiktok', 'facebook', 'zalo', 'youtube', 'google', 'github'];
 
-/** Đếm một lượt mở trang web, chỉ cộng vào tổng số của ngày theo nguồn. */
+/** Đếm một lượt mở trang web, chỉ cộng vào tổng số của ngày theo nguồn. Trả về tổng số lượt để trang hiện ra. */
 async function visit(req, env) {
   const { success } = await env.LIMIT.limit({ key: 'web' + (req.headers.get('cf-connecting-ip') || '?') });
   if (!success) return new Response('cham lai', { status: 429 });
@@ -49,7 +49,8 @@ async function visit(req, env) {
   if (typeof from !== 'string') return new Response('sai dinh dang', { status: 400 });
   await env.DB.prepare('INSERT INTO visits (day, source, n) VALUES (?, ?, 1) ON CONFLICT (day, source) DO UPDATE SET n = n + 1')
     .bind(day(), SOURCES.includes(from) ? from : 'khac').run();
-  return new Response('ok');
+  const { n } = await env.DB.prepare('SELECT SUM(n) n FROM visits').first();
+  return new Response(String(n), { headers: { 'access-control-allow-origin': 'https://shuchan.github.io', 'cache-control': 'no-store' } });
 }
 
 async function allowed(req, env) {
