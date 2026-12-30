@@ -58,11 +58,17 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 | 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip) |
 | 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114.zip) |
 | 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1121.zip) |
+| 1136 (thử nghiệm) | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1136.zip) |
+| 1141 (thử nghiệm) | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1141.zip) |
+
+> Gói **1136, 1141 chưa thử trên xe thật**. Nếu nhập mã Engineering Mode mà **không thấy mục nạp** thì tên thư mục trong gói chưa khớp máy bạn: [báo cho tác giả](https://github.com/shuchan/HUE-EX2/issues) kèm phiên bản, hoặc dùng [Cách 1](#cách-1--đã-mở-khóa-adb-rồi) nếu đã mở ADB. Gói không ghi gì vào hệ thống nên không có rủi ro.
 
 Mã SHA-256 để kiểm tra (nếu muốn):
 - xe 1111: `436ac7d562aeb9ccabc1b405967c246ad47d860b83ba264d900230084e500fcf`
 - xe 1114: `11dfea614a1a5b3b622e3f5566f285c470452bda0481a4796a71c646321d4bdc`
 - xe 1121: `50a08d10ca906b4da69c0ea322356a030c5038687f688827a8826596333fab8b`
+- xe 1136: `996ac6ef3dfa1f488b4d1a58ead09b49ca9a2f19990a6eedb7fe3958ef4f1058`
+- xe 1141: `1e225603c82b6fda03656dc3b26e49990fda36d410c524e010db45d0b95ed46c`
 
 **Gói này làm gì:** kiểm tra đúng màn hình IHU629G, bật ADB qua Wi-Fi (`persist.adb.tcp.port=5555`), rồi đặt sẵn HUE-EX2 vào `/data/app` để màn hình **tự cài khi khởi động**. Gói **chỉ ghi vào vùng dữ liệu, không đụng vào hệ thống** — gỡ app hay khôi phục cài đặt gốc là xe trở lại như cũ. Phần mở khóa ADB là của cộng đồng EX2; HUE-EX2 chỉ thêm app của mình vào và ký lại bằng đúng khóa mà màn hình chấp nhận.
 
