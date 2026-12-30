@@ -39,16 +39,29 @@ async function receive(req, env) {
 
 const SOURCES = ['tiktok', 'facebook', 'zalo', 'youtube', 'google', 'github'];
 
-/** Đếm một lượt mở trang web, chỉ cộng vào tổng số của ngày theo nguồn. */
+const FILES = { 'HUE-EX2.apk': 'App', 'HUE-EX2-cai-lan-dau-xe-1111.zip': 'Gói 1111', 'HUE-EX2-cai-lan-dau-xe-1114-1121.zip': 'Gói 1114, 1121' };
+const BOT = /bot|crawl|spider|slurp|headless|preview|externalhit|lighthouse|python|curl|wget|scan|monitor/i;
+
+/** Các tổng cần cộng thêm 1 cho một lượt mở trang hoặc một lần bấm tải; null nếu sai định dạng. Nơi ở do Cloudflare ước lượng, không lưu IP. */
+function tally(o, ua, cf) {
+  if (!o || typeof o !== 'object' || typeof o.tu !== 'string') return null;
+  const from = SOURCES.includes(o.tu) ? o.tu : 'khac';
+  if (o.tai !== undefined) return Object.hasOwn(FILES, o.tai) ? [['tai', `${FILES[o.tai]} · ${from}`]] : null;
+  const place = [cf?.city || cf?.region, cf?.country].filter(Boolean).join(', ').slice(0, 80) || 'Không rõ';
+  return [['nguon', from], ['noi', place], ['may', /Mobi|Android|iPhone|iPad/i.test(ua) ? 'Điện thoại, máy tính bảng' : 'Máy tính']];
+}
+
 async function visit(req, env) {
+  const ua = req.headers.get('user-agent') || '';
+  if (!ua || BOT.test(ua)) return new Response('ok');
   const { success } = await env.LIMIT.limit({ key: 'web' + (req.headers.get('cf-connecting-ip') || '?') });
   if (!success) return new Response('cham lai', { status: 429 });
   const raw = await req.text();
-  let from = null;
-  try { from = raw.length < 200 ? JSON.parse(raw).tu : null; } catch { /* trả 400 bên dưới */ }
-  if (typeof from !== 'string') return new Response('sai dinh dang', { status: 400 });
-  await env.DB.prepare('INSERT INTO visits (day, source, n) VALUES (?, ?, 1) ON CONFLICT (day, source) DO UPDATE SET n = n + 1')
-    .bind(day(), SOURCES.includes(from) ? from : 'khac').run();
+  let rows = null;
+  try { rows = raw.length < 200 ? tally(JSON.parse(raw), ua, req.cf) : null; } catch { /* trả 400 bên dưới */ }
+  if (!rows) return new Response('sai dinh dang', { status: 400 });
+  await env.DB.batch(rows.map(([kind, key]) => env.DB.prepare(
+    'INSERT INTO web (day, kind, key, n) VALUES (?, ?, ?, 1) ON CONFLICT (day, kind, key) DO UPDATE SET n = n + 1').bind(day(), kind, key)));
   return new Response('ok');
 }
 
@@ -70,8 +83,10 @@ const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
 async function page(env) {
   // shortcut: chỉ gộp 1000 báo cáo mới nhất, đủ cho vài chục xe; nhiều hơn thì gộp bằng SQL.
   const { results } = await env.DB.prepare('SELECT day, body FROM reports ORDER BY id DESC LIMIT 1000').all();
-  const { results: visits } = await env.DB.prepare('SELECT day, source, n FROM visits ORDER BY day DESC, n DESC LIMIT 200').all();
-  const total = await env.DB.prepare('SELECT COALESCE(SUM(n), 0) n FROM visits').first();
+  const { results: sums } = await env.DB.prepare('SELECT kind, key, SUM(n) n, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) week, SUM(CASE WHEN day = ? THEN n ELSE 0 END) today FROM web GROUP BY kind, key ORDER BY n DESC').bind(day(6), day()).all();
+  const { results: days } = await env.DB.prepare("SELECT day, SUM(CASE kind WHEN 'nguon' THEN n ELSE 0 END) views, SUM(CASE kind WHEN 'tai' THEN n ELSE 0 END) taps FROM web GROUP BY day ORDER BY day DESC LIMIT 60").all();
+  const total = sums.reduce((t, r) => t + (r.kind === 'nguon' ? r.n : 0), 0);
+  const part = (title, kind) => `<h2>${title}</h2>${table(['', 'Hôm nay', '7 ngày', 'Tất cả'], sums.filter(r => r.kind === kind).map(r => [r.key, r.today, r.week, r.n]))}`;
   const by = {}, crash = {}, cmds = {}, missing = {}, notes = [];
   for (const { day, body } of results) {
     const r = JSON.parse(body), who = `${r.v} · ${r.sw || '?'}${r.car ? '' : ' (không phải xe)'}`;
@@ -91,7 +106,9 @@ async function page(env) {
   const bad = c => c['khong-doi'] + c['tu-choi'];
   const html = `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HUE-EX2: báo lỗi và lượt mở web</title>
 <style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #8884;overflow-wrap:anywhere}pre{overflow:auto;background:#8882;padding:12px}</style>
-<h1>Lượt mở trang web: ${total.n}</h1>${table(['Ngày (UTC)', 'Nguồn', 'Lượt'], visits.map(r => [r.day, r.source, r.n]))}
+<h1>Lượt mở trang web: ${total}</h1><p>Ngày tính theo giờ UTC, đổi lúc 7 giờ sáng Việt Nam. Đã bỏ máy quét web. Nơi ở là ước lượng.</p>
+${part('Nguồn', 'nguon')}${part('Bấm tải trên web', 'tai')}${part('Nơi ở', 'noi')}${part('Loại máy', 'may')}
+<h2>Theo ngày</h2>${table(['Ngày', 'Lượt mở', 'Bấm tải'], days.map(r => [r.day, r.views, r.taps]))}
 <h1>Báo lỗi HUE-EX2</h1><p>${results.length} báo cáo gần nhất, tự xóa sau ${KEEP_DAYS} ngày.</p>
 <h2>Bản app và phần mềm xe</h2>${table(['Bản', 'Số báo cáo'], top(by))}
 <h2>Lỗi làm app dừng</h2>${Object.entries(crash).sort((a, b) => b[1].n - a[1].n).map(([t, c]) =>
