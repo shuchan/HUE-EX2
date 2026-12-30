@@ -94,6 +94,11 @@
   .calc dd{margin:0;color:var(--text);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
   .free{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;
     font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .clip{display:block;width:100%;max-width:380px;aspect-ratio:9/16;margin:0 auto;background:#0b0d10;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .contact{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+  .contact figure{width:240px;max-width:100%}
+  .contact figure img{background:#fff}
+  .contact div{flex:1 1 280px}
   footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
   @media(max-width:600px){.bar nav a:not(.toggle){display:none}}
 </style>
@@ -102,10 +107,12 @@
 <header><div class="wrap bar">
   <div class="logo">HUE<span>-</span>EX2</div>
   <nav>
+    <a href="#video">Video</a>
     <a href="#tinh-nang">Tính năng</a>
     <a href="#anh">Ảnh</a>
     <a href="#cai-dat">Cài đặt</a>
     <a href="#faq">Hỏi đáp</a>
+    <a href="#lien-he">Liên hệ</a>
     <a href="https://github.com/shuchan/HUE-EX2">GitHub</a>
     <button class="toggle" id="themeBtn" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
   </nav>
@@ -121,6 +128,12 @@
       <a class="btn ghost" href="#cai-dat">Hướng dẫn cài</a>
     </div>
     <p class="note">App không liên quan tới Geely hay nhà phân phối. Thử nghiệm trên Geely EX2 Max phần mềm 1114, 1121; xe đời khác có thể chưa tương thích (<a href="https://github.com/shuchan/HUE-EX2/issues">gửi lỗi cho tác giả</a> để cải tiến). App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. App miễn phí, công khai mã nguồn trên <a href="https://github.com/shuchan/HUE-EX2">GitHub</a>. Không thương mại hóa! <b>Nếu bạn phải trả tiền để có app, bạn đã bị lừa.</b></p>
+  </section>
+
+  <section id="video">
+    <h2>Video giới thiệu</h2>
+    <p class="sub">Hơn 2 phút, có giọng đọc và phụ đề. Giao diện thật của app; số liệu và một số cảnh là minh họa.</p>
+    <video class="clip" controls playsinline preload="none" poster="video/bia.jpg" src="video/gioi-thieu.mp4"></video>
   </section>
 
   <section id="tinh-nang">
@@ -177,7 +190,8 @@
       </ul></div>
       <div class="fcard"><h3>📱 Ứng dụng</h3><ul>
         <li>CarPlay, Android Auto: mở, khởi động lại khi đen màn; <strong>CarPlay không dây (thử nghiệm)</strong></li>
-        <li><strong>Tự mở app khi bật xe; chia đôi hai app, chỉnh tỉ lệ; lưu 3 cặp</strong></li>
+        <li>Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây</li>
+        <li><strong>Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe; chia đôi hai app, chỉnh tỉ lệ; lưu 3 cặp</strong></li>
         <li><strong>Cài app từ USB; Kho app</strong>: Vietmap Live, Google Maps, YouTube Music, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix, SmartTube… qua Aurora Store</li>
         <li>Mở, dừng, gỡ app; khóa màn hình cho trẻ em</li>
       </ul></div>
@@ -188,7 +202,7 @@
         <li><strong>Thanh trên và thanh dưới tự chọn icon</strong></li>
       </ul></div>
       <div class="fcard"><h3>⚙️ Cài đặt</h3><ul>
-        <li>Báo khi sạc đủ; tự cập nhật GitHub; tự bật Wi-Fi khi mở xe</li>
+        <li>Báo khi sạc đủ; tự cập nhật GitHub</li>
         <li><strong>Chế độ xưởng: ẩn app trước khi mang xe đi bảo dưỡng</strong></li>
         <li>Sao lưu, khôi phục qua USB; tìm chức năng bằng chữ không dấu</li>
         <li>Nhật ký để tìm lỗi, xem tín hiệu xe</li>
@@ -198,7 +212,7 @@
 
   <section id="anh">
     <h2>Ảnh giao diện</h2>
-    <p class="sub">Chụp trực tiếp trên xe, tối 29/12/2026, bằng bản thử của phiên bản sắp tới: vài mục mới (khởi động cùng xe, báo lỗi ẩn danh…) chưa có trong bản đang tải về. Bấm vào ảnh để xem lớn.</p>
+    <p class="sub">Chụp trực tiếp trên xe, tối 29/12/2026; bản đang tải về có thể khác vài chỗ. Bấm vào ảnh để xem lớn.</p>
     <div class="grid">
       <figure><img src="anh/trang-chu.png" alt="Trang chủ" loading="lazy"><figcaption><b>Trang chủ</b> — số, tốc độ, pin, quãng đường, phím tắt</figcaption></figure>
       <figure><img src="anh/che-do-lai.png" alt="Chế độ lái" loading="lazy"><figcaption><b>Chế độ lái và an toàn</b> — Eco/Comfort/Sport, AEB, AVAS</figcaption></figure>
@@ -217,7 +231,7 @@
       <figure><img src="anh/widget.png" alt="Widget" loading="lazy"><figcaption><b>Widget</b> — điều hòa, quạt, âm lượng, nhạc, số và tốc độ trên màn hình chính</figcaption></figure>
       <figure><img src="anh/thanh.png" alt="Thanh trên, thanh dưới" loading="lazy"><figcaption><b>Thanh trên, thanh dưới</b> — tự chọn icon</figcaption></figure>
       <figure><img src="anh/cai-dat.png" alt="Cài đặt" loading="lazy"><figcaption><b>Cài đặt</b> — chế độ xưởng, sao lưu và khôi phục</figcaption></figure>
-      <figure><img src="anh/cap-nhat.png" alt="Cập nhật" loading="lazy"><figcaption><b>Cập nhật</b> — tự cập nhật, khởi động cùng xe, tự bật Wi-Fi</figcaption></figure>
+      <figure><img src="anh/cap-nhat.png" alt="Cập nhật" loading="lazy"><figcaption><b>Cập nhật</b> — tự cập nhật, khởi động cùng xe</figcaption></figure>
       <figure><img src="anh/gioi-thieu.png" alt="Giới thiệu" loading="lazy"><figcaption><b>Giới thiệu</b> — danh sách tính năng, báo lỗi, liên hệ tác giả</figcaption></figure>
     </div>
   </section>
@@ -304,9 +318,24 @@
     <details open><summary>App có miễn phí không?</summary><div class="body">Có, hoàn toàn miễn phí và không quảng cáo. Viết cho xe của gia đình, chia sẻ để ai cần thì dùng, không thương mại hóa.</div></details>
     <details><summary>Cài trên điện thoại được không?</summary><div class="body">Không. App chỉ chạy trên đầu xe Geely EX2 (IHU629G, Android 9). Điện thoại không cài được.</div></details>
     <details><summary>Có ảnh hưởng bảo hành hay sửa phần mềm gốc không?</summary><div class="body">App không ghi vào phân vùng hệ thống (/system). Cài lần đầu cần bật ADB trên xe; CarPlay không dây, camera từng bên và ghi hình dùng quyền root qua ADB khi chạy. Chưa rõ hãng xử lý bảo hành thế nào, bạn tự cân nhắc. Gỡ app là xe trở lại như cũ; cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe.</div></details>
-    <details><summary>An toàn khi xe đang chạy thế nào?</summary><div class="body">Trừ điều hòa, sạc không dây và âm lượng, mọi lệnh điều khiển chỉ gửi khi xe ở số P và đứng yên. Cốp, kính và rời xe luôn hỏi xác nhận trên màn hình.</div></details>
+    <details><summary>An toàn khi xe đang chạy thế nào?</summary><div class="body">Trừ điều hòa, sạc không dây, âm lượng, kính, chế độ lái, phanh tái sinh và AEB, mọi lệnh điều khiển chỉ gửi khi xe ở số P và đứng yên. Mở cốp, rời xe và tắt AEB luôn hỏi xác nhận trên màn hình.</div></details>
     <details><summary>Làm sao cài đặt?</summary><div class="body">Xem <a href="#cai-dat">hướng dẫn cài</a> ngay trên trang này: Cách 1 cho xe đã mở ADB, Cách 2 dùng gói USB cho xe chưa mở ADB.</div></details>
-    <details><summary>Báo lỗi, góp ý ở đâu?</summary><div class="body">Mở trang <a href="https://github.com/shuchan/HUE-EX2/issues">GitHub Issues</a>, hoặc nhắn Zalo cho tác giả (mã QR trong app: Cài đặt › Giới thiệu › Liên hệ tác giả).</div></details>
+    <details><summary>Báo lỗi, góp ý ở đâu?</summary><div class="body">Mở trang <a href="https://github.com/shuchan/HUE-EX2/issues">GitHub Issues</a>, hoặc <a href="#lien-he">nhắn Zalo cho tác giả</a>.</div></details>
+  </section>
+
+  <section id="lien-he">
+    <h2>Liên hệ tác giả</h2>
+    <p class="sub">Báo lỗi, góp ý hoặc hỏi cách cài.</p>
+    <div class="contact">
+      <figure><img src="anh/zalo.png" alt="Mã QR Zalo của tác giả Thuat Ice Tea" loading="lazy"></figure>
+      <div>
+        <p>Mở Zalo, bấm nút quét QR rồi quét mã này để kết bạn. Đang xem bằng điện thoại thì bấm nút dưới đây.</p>
+        <div class="btns" style="justify-content:flex-start">
+          <a class="btn primary" href="https://zaloapp.com/qr/p/1mlc41jsxl5o7" target="_blank" rel="noopener">Nhắn Zalo</a>
+          <a class="btn ghost" href="https://github.com/shuchan/HUE-EX2/issues">Báo lỗi trên GitHub</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
