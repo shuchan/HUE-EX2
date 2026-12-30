@@ -343,7 +343,7 @@
   HUE-EX2 · App độc lập cho Geely EX2, không liên kết với Geely Auto ·
   <a href="https://github.com/shuchan/HUE-EX2">github.com/shuchan/HUE-EX2</a>
   <br>Dev: Thuat Ice Tea (Shuchan) - App viết tặng xe của vợ
-  <br>Trang này chỉ đếm số lượt mở và nguồn (ví dụ TikTok), không cookie, không lưu địa chỉ IP.
+  <span id="luot" hidden></span>
 </div></footer>
 
 <script>
@@ -371,9 +371,13 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
 
   // Đếm lượt mở trang: chỉ gửi tên nguồn, không cookie, máy chủ chỉ cộng vào tổng số của ngày.
-  if(location.hostname==='shuchan.github.io'&&navigator.sendBeacon){
+  if(location.hostname==='shuchan.github.io'&&window.fetch){
     var tu=(/[?&]tu=(\w+)/.exec(location.search)||[])[1]||(/(tiktok|facebook|zalo|youtube|google|github)\./.exec(document.referrer.split('/')[2]||'')||[])[1]||'';
-    navigator.sendBeacon('https://bao-loi.tranngocthuat-4691.workers.dev/web',JSON.stringify({tu:tu}));
+    fetch('https://bao-loi.tranngocthuat-4691.workers.dev/web',{method:'POST',body:JSON.stringify({tu:tu})})
+      .then(function(r){return r.ok?r.text():''}).then(function(n){
+        if(!/^\d+$/.test(n))return;
+        var e=document.getElementById('luot');e.innerHTML='<br>'+Number(n).toLocaleString('vi-VN')+' lượt truy cập';e.hidden=false;
+      }).catch(function(){});
   }
 </script>
 </body>
