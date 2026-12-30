@@ -157,12 +157,32 @@ public class Ex2Test {
         assertEquals(0, Recorder.files(dir).size());
         assertEquals(1, Recorder.files(keep).size());
     }
-    @Test public void swipeStopsAtTheEnds() {
-        assertEquals(1, Swipe.target(0, 3, -200, 800));
-        assertEquals(0, Swipe.target(0, 3, -50, 800));
-        assertEquals(0, Swipe.target(0, 3, 200, 800));
-        assertEquals(1, Swipe.target(2, 3, 200, 800));
-        assertEquals(2, Swipe.target(2, 3, -200, 800));
+    @Test public void swipeGoesAround() {
+        assertEquals(1, Swipe.step(-200, 3, 800));
+        assertEquals(-1, Swipe.step(200, 3, 800));
+        assertEquals(0, Swipe.step(-50, 3, 800));
+        assertEquals(0, Swipe.step(-200, 1, 800));
+        assertEquals(0, Swipe.around(2, 1, 3));
+        assertEquals(2, Swipe.around(0, -1, 3));
+        assertEquals(1, Swipe.around(0, -1, 2));
+    }
+
+    @Test public void homePagesNeverRepeatOrLeaveACardEmpty() {
+        java.util.List<java.util.List<String>> saved = new java.util.ArrayList<java.util.List<String>>();
+        for (String f : HomePages.FIRST) saved.add(Look.lines(f));
+        assertEquals(saved, HomePages.resolve(saved));
+        saved.set(0, java.util.Arrays.asList(HomePages.ALL));
+        saved.set(1, java.util.Arrays.asList("không có", HomePages.CAR));
+        java.util.List<java.util.List<String>> out = HomePages.resolve(saved);
+        java.util.Set<String> seen = new java.util.HashSet<String>();
+        int n = 0;
+        for (java.util.List<String> c : out) {
+            assertFalse(c.isEmpty());
+            seen.addAll(c);
+            n += c.size();
+        }
+        assertEquals(HomePages.ALL.length, n);
+        assertEquals(n, seen.size());
     }
 
     @Test public void lampsFollowTheKnob() {

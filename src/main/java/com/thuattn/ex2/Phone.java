@@ -94,12 +94,18 @@ final class Phone {
         return c.getPackageManager().resolveActivity(i, 0) == null ? null : i;
     }
 
+    /** Dừng app chiếu, đóng cả màn hình cũ: màn hình đó đã giao khung hình cho tiến trình vừa bị dừng nên sẽ đen mãi. null nếu xong. */
+    static String stop(Context c, String pkg) {
+        for (Tasks.Task t : Tasks.list(c)) if (pkg.equals(screen(t))) Tasks.remove(t.id);
+        return Apps.stop(c, pkg);
+    }
+
     /**
      * Dừng hẳn app chiếu rồi mở lại, như rút cáp cắm lại. Cần chữ ký platform (FORCE_STOP_PACKAGES).
      * reverse: đang ở số R thì chỉ dừng, không mở đè lên camera lùi. Chạy trên luồng nền.
      */
     static String restart(Context c, String pkg, boolean reverse) {
-        String error = Apps.stop(c, pkg);
+        String error = stop(c, pkg);
         if (error != null) return "Không dừng được " + name(pkg) + ": " + error;
         if (reverse) return "Đã dừng " + name(pkg) + ", chưa mở lại vì đang ở số R";
         try {

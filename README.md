@@ -1,4 +1,4 @@
-# HUE-EX2 0.25.1
+# HUE-EX2 0.25.2
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -39,7 +39,8 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Khi chạy, thẻ hình xe tự đổi thành **Chuyến đi này**: quãng đường, thời gian, phần trăm pin đã dùng; về P là hình xe trở lại
 - Vuốt thẻ hình xe sang trái hai lần để xem camera quanh xe, chạm một ô để phóng to
 - Vuốt thẻ Chế độ lái sang trái để chỉnh điều hòa, vuốt tiếp để chỉnh đèn viền và độ sáng
-- 9 phím tắt tự chọn, thêm được cả app trên xe
+- 9 phím tắt tự chọn, thêm được cả app trên xe; vuốt sang trang thứ hai để có thêm 9 phím
+- Bốn ô đều vuốt vòng tròn, trái hay phải đều được. Chọn trang cho từng ô ở Màn hình › Giao diện, có thêm Kính và cốp, Ứng dụng, Đồng hồ
 
 ### Chế độ lái và an toàn
 ![Chế độ lái và an toàn](anh/che-do-lai.png)
@@ -118,7 +119,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe là tự bật Bluetooth và nối theo cách bạn chọn: Wi-Fi (nhà hoặc điện thoại phát), hoặc Hotspot và Bluetooth cho CarPlay không dây
 - Mở CarPlay không được thì tự khởi động lại CarPlay rồi nối lại
-- **Tự mở app khi bật xe: HUE-EX2, 2 app cạnh nhau hoặc app khác; chọn riêng mạng tự mở: Wi-Fi hoặc Hotspot**
+- **Tự mở app khi bật xe: HUE-EX2, 2 app cạnh nhau hoặc app khác; chọn riêng mạng tự mở: Wi-Fi hoặc CarPlay không dây**
 - **Hai app cạnh nhau, chỉnh tỉ lệ**
 - **Lưu 3 cặp app để mở nhanh**
 - **Cài app từ file APK trên USB**

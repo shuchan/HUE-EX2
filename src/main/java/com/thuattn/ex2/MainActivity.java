@@ -36,6 +36,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -427,7 +428,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
+    private static final String NEWS = "Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -478,18 +479,30 @@ public final class MainActivity extends Activity {
         // Trước lampPage: nút đèn viền ở đó bấm hộ nút trong thẻ này.
         View driving = to(driveCard(), DRIVE);
         driving.setBackground(null);
-        LinearLayout third = panel();
-        third.setPadding(0, 0, 0, 0);
-        swipe(third, modes, airPage(), lampPage());
-
-        LinearLayout first = panel();
-        first.setPadding(0, 0, 0, 0);
-        swipe(first, driving, musicCard());
-
         car.setBackground(null);
-        LinearLayout second = panel();
-        second.setPadding(0, 0, 0, 0);
-        carSwipe = swipe(second, car, tripCard(), cameras = cameraCard());
+        // Dựng đủ mọi trang, kể cả trang chưa chọn: giọng nói vẫn gọi được nút trong đó.
+        Map<String, View> pages = new LinkedHashMap<String, View>();
+        pages.put(HomePages.DRIVE, driving);
+        pages.put(HomePages.MUSIC, musicCard());
+        pages.put(HomePages.CAR, car);
+        pages.put(HomePages.TRIP, trips = tripCard());
+        pages.put(HomePages.CAMERA, cameras = cameraCard());
+        pages.put(HomePages.MODES, modes);
+        pages.put(HomePages.AIR, airPage());
+        pages.put(HomePages.LAMP, lampPage());
+        pages.put(HomePages.GLASS, glassPage());
+        pages.put(HomePages.CLOCK, clockPage());
+        shortcutPages(pages);
+        LinearLayout[] cells = new LinearLayout[HomePages.CARDS.length];
+        List<List<String>> chosen = homePages();
+        for (int i = 0; i < cells.length; i++) {
+            cells[i] = panel();
+            cells[i].setPadding(0, 0, 0, 0);
+            View[] in = new View[chosen.get(i).size()];
+            for (int k = 0; k < in.length; k++) in[k] = pages.remove(chosen.get(i).get(k));
+            swipe(cells[i], in);
+        }
+        for (View v : pages.values()) spare.addView(v);
 
         grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override public void onLayoutChange(final View v, int l, int t, int r, int b, int l0, int t0, int r0, int b0) {
@@ -500,7 +513,7 @@ public final class MainActivity extends Activity {
             }
         });
         // Bốn thẻ bằng nhau.
-        View[][] cards = {{first, third}, {second, shortcutCard()}};
+        View[][] cards = {{cells[0], cells[2]}, {cells[1], cells[3]}};
         for (View[] c : cards) {
             LinearLayout side = column();
             side.addView(c[0], fillDown());
@@ -518,7 +531,7 @@ public final class MainActivity extends Activity {
             @Override public void page(int n) {
                 for (int i = 0; i < dots.getChildCount(); i++) dots.getChildAt(i).setAlpha(i == n ? 1f : 0.3f);
                 if (pages[n] == cameras) camerasOn();
-                else if (pages[pages.length - 1] == cameras) camerasOff();
+                else if (Arrays.asList(pages).contains(cameras)) camerasOff();
             }
         });
         for (int i = 0; i < pages.length; i++) {
@@ -538,7 +551,100 @@ public final class MainActivity extends Activity {
         return s;
     }
 
-    private Swipe carSwipe;
+    private List<List<String>> homePages() {
+        List<List<String>> saved = new ArrayList<List<String>>();
+        for (int i = 0; i < HomePages.CARDS.length; i++) saved.add(look.slots(HOME_CARD + i, HomePages.FIRST[i]));
+        return HomePages.resolve(saved);
+    }
+
+    /** Chọn và xếp các trang của một ô. Trang đang ở ô khác thì chuyển sang ô này. */
+    private void editCard(final int card) {
+        final List<List<String>> all = homePages();
+        Map<String, String> pool = new LinkedHashMap<String, String>();
+        List<String> order = Look.lines(HomePages.FITS[card]);
+        int fits = order.size();
+        for (String s : HomePages.ALL) if (!order.contains(s)) order.add(s);
+        for (int n = 0; n < order.size(); n++) {
+            String s = order.get(n);
+            String name = Lang.t(s);
+            boolean only = false;
+            if (!all.get(card).contains(s)) {
+                if (n < fits) name += " (" + Lang.t("gợi ý") + ")";
+                for (int i = 0; i < all.size(); i++) {
+                    if (!all.get(i).contains(s)) continue;
+                    name += " · " + Lang.t(HomePages.CARDS[i]);
+                    // Trang duy nhất của ô khác thì để yên, không thì ô đó trống.
+                    only = all.get(i).size() == 1;
+                }
+            }
+            if (!only) pool.put(s, name);
+        }
+        edit(HomePages.CARDS[card], new ArrayList<String>(all.get(card)), pool, HomePages.ALL.length, HomePages.FIRST[card], true, new Saver() {
+            @Override public void save(List<String> now) {
+                for (int i = 0; i < all.size(); i++) {
+                    List<String> v = new ArrayList<String>(i == card ? now : all.get(i));
+                    if (i != card) v.removeAll(now);
+                    look.slots(HOME_CARD + i, v);
+                }
+            }
+            @Override public void done() { rebuild(); }
+        });
+    }
+
+    private static final String HOME_CARD = "trang-o-";
+    private View trips;
+    private TextView glassText, weather;
+
+    private View glassPage() {
+        LinearLayout c = column();
+        c.setPadding(dp(15), dp(8), dp(15), 0);
+        c.addView(heading("Kính và cốp", "window_up"), new LinearLayout.LayoutParams(-1, dp(40)));
+        glassText = text(Snapshot.NONE, 26, Ui.TEXT, true);
+        glassText.setGravity(Gravity.CENTER);
+        c.addView(glassText, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout glass = new LinearLayout(this);
+        fit(tile(copy(glass, "Đóng hết kính", closeAll), "window_up"));
+        String[] names = {"Hé kính", "Mở hết kính"};
+        int[] to = {10, 100};
+        for (int i = 0; i < to.length; i++) {
+            final int v = to[i];
+            Button b = tile(control(glass, names[i]), "window");
+            fit(b);
+            paint(b, false, true);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View x) { send(Commands.Kind.WINDOWS, v); }
+            });
+        }
+        c.addView(glass, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout lids = new LinearLayout(this);
+        fit(copy(lids, "Mở cốp trước", hood));
+        fit(copy(lids, "Mở cốp sau", trunk));
+        c.addView(lids, new LinearLayout.LayoutParams(-1, 0, 1));
+        return c;
+    }
+
+    private View clockPage() {
+        LinearLayout c = column();
+        c.setGravity(Gravity.CENTER);
+        String[] formats = {"HH:mm", "dd/MM/yyyy"};
+        int[] sizes = {130, 32};
+        for (int i = 0; i < formats.length; i++) {
+            android.widget.TextClock t = new android.widget.TextClock(this);
+            t.setFormat12Hour(formats[i]);
+            t.setFormat24Hour(formats[i]);
+            t.setTypeface(text("", 20, Ui.TEXT, true).getTypeface());
+            t.setTextSize(sizes[i]);
+            t.setIncludeFontPadding(false);
+            t.setTextColor(i == 0 ? Ui.TEXT : Ui.MUTED);
+            c.addView(t, new LinearLayout.LayoutParams(-2, -2));
+        }
+        weather = text("", 32, Ui.TEXT, true);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.topMargin = dp(20);
+        c.addView(weather, p);
+        return c;
+    }
+
     private FrameLayout cameras;
     private TextView cameraNote;
     private Trip trip;
@@ -609,13 +715,17 @@ public final class MainActivity extends Activity {
         if (cam.inside()) cam.hide();
     }
 
-    /** Về P hoặc N thì thẻ quay lại hình xe, vào D thì sang chuyến đi (trừ khi đang xem camera); sau đó vẫn vuốt được. */
+    /** Về P hoặc N thì ô có chuyến đi hoặc camera quay lại trang đầu, vào D thì sang chuyến đi (trừ khi đang xem camera); sau đó vẫn vuốt được. */
     private void carBack() {
         String g = last.gear();
         if (Snapshot.NONE.equals(g)) return;
         if (g.equals(geared)) return;
-        if (g.equals("P") || g.equals("N")) carSwipe.open(0);
-        else if (g.equals("D") && carSwipe.page() == 0) carSwipe.open(1);
+        for (View v : new View[]{trips, cameras}) {
+            if (!(v.getParent() instanceof Swipe)) continue;
+            Swipe s = (Swipe) v.getParent();
+            if (g.equals("P") || g.equals("N")) s.open(0);
+            else if (g.equals("D") && v == trips && s.page() == 0) s.open(s.indexOfChild(v));
+        }
         geared = g;
     }
 
@@ -989,6 +1099,7 @@ public final class MainActivity extends Activity {
 
     private static final String HOME_SLOTS = "phim-tat";
     private static final String HOME_FIRST = "Mở CarPlay\nCarPlay không dây\nKhởi động lại CarPlay\nDừng app ngầm\nMở 2 app\nSấy kính trước\nAuto Hold\nSạc không dây\nTắt màn hình\nKhóa trẻ em\nXem ghi hình";
+    private static final String HOME_SECOND = "Xem ghi hình\nSạc không dây\nA/C\nMát dịu\nLàm nóng nhanh\nNghỉ trưa\nKhóa trẻ em\nCamera 360\nRời xe";
     private static final int HOME_MAX = 9;
 
     private Map<String, Act> acts() {
@@ -1044,9 +1155,9 @@ public final class MainActivity extends Activity {
     }
 
     /** Bỏ qua nút của bản cũ không còn nữa (hạ, đóng kính, cốp) để không có ô trống. */
-    private List<String> homeSlots(Map<String, Act> acts) {
+    private List<String> homeSlots(String key, String first, Map<String, Act> acts) {
         List<String> out = new ArrayList<String>();
-        for (String id : look.slots(HOME_SLOTS, HOME_FIRST)) if (acts.containsKey(id) || id.startsWith(QuickBar.APP)) out.add(id);
+        for (String id : look.slots(key, first)) if (acts.containsKey(id) || id.startsWith(QuickBar.APP)) out.add(id);
         return out;
     }
 
@@ -1152,13 +1263,31 @@ public final class MainActivity extends Activity {
             });
     }
 
-    private View shortcutCard() {
-        LinearLayout c = panel();
-        c.setPadding(dp(15), dp(12), dp(15), dp(12));
+    private void shortcutPages(Map<String, View> pages) {
+        Map<String, Act> acts = shortcuts = acts();
+        appsNow = launchable();
+        StringBuilder apps = new StringBuilder();
+        for (String p : appsNow.subList(0, Math.min(HOME_MAX, appsNow.size()))) apps.append(QuickBar.APP).append(p).append("\n");
+        String[] names = {HomePages.KEYS, HomePages.KEYS2, HomePages.APPS};
+        String[] keys = {HOME_SLOTS, HOME_SLOTS + "-2", HOME_SLOTS + "-app"};
+        String[] first = {HOME_FIRST, HOME_SECOND, apps.toString()};
+        List<String> used = new ArrayList<String>();
+        for (int i = 0; i < names.length; i++) {
+            List<String> ids = homeSlots(keys[i], first[i], acts);
+            used.addAll(ids.subList(0, Math.min(ids.size(), HOME_MAX)));
+            pages.put(names[i], shortcutCard(names[i], i == 2 ? "pair" : "car", keys[i], first[i], acts));
+        }
+        // Phím tắt chưa chọn không hiện, nhưng giọng nói vẫn gọi được.
+        spare = new LinearLayout(this);
+        for (String id : acts.keySet()) if (!used.contains(id)) shortcut(spare, id, acts);
+    }
+
+    private View shortcutCard(final String title, String icon, final String key, final String first, final Map<String, Act> acts) {
+        LinearLayout c = column();
+        c.setPadding(dp(15), dp(12), dp(15), 0);
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(heading("Phím tắt", "car"), new LinearLayout.LayoutParams(0, -2, 1));
-        final Map<String, Act> acts = shortcuts = acts();
+        head.addView(heading(title, icon), new LinearLayout.LayoutParams(0, -2, 1));
         Button edit = button("Sửa");
         edit.setTextSize(18);
         paint(edit, false, true);
@@ -1166,20 +1295,16 @@ public final class MainActivity extends Activity {
             @Override public void onClick(View v) {
                 Map<String, String> pool = new LinkedHashMap<String, String>();
                 for (String k : acts.keySet()) pool.put(k, k);
-                edit("Phím tắt Trang chủ", homeSlots(acts), pool, HOME_MAX, HOME_FIRST, new Saver() {
-                    @Override public void save(List<String> now) { look.slots(HOME_SLOTS, now); }
+                edit(title, homeSlots(key, first, acts), pool, HOME_MAX, first, false, new Saver() {
+                    @Override public void save(List<String> now) { look.slots(key, now); }
                     @Override public void done() { rebuild(); }
                 });
             }
         });
         head.addView(edit, new LinearLayout.LayoutParams(-2, dp(44)));
         c.addView(head);
-        List<String> ids = homeSlots(acts);
-        appsNow = launchable();
+        List<String> ids = homeSlots(key, first, acts);
         c.addView(shortcutPage(ids.subList(0, Math.min(ids.size(), HOME_MAX)), acts), new LinearLayout.LayoutParams(-1, 0, 1));
-        // Phím tắt chưa chọn không hiện, nhưng giọng nói vẫn gọi được.
-        spare = new LinearLayout(this);
-        for (String id : acts.keySet()) if (!ids.contains(id)) shortcut(spare, id, acts);
         return c;
     }
 
@@ -1303,8 +1428,8 @@ public final class MainActivity extends Activity {
         return s != null ? s : id.startsWith(QuickBar.APP) ? "App " + appName(id.substring(QuickBar.APP.length())) : id;
     }
 
-    /** Sửa một danh sách icon: đổi chỗ, xóa, thêm. pool: mã và tên các nút có sẵn; app đã cài thêm được. */
-    private void edit(String title, final List<String> now, final Map<String, String> pool, final int max, final String first, final Saver saver) {
+    /** Sửa một danh sách icon, hoặc trang của một ô khi pages: đổi chỗ, xóa, thêm. pool: mã và tên các nút có sẵn; app đã cài thêm được. */
+    private void edit(String title, final List<String> now, final Map<String, String> pool, final int max, final String first, final boolean pages, final Saver saver) {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout c = panel();
@@ -1319,14 +1444,14 @@ public final class MainActivity extends Activity {
                     final int n = i;
                     LinearLayout line = new LinearLayout(MainActivity.this);
                     line.setGravity(Gravity.CENTER_VERTICAL);
-                    line.addView(text((i + 1) + ".  " + slotName(now.get(i), pool), 24, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 3));
+                    line.addView(text((i + 1) + ".  " + (pages ? Lang.t(now.get(i)) : slotName(now.get(i), pool)), 24, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 3));
                     change(line, "Lên", i > 0, new Runnable() {
                         @Override public void run() { Collections.swap(now, n, n - 1); }
                     }, saver, now, fill);
                     change(line, "Xuống", i < now.size() - 1, new Runnable() {
                         @Override public void run() { Collections.swap(now, n, n + 1); }
                     }, saver, now, fill);
-                    change(line, "Xóa", true, new Runnable() {
+                    change(line, "Xóa", !pages || now.size() > 1, new Runnable() {
                         @Override public void run() { now.remove(n); }
                     }, saver, now, fill);
                     list.addView(line);
@@ -1343,7 +1468,7 @@ public final class MainActivity extends Activity {
         add.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (now.size() >= max) dialog("Đã đủ " + max + " nút", "Xóa bớt một nút rồi thêm.", null, null);
-                else addSlot(now, pool, saver, fill[0]);
+                else addSlot(now, pool, pages, saver, fill[0]);
             }
         });
         change(keys, "Về mặc định", true, new Runnable() {
@@ -1379,19 +1504,19 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void addSlot(final List<String> now, Map<String, String> pool, final Saver saver, final Runnable fill) {
+    private void addSlot(final List<String> now, Map<String, String> pool, boolean pages, final Saver saver, final Runnable fill) {
         final PackageManager pm = getPackageManager();
         List<ResolveInfo> apps = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
         Collections.sort(apps, new ResolveInfo.DisplayNameComparator(pm));
         Map<String, String> all = new LinkedHashMap<String, String>(pool);
-        for (ResolveInfo a : apps) {
+        if (!pages) for (ResolveInfo a : apps) {
             if (!a.activityInfo.packageName.equals(getPackageName())) all.put(QuickBar.APP + a.activityInfo.packageName, "App " + a.loadLabel(pm));
         }
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout c = panel();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
-        c.addView(text("Thêm nút", 32, Ui.TEXT, true));
+        c.addView(text(pages ? "Thêm trang" : "Thêm nút", 32, Ui.TEXT, true));
         LinearLayout list = column();
         LinearLayout line = null;
         int n = 0;
@@ -1878,6 +2003,10 @@ public final class MainActivity extends Activity {
             .action("Hình nền", "Chép ảnh JPG hoặc PNG vào USB hoặc thư mục Download của xe rồi bấm Tìm.", label("Tìm"), new Runnable() {
                 @Override public void run() { findWallpapers(); }
             })
+            .action(HomePages.CARDS[0], CARD_PAGES, label("Sửa"), cardEditor(0))
+            .action(HomePages.CARDS[1], CARD_PAGES, label("Sửa"), cardEditor(1))
+            .action(HomePages.CARDS[2], CARD_PAGES, label("Sửa"), cardEditor(2))
+            .action(HomePages.CARDS[3], CARD_PAGES, label("Sửa"), cardEditor(3))
             .action("DPI", "Cỡ chữ và nút của mọi app khác: số nhỏ thì hiện được nhiều hơn, số lớn thì to hơn. Không làm app nhanh hơn. Gốc của xe là 160.", new FormPage.Label() {
                 @Override public String get() { return String.valueOf(Dpi.now(MainActivity.this)); }
             }, new Runnable() {
@@ -1889,6 +2018,14 @@ public final class MainActivity extends Activity {
             .action("Khóa màn hình cho trẻ em", "Chặn chạm nhưng hình vẫn hiện, kể cả camera lùi. Giữ 3 giây để mở.", label("Khóa"), new Runnable() {
                 @Override public void run() { lockScreen(); }
             }).view;
+    }
+
+    private static final String CARD_PAGES = "Trang chủ: chọn và xếp các trang vuốt được trong ô này. Trang đầu hiện sẵn.";
+
+    private Runnable cardEditor(final int card) {
+        return new Runnable() {
+            @Override public void run() { editCard(card); }
+        };
     }
 
     private View lightPage() {
@@ -2098,7 +2235,7 @@ public final class MainActivity extends Activity {
             @Override public void run() {
                 Map<String, String> pool = new LinkedHashMap<String, String>();
                 for (QuickBar.Item i : QuickBar.Item.values()) pool.put(i.name(), i.label);
-                edit(title, look.icons(which), pool, QuickBar.MAX, QuickBar.DEFAULTS[which], new Saver() {
+                edit(title, look.icons(which), pool, QuickBar.MAX, QuickBar.DEFAULTS[which], false, new Saver() {
                     @Override public void save(List<String> now) {
                         look.icons(which, now);
                         BackgroundService.sync(MainActivity.this, memory);
@@ -2589,8 +2726,8 @@ public final class MainActivity extends Activity {
             }, new Runnable() {
                 @Override public void run() { chooseStart(); }
             }).only(withCar)
-            .action("Tự mở mạng khi bật xe", "Chọn một trong hai, Bluetooth thì luôn tự bật. Hotspot là để nối CarPlay không dây, giống nút CarPlay không dây. Đổi là chuyển mạng ngay.", new Pick("Tự mở mạng khi bật xe") {
-                @Override String[] names() { return new String[]{"Wi-Fi", "Hotspot"}; }
+            .action("Tự mở mạng khi bật xe", "Chọn một trong hai, Bluetooth thì luôn tự bật. CarPlay: phát Hotspot và nối CarPlay không dây với iPhone ngay khi bật xe, rớt thì tự nối lại. Đổi là chuyển ngay.", new Pick("Tự mở mạng khi bật xe") {
+                @Override String[] names() { return new String[]{"Wi-Fi", "CarPlay"}; }
                 @Override int now() { return memory.wireless() ? 1 : 0; }
                 @Override void take(int v) {
                     if (v == now()) return;
@@ -3121,11 +3258,12 @@ public final class MainActivity extends Activity {
         dialog("Khởi động lại " + n + "?", n + " sẽ tắt vài giây, nhạc và chỉ đường trên điện thoại tạm ngắt rồi nối lại.", "Khởi động lại", new Runnable() {
             @Override public void run() {
                 final boolean reverse = last != null && "R".equals(last.gear());
+                final long tapped = android.os.SystemClock.elapsedRealtime();
                 apart("KHỞI ĐỘNG LẠI " + n, "Đang khởi động lại " + n, new Job() {
                     @Override public String run() {
-                        String told = Phone.restart(getApplicationContext(), pkg, reverse);
                         // App gốc dừng là quên cờ không dây.
-                        return Phone.CARPLAY.equals(pkg) && memory.wireless() && !reverse ? BackgroundService.keepCalling(getApplicationContext(), WirelessCarPlay.connect(getApplicationContext())) : told;
+                        return Phone.CARPLAY.equals(pkg) && memory.wireless() && !reverse
+                            ? BackgroundService.keepCalling(getApplicationContext(), WirelessCarPlay.restart(getApplicationContext(), tapped)) : Phone.restart(getApplicationContext(), pkg, reverse);
                     }
                 });
             }
@@ -3499,7 +3637,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 57;
+    static final int VERSION = 58;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -4263,6 +4401,8 @@ public final class MainActivity extends Activity {
             ((GradientDrawable) values[3].getBackground()).setColor(fill);
             values[3].setTextColor(fill == Ui.ACCENT ? Ui.ON : Color.WHITE);
         }
+        set(glassText, s.windows() + "\n" + s.trunks());
+        set(weather, s.outside() + "  ·  " + s.soc());
         if (values[0] != null) values[0].setTextColor(Ui.soc(s.socValue()));
         refreshControls();
         if (soundChanged) {
