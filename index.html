@@ -270,8 +270,8 @@
       <ol>
         <li>Tải gói đúng phiên bản phần mềm của xe:
           <ul>
-            <li>Xe 1111: <a href="https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1111.zip">tải gói 1111</a></li>
-            <li>Xe 1114, 1121: <a href="https://github.com/shuchan/HUE-EX2/raw/main/mo-khoa-adb/HUE-EX2-cai-lan-dau-xe-1114-1121.zip">tải gói 1114, 1121</a></li>
+            <li>Xe 1111: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip">tải gói 1111</a></li>
+            <li>Xe 1114, 1121: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114-1121.zip">tải gói 1114, 1121</a></li>
           </ul></li>
         <li>Giải nén, chép <b>nguyên thư mục</b> <code>3C6025_…</code> vào gốc USB định dạng <b>FAT32</b>. Giữ nguyên file <code>update.zip</code> bên trong, không giải nén.</li>
         <li>Cắm USB vào xe, chờ xe nhận. <b>Tắt Bluetooth</b>.</li>
@@ -343,6 +343,7 @@
   HUE-EX2 · App độc lập cho Geely EX2, không liên kết với Geely Auto ·
   <a href="https://github.com/shuchan/HUE-EX2">github.com/shuchan/HUE-EX2</a>
   <br>Dev: Thuat Ice Tea (Shuchan) - App viết tặng xe của vợ
+  <br>Trang này chỉ đếm số lượt mở và nguồn (ví dụ TikTok), không cookie, không lưu địa chỉ IP.
 </div></footer>
 
 <script>
@@ -368,6 +369,12 @@
   for(var i=0;i<imgs.length;i++){imgs[i].onclick=(function(im){return function(){li.src=im.src;lb.classList.add('on')}})(imgs[i])}
   lb.onclick=function(){lb.classList.remove('on')};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+
+  // Đếm lượt mở trang: chỉ gửi tên nguồn, không cookie, máy chủ chỉ cộng vào tổng số của ngày.
+  if(location.hostname==='shuchan.github.io'&&navigator.sendBeacon){
+    var tu=(/[?&]tu=(\w+)/.exec(location.search)||[])[1]||(/(tiktok|facebook|zalo|youtube|google|github)\./.exec(document.referrer.split('/')[2]||'')||[])[1]||'';
+    navigator.sendBeacon('https://bao-loi.tranngocthuat-4691.workers.dev/web',JSON.stringify({tu:tu}));
+  }
 </script>
 </body>
 </html>
