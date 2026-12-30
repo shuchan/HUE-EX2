@@ -369,10 +369,13 @@
   lb.onclick=function(){lb.classList.remove('on')};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
 
-  // Đếm lượt mở trang: chỉ gửi tên nguồn, không cookie, máy chủ chỉ cộng vào tổng số của ngày.
-  if(location.hostname==='shuchan.github.io'&&navigator.sendBeacon){
+  // Đếm lượt mở trang và lượt bấm tải: không cookie, máy chủ chỉ cộng vào tổng số của ngày.
+  if(location.hostname==='shuchan.github.io'&&navigator.sendBeacon&&!navigator.webdriver){
     var tu=(/[?&]tu=(\w+)/.exec(location.search)||[])[1]||(/(tiktok|facebook|zalo|youtube|google|github)\./.exec(document.referrer.split('/')[2]||'')||[])[1]||'';
-    navigator.sendBeacon('https://bao-loi.tranngocthuat-4691.workers.dev/web',JSON.stringify({tu:tu}));
+    var dem=function(o){navigator.sendBeacon('https://bao-loi.tranngocthuat-4691.workers.dev/web',JSON.stringify(o))};
+    dem({tu:tu});
+    var tai=document.querySelectorAll('a[href*="/releases/latest/download/"]');
+    for(var k=0;k<tai.length;k++)tai[k].addEventListener('click',function(){dem({tu:tu,tai:this.href.split('/').pop()})});
   }
 </script>
 </body>
