@@ -76,6 +76,7 @@
   .guide .body b,.calc b{color:var(--text)}
   .guide ol,.guide ul{margin:0;padding-left:22px}
   .guide li{margin-bottom:8px}
+  .guide figure.step{max-width:624px;margin:10px 0 14px}
   .guide h4{margin:16px 0 8px;color:var(--text);font-size:15px}
   .guide h4:first-child{margin-top:0}
   #tim-ip{scroll-margin-top:76px}
@@ -249,6 +250,13 @@
     <p class="sub">Chỉ dành cho màn hình <b>IHU629G</b> chạy Flyme Auto. Xem phiên bản ở Cài đặt xe › Xe của tôi, mục cuối. Chỉ làm khi xe đỗ, ở số P. Đây là cách của cộng đồng, không phải của Geely; bạn tự chịu trách nhiệm.</p>
 
     <details class="guide" open><summary>Cách 1: xe chưa mở khóa ADB (dùng USB)</summary><div class="body">
+      <h4>Chuẩn bị USB</h4>
+      <p>USB phải ở định dạng <b>FAT32</b>. Định dạng lại sẽ xóa hết dữ liệu trong USB.</p>
+      <ul>
+        <li>USB <b>từ 32 GB trở xuống</b>: định dạng trực tiếp bằng Windows (bấm chuột phải vào USB, chọn Format, chọn FAT32).</li>
+        <li>USB <b>lớn hơn 32 GB</b>: dùng chương trình <a href="https://ridgecrop.co.uk/index.htm?guiformat.htm">fat32format (bản GUI)</a>.</li>
+      </ul>
+      <h4>Tải gói và cài</h4>
       <ol>
         <li><span>Tải gói đúng phiên bản phần mềm của xe:</span>
           <ul>
@@ -258,9 +266,11 @@
             <li>Xe 1136: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1136.zip">tải gói 1136</a></li>
             <li>Xe 1141: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1141.zip">tải gói 1141</a></li>
           </ul></li>
-        <li>Giải nén, chép <b>nguyên thư mục</b> <code>3C6025_…</code> vào gốc USB định dạng <b>FAT32</b>. Giữ nguyên file <code>update.zip</code> bên trong, không giải nén.</li>
+        <li><span>Giải nén gói vừa tải, chép <b>nguyên thư mục</b> <code>3C6025_…</code> vào gốc USB. Giữ nguyên file <code>update.zip</code> bên trong, không giải nén.</span>
+          <figure class="step"><img src="anh/cai-usb-thu-muc.png" alt="USB có thư mục 3C6025, bên trong là thư mục OS chứa file update" loading="lazy"><figcaption>Đúng là như thế này: USB › thư mục 3C6025_… › OS › update</figcaption></figure></li>
         <li>Cắm USB vào xe, chờ xe nhận. <b>Tắt Bluetooth</b>.</li>
-        <li>Mở Điện thoại, nhập mã <b>Engineering Mode</b> (<a href="#ma-menu">tính mã</a>). Bấm mục <b>tô màu xanh lá</b> để cài.</li>
+        <li><span>Mở app Điện thoại trên xe, nhập mã <b>Engineering Mode</b> (<a href="#ma-menu">tính mã</a>). Bấm mục <b>U盘升级</b> (khung xanh lá trong ảnh) để cài. Đừng bấm các mục khác.</span>
+          <figure class="step"><img src="anh/cai-usb-menu.png" alt="Menu Engineering Mode, mục U盘升级 ở hàng thứ tư bên phải" loading="lazy"><figcaption>Khung xanh lá: cài gói từ USB. Khung xanh dương: Wi-Fi</figcaption></figure></li>
         <li>Gần cuối, màn hình báo <b>"Installation aborted"</b>. Đây là chuyện bình thường. Bấm giữ nút <b>bài trước</b> trên vô lăng tới khi xe khởi động lại.</li>
         <li>Chờ 1 tới 2 phút, HUE-EX2 hiện trong danh sách app. ADB cũng đã mở sẵn.</li>
       </ol>
@@ -305,7 +315,7 @@
 
     <details class="guide" id="tim-ip"><summary>Tìm IP của xe, bật lại ADB khi mất kết nối</summary><div class="body">
       <ol>
-        <li>Nhập mã <b>Engineering Mode</b>, bấm mục <b>tô màu xanh dương</b> để vào Wi-Fi và kết nối.</li>
+        <li>Nhập mã <b>Engineering Mode</b>, bấm mục <b>无线网络</b> (Wi-Fi, ở góc dưới bên phải) rồi kết nối.</li>
         <li>Ghi lại địa chỉ IP ở cột bên trái.</li>
         <li>Bấm Home, mở Điện thoại, nhập mã <b>Dialer Mode</b>, bấm nút <b>ADB</b> một lần.</li>
       </ol>
