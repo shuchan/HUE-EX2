@@ -769,13 +769,18 @@ public final class BackgroundService extends Service {
     };
 
     private String wirelessTold = "";
+    private boolean wirelessLive;
 
     /** Khi CarPlay không dây đang bật: nối ngay lúc bật xe, gọi tiếp trong 10 phút, nối xong thì canh, rớt là nối lại. Hết giờ thì Hotspot tự tắt, xe về Wi-Fi. */
     private final Runnable wireless = new Runnable() {
         @Override public void run() {
             if (!memory.wireless() || WirelessCarPlay.yielded() || powerOff) return;
             // Đang chạy rồi, kể cả qua cáp: gửi lại cờ hay phát Hotspot có thể làm nó ngắt.
-            String told = Phone.look(BackgroundService.this).connected ? WirelessCarPlay.READY : WirelessCarPlay.connect(BackgroundService.this);
+            Phone.State phone = Phone.look(BackgroundService.this);
+            boolean live = WirelessCarPlay.running();
+            if (wirelessLive != live) bootLog(BackgroundService.this, live ? "CarPlay: đang chạy" : "CarPlay: RỚT, Hotspot " + (WirelessCarPlay.hotspot(BackgroundService.this) ? "còn phát" : "đã tắt") + ", " + phone.detail);
+            wirelessLive = live;
+            String told = phone.connected ? WirelessCarPlay.READY : WirelessCarPlay.connect(BackgroundService.this);
             // Người dùng tắt, tự vào Wi-Fi, hoặc xe tắt trong lúc đang thử.
             if (!memory.wireless() || powerOff || WirelessCarPlay.STOPPED.equals(told)) return;
             if (!told.equals(wirelessTold)) {

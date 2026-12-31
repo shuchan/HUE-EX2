@@ -1088,7 +1088,7 @@ public final class MainActivity extends Activity {
             if (glass && i > 0) p.leftMargin = dp(10);
             b.setLayoutParams(p);
             Drawable d = picture(b);
-            d.setBounds(0, 0, dp(26), dp(26));
+            d.setBounds(0, 0, dp(36), dp(36));
             b.setCompoundDrawables(d, null, null, null);
             b.setCompoundDrawablePadding(dp(10));
         }
@@ -1355,7 +1355,7 @@ public final class MainActivity extends Activity {
                 continue;
             }
             Drawable d = picture(b);
-            d.setBounds(0, 0, dp(28), dp(28));
+            d.setBounds(0, 0, dp(38), dp(38));
             b.setCompoundDrawables(null, d, null, null);
             line.removeView(b);
             line.addView(roomy(b), new LinearLayout.LayoutParams(0, -1, 1));

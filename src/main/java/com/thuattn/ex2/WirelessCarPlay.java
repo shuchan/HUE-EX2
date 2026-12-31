@@ -275,6 +275,7 @@ final class WirelessCarPlay {
             // Gọi điện thoại luôn, không đợi Hotspot lên xong.
             ring(c, 0, null);
             error = openHotspot(c, order);
+            step(c, "Hotspot: " + (error == null ? "đã phát" : error));
             // Người dùng tắt đúng lúc Hotspot đang bật lên.
             if (stale(c, order)) return leave(c);
             if (error != null) return error;
@@ -283,6 +284,7 @@ final class WirelessCarPlay {
         if (bad != null) return bad;
         if (Phone.look(c).connected) return READY;
         String address = dial(c, order, 20);
+        step(c, address == null ? "không máy nào nối Bluetooth, " + (joined() ? "có" : "chưa có") + " máy vào Hotspot" : "Bluetooth đã nối");
         if (stale(c, order)) return leave(c);
         if (address == null) return NO_PHONE;
         keepUntil = SystemClock.elapsedRealtime() + 90000;
@@ -295,10 +297,12 @@ final class WirelessCarPlay {
         asked = address;
         askedAt = SystemClock.elapsedRealtime();
         ask(c, "connect_carplay", address);
+        step(c, "đã nhờ app gốc nối");
         for (int s = 0; s < 25 && !running(); s++) {
             if (stale(c, order)) return leave(c);
             SystemClock.sleep(1000);
         }
+        step(c, running() ? "iPhone đã nối" : "25 giây iPhone chưa nối, " + (joined() ? "có" : "chưa có") + " máy vào Hotspot");
         if (!running()) return TRYING;
         asked = missed = "";
         readyAt = SystemClock.elapsedRealtime();
@@ -306,8 +310,12 @@ final class WirelessCarPlay {
         return READY;
     }
 
+    /** Nhật ký từng bước, không có tên hay địa chỉ điện thoại: để biết lần nối hỏng dừng ở đâu. */
+    private static void step(Context c, String what) { BackgroundService.bootLog(c, "CarPlay: " + what); }
+
     /** Dừng app gốc để gỡ khóa, ghi lại máy không trả lời. null nếu xong. */
     private static String stop(Context c) {
+        step(c, asked.length() > 0 ? "máy đã gọi không trả lời, dừng app gốc" : "dừng app gốc");
         if (asked.length() > 0) missed = phones(c).size() > 1 ? asked : "";
         asked = "";
         String error = Phone.stop(c, Phone.CARPLAY);
