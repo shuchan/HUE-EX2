@@ -37,15 +37,22 @@ Mã SHA-256 của từng gói (nếu muốn kiểm tra) ghi cạnh tên file ở
 
 ### 2. Chuẩn bị USB
 
-Một USB định dạng **FAT32**. USB trên 32 GB thì dùng [guiformat](https://ridgecrop.co.uk/index.htm?guiformat.htm). Cần Wi-Fi nhà hoặc điểm phát từ điện thoại để app tải giọng đọc Google về sau.
+USB phải ở định dạng **FAT32**. Định dạng lại sẽ xóa hết dữ liệu trong USB.
+
+- USB **từ 32 GB trở xuống**: định dạng trực tiếp bằng Windows (bấm chuột phải vào USB, chọn Format, chọn FAT32).
+- USB **lớn hơn 32 GB**: dùng chương trình [fat32format (bản GUI)](https://ridgecrop.co.uk/index.htm?guiformat.htm).
+
+Cần Wi-Fi nhà hoặc điểm phát từ điện thoại để app tải giọng đọc Google về sau.
 
 ### 3. Chép gói vào USB
 
-Giải nén gói đã tải, chép **nguyên thư mục** vào gốc USB. Tên thư mục khác nhau theo phiên bản (xe tìm đúng tên này), cứ giữ nguyên tên có sẵn trong gói. Ví dụ gói xe 1114:
+Giải nén gói đã tải, chép **nguyên thư mục** vào gốc USB. Tên thư mục khác nhau theo phiên bản (xe tìm đúng tên này), cứ giữ nguyên tên có sẵn trong gói. Ví dụ gói xe 1121:
 
 ```
-USB:\3C6025_SW0E22H0306H111400000_user_995\OS\update.zip
+USB:\3C6025_SW0E22H0530H112100000_user_995\OS\update.zip
 ```
+
+![USB có thư mục 3C6025, bên trong là thư mục OS chứa file update](anh/cai-usb-thu-muc.png)
 
 Giữ nguyên `update.zip`, **không giải nén** file này. Thư mục `__MACOSX` (nếu có) thì bỏ.
 
@@ -68,7 +75,10 @@ Giờ tính kiểu 12 giờ, luôn 2 chữ số (19 giờ là `07`). Ví dụ l�
 1. Cắm USB vào xe, chờ màn hình báo đã nhận USB.
 2. **Tắt Bluetooth** để xe ngắt kết nối điện thoại.
 3. Mở app **Điện thoại**, nhập mã **Engineering Mode**. Menu ẩn tự mở.
-4. Bấm mục **tô màu xanh lá** để cài gói. Xe tự khởi động lại và cài.
+4. Bấm mục **U盘升级** (khung xanh lá trong ảnh) để cài gói. Đừng bấm các mục khác. Xe tự khởi động lại và cài.
+
+   ![Menu Engineering Mode: khung xanh lá là cài từ USB, khung xanh dương là Wi-Fi](anh/cai-usb-menu.png)
+
 5. Gần cuối, màn hình chạy dòng **HUE-EX2: dang dat app...** rồi **báo lỗi "Installation aborted": đây là chuyện bình thường**, không xóa gì cả. Bấm giữ nút **bài trước** trên vô lăng tới khi xe khởi động lại.
 
 Sau khi khởi động lại, chờ 1–2 phút: **HUE-EX2 tự hiện** trong danh sách app. ADB cũng đã mở sẵn, nên từ nay app tự cập nhật.
@@ -117,7 +127,7 @@ Hotspot hoặc CarPlay không dây làm xe rời Wi-Fi và mất ADB. Lấy lạ
 
 ### 6. Bật ADB qua Wi-Fi
 
-1. Mở **Engineering Mode** (mã theo giờ hiện tại). Bấm mục **tô màu xanh dương** để vào cài đặt Wi-Fi, kết nối vào Wi-Fi của bạn.
+1. Mở **Engineering Mode** (mã theo giờ hiện tại). Bấm mục **无线网络** (khung xanh dương trong [ảnh ở mục 5](#5-cài-gói)) để vào cài đặt Wi-Fi, kết nối vào Wi-Fi của bạn.
 2. Ghi lại **địa chỉ IP** ở cột bên trái, ví dụ `192.168.1.50`.
 3. Bấm Home để thoát. Mở **Điện thoại**, nhập mã **Dialer Mode**, bấm nút **ADB** một lần.
 
