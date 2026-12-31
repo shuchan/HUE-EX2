@@ -142,7 +142,7 @@ public class Ex2Test {
     @Test public void wheelActionsThatCoverScreen(){ assertTrue(WheelStore.covers(WheelStore.CAMERA)); assertTrue(WheelStore.covers(WheelStore.HOME)); assertFalse(WheelStore.covers(WheelStore.CLIMATE)); assertTrue(WheelStore.covers(WheelStore.DARK)); assertEquals(WheelStore.KEEP+1,WheelStore.ACTIONS.length); }
     @Test public void turnTakesOverCamera(){ TurnTrigger t=new TurnTrigger(); t.adopt(); assertEquals(DriveTrigger.Action.NONE,t.update(true,40.0,false,false,0)); assertEquals(DriveTrigger.Action.NONE,t.update(false,40.0,false,false,100)); assertEquals(DriveTrigger.Action.CLOSE,t.update(false,40.0,false,false,800)); }
     @Test public void cameraLogLines(){ assertTrue(CameraLog.about("I/EvsEngine( 1): x")); assertTrue(CameraLog.about("E/BufferQueueProducer: abandoned")); assertFalse(CameraLog.about("I/WifiHAL: scan")); }
-    @Test public void updateVersions(){ assertTrue(Updater.newer("v0.13.3","0.13.2")); assertTrue(Updater.newer("v0.14.0","0.13.9")); assertTrue(Updater.newer("1.0","0.99.99")); assertFalse(Updater.newer("v0.13.2","0.13.2")); assertFalse(Updater.newer("v0.13.1","0.13.2")); assertFalse(Updater.newer("v0.13","0.13.0")); assertTrue(Updater.newer("v0.13.10","0.13.9")); }
+    @Test public void updateVersions(){ assertTrue(Updater.newer("v0.13.3","0.13.2")); assertTrue(Updater.newer("v1.27.2","0.27.2")); assertTrue(Updater.two("v2.0.0")); assertFalse(Updater.two("v1.27.10")); assertFalse(Updater.two("kho-app")); assertTrue(Updater.newer("v0.14.0","0.13.9")); assertTrue(Updater.newer("1.0","0.99.99")); assertFalse(Updater.newer("v0.13.2","0.13.2")); assertFalse(Updater.newer("v0.13.1","0.13.2")); assertFalse(Updater.newer("v0.13","0.13.0")); assertTrue(Updater.newer("v0.13.10","0.13.9")); }
     @Test public void findWithoutAccents(){ assertEquals("dieu hoa",Find.fold("Điều hòa")); assertTrue(Find.matches("kinh lai","Kính lái")); assertTrue(Find.matches("CAMERA xi nhan","Camera khi bật xi nhan")); assertFalse(Find.matches("cop","Camera")); assertFalse(Find.matches("  ","Camera")); }
     @Test public void recorderMakesRoom() throws Exception {
         java.io.File dir = java.nio.file.Files.createTempDirectory("ghi").toFile();
@@ -427,7 +427,7 @@ public class Ex2Test {
         nho.remove("shot"); am.remove("before");
         assertEquals(all, back);
         assertNull(Keep.read(text.substring(0, text.length() - 5)));
-        assertNull(Keep.read(text.replace("nho b", "ha b")));
+        assertFalse(Keep.read(text.replace("nho b", "ha b")).containsKey("ha"));
         assertNull(Keep.read("linh tinh"));
     }
 

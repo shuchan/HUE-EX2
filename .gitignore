@@ -2,8 +2,11 @@ out/
 # Ghi chú riêng và công cụ cài của người viết, không đưa lên GitHub
 CLAUDE.md
 docs/
+cong-cu/
 *.bat
 nhat-ky/
+.playwright-mcp/
+__pycache__/
 *.yaml
 .wrangler/
 .dev.vars

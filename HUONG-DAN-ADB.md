@@ -31,7 +31,7 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 
 Mã SHA-256 của từng gói (nếu muốn kiểm tra) ghi cạnh tên file ở [trang phát hành](https://github.com/shuchan/HUE-EX2/releases/latest).
 
-**Gói này làm gì:** kiểm tra đúng màn hình IHU629G, bật ADB qua Wi-Fi (`persist.adb.tcp.port=5555`), rồi đặt sẵn HUE-EX2 vào `/data/app` để màn hình **tự cài khi khởi động**. Gói **chỉ ghi vào vùng dữ liệu, không đụng vào hệ thống** — gỡ app hay khôi phục cài đặt gốc là xe trở lại như cũ. Phần mở khóa ADB là của cộng đồng EX2; HUE-EX2 chỉ thêm app của mình vào và ký lại bằng đúng khóa mà màn hình chấp nhận.
+**Gói này làm gì:** kiểm tra đúng màn hình IHU629G, bật ADB qua Wi-Fi (`persist.adb.tcp.port=5555`), rồi cài sẵn HUE-EX2 để app **tự hiện sau khi khởi động**. Gói **chỉ ghi vào vùng dữ liệu, không đụng vào hệ thống** — gỡ app hay khôi phục cài đặt gốc là xe trở lại như cũ. Phần mở khóa ADB là của cộng đồng EX2; HUE-EX2 chỉ thêm app của mình vào và ký lại bằng đúng khóa mà màn hình chấp nhận.
 
 > Chỉ cần gói ở Cách 1 này. **Không cần** tải thêm gói mở khóa trần.
 
@@ -79,11 +79,11 @@ Giờ tính kiểu 12 giờ, luôn 2 chữ số (19 giờ là `07`). Ví dụ l�
 
    ![Menu Engineering Mode: khung xanh lá là cài từ USB, khung xanh dương là Wi-Fi](anh/cai-usb-menu.png)
 
-5. Gần cuối, màn hình chạy dòng **HUE-EX2: dang dat app...** rồi **báo lỗi "Installation aborted": đây là chuyện bình thường**, không xóa gì cả. Bấm giữ nút **bài trước** trên vô lăng tới khi xe khởi động lại.
+5. Gần cuối, màn hình chạy dòng **HUE-EX2: dang cai app ...** rồi **báo lỗi "Installation aborted": đây là chuyện bình thường**, không xóa gì cả. Bấm giữ nút **bài trước** trên vô lăng tới khi xe khởi động lại.
 
 Sau khi khởi động lại, chờ 1–2 phút: **HUE-EX2 tự hiện** trong danh sách app. ADB cũng đã mở sẵn, nên từ nay app tự cập nhật.
 
-> **Nếu app không hiện sau vài phút:** một số bản màn hình không tự quét `/data/app`. Khi đó làm [Cách 2](#cách-2-xe-đã-mở-khóa-adb) đúng một lần (ADB đã mở rồi, chỉ cần `adb install`). Lần sau app tự cập nhật, không phải làm lại.
+> **Nếu app không hiện sau vài phút:** làm [Cách 2](#cách-2-xe-đã-mở-khóa-adb) đúng một lần (ADB đã mở rồi, chỉ cần `adb install`). Lần sau app tự cập nhật, không phải làm lại.
 
 ---
 

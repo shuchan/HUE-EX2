@@ -18,7 +18,7 @@ import java.util.UUID;
 final class Keep {
     static final String FILE = "hue-ex2-cai-dat.txt";
     private static final String HEADER = "HUE-EX2 cai dat 1";
-    private static final String[] FILES = {"nho", "giao-dien", "ghi-hinh", "camera-ben", "am", "doc", "volang", "cap-nhat"};
+    private static final String[] FILES = {"nho", "giao-dien", "ghi-hinh", "camera-ben", "am", "doc", "volang", "cap-nhat", "tu-dong"};
     /** "am/before" là EQ gốc của xe, không được chép. Các khóa còn lại chỉ đúng với lần cài này. */
     private static final String[] SKIP = {"am/before", "nho/splitBoot", "nho/lanBat", "nho/tatMan", "nho/tatManLan", "nho/shot", "nho/aebOff", "nho/avasOff", "nho/dienThoai", "nho/wifiDienThoai", "nho/tenDienThoai", "nho/dienThoaiDaNoi", "nho/dienThoaiUuTien", "nho/khoaXeTen", "nho/batXeTen", "nho/chiMang"};
 
@@ -57,7 +57,9 @@ final class Keep {
         try {
             for (int i = 2; i < lines.length - 1; i++) {
                 String[] p = lines[i].split(" ", -1);
-                if (p.length != 4 || !known(p[0])) return null;
+                if (p.length != 4) return null;
+                // Bản khác của app có thể ghi thêm nhóm cài đặt mà bản này chưa biết.
+                if (!known(p[0])) continue;
                 String key = URLDecoder.decode(p[2], "UTF-8"), v = URLDecoder.decode(p[3], "UTF-8");
                 if (skipped(p[0] + "/" + key)) continue;
                 Object o = p[1].equals("b") ? Boolean.valueOf(v) : p[1].equals("i") ? Integer.valueOf(v) : p[1].equals("l") ? Long.valueOf(v)

@@ -31,7 +31,7 @@ import org.json.JSONObject;
  */
 final class Updater {
     static final String REPO = "shuchan/HUE-EX2";
-    private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    private static final String API = "https://api.github.com/repos/" + REPO + "/releases";
     /**
      * Khóa công khai của tác giả. Khóa platform dùng để ký APK là khóa công khai của AOSP, ai cũng ký được,
      * nên mỗi bản phải kèm file .sig ký bằng khóa riêng không nằm trong repo hay trên GitHub.
@@ -61,6 +61,10 @@ final class Updater {
 
     boolean auto() { return p.getBoolean("auto", true); }
     void auto(boolean v) { p.edit().putBoolean("auto", v).apply(); }
+    /** Có ver 2 thì lên ver 2; tắt thì chỉ nhận các bản 1.x. */
+    boolean follow() { return p.getBoolean("lenVer2", true); }
+    void follow(boolean v) { p.edit().putBoolean("lenVer2", v).apply(); }
+    static boolean two(String version) { return newer(version, "1.999999"); }
     /** now theo đồng hồ khởi động; nhỏ hơn lần trước nghĩa là đầu xe đã khởi động lại. */
     boolean due(long now) { long last = p.getLong("last", 0); return last == 0 || now < last || now - last >= EVERY_MS; }
     void checked(long now) { p.edit().putLong("last", now).apply(); }
@@ -75,10 +79,13 @@ final class Updater {
 
     /** null nếu bản trên GitHub không mới hơn bản đang chạy. */
     Release latest() throws IOException {
-        HttpURLConnection h = open(API);
+        boolean follow = follow();
+        HttpURLConnection h = open(follow ? API + "/latest" : API + "?per_page=30");
         try {
             if (h.getResponseCode() != 200) throw new IOException("GitHub trả về " + h.getResponseCode());
-            JSONObject o = new JSONObject(read(h.getInputStream(), 1024 * 1024));
+            String text = read(h.getInputStream(), 1024 * 1024);
+            JSONObject o = follow ? new JSONObject(text) : first(new JSONArray(text));
+            if (o == null) return null;
             String tag = o.getString("tag_name");
             if (!newer(tag, current())) return null;
             JSONArray assets = o.getJSONArray("assets");
@@ -92,6 +99,15 @@ final class Updater {
         } finally {
             h.disconnect();
         }
+    }
+
+    /** Bản 1.x mới nhất; GitHub xếp bản mới lên đầu. */
+    private static JSONObject first(JSONArray all) throws JSONException {
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.getJSONObject(i);
+            if (!o.getBoolean("prerelease") && !two(o.getString("tag_name"))) return o;
+        }
+        return null;
     }
 
     /** Tải, kiểm tra rồi giao cho hệ thống cài. App bị đóng khi cài xong và được mở lại qua BootReceiver. */

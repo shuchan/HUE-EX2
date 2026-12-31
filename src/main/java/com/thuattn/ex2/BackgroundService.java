@@ -235,6 +235,8 @@ public final class BackgroundService extends Service {
         @Override public void run() {
             if (!updater.auto()) return;
             long now = SystemClock.elapsedRealtime();
+            // Người dùng vừa chọn ở lại ver 1 trong lúc ver 2 đang chờ cài.
+            if (waiting != null && Updater.two(waiting.version) && !updater.follow()) waiting = null;
             if (waiting == null) {
                 if (!updater.due(now)) return;
                 try {

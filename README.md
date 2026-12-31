@@ -1,4 +1,4 @@
-# HUE-EX2 0.27.2
+# HUE-EX2 1.27.2 (ver 1)
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -7,6 +7,12 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). K
 **App miễn phí.** Bản chính thức chỉ có tại [trang phát hành này](https://github.com/shuchan/HUE-EX2/releases/latest), mã SHA-256 của file APK ghi trong từng bản.
 
 > App không liên quan tới Geely hay nhà phân phối. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc. Muốn bỏ app thì bấm **Gỡ sạch HUE-EX2** ở Cài đặt › Bảo trì, báo lỗi để trả lại những gì app đã đổi rồi tự gỡ; cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây, âm lượng, chế độ lái, phanh tái sinh, kính và AEB, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp và rời xe luôn hỏi xác nhận.
+
+## Hai bản
+- **Ver 1** (trang này): miễn phí, công khai mã nguồn. Các bản 0.x tới 0.27.2 nay gọi là ver 1.
+- **Ver 2**: miễn phí, giao diện mới giống cài đặt gốc của xe, thêm Năng lượng và Tự động, không công khai mã nguồn. Khi phát hành cũng tải tại trang này.
+
+Ver 1 tự lên ver 2 khi có và giữ nguyên cài đặt; muốn ở lại ver 1 thì tắt **Tự lên ver 2** ở Cài đặt › Chung. Đã lên ver 2 thì không quay về ver 1.
 
 ## Vì sao có HUE-EX2?
 Sau 1-2 tháng đi ké xe của vợ và dùng thử app "con ếch", mình thấy màn hình EX2 còn thiếu nhiều tính năng, mà các app hiện có thì chi phí cao, trả tiền rồi vẫn đơ, giật.
@@ -156,7 +162,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ### Cài đặt
 ![Cài đặt](anh/cai-dat.png)
 
-- Tự cập nhật từ GitHub
+- Tự cập nhật từ GitHub, chọn lên ver 2 hoặc ở lại ver 1
 - Bật, tắt khởi động cùng xe (tắt thì mạng và Bluetooth vẫn tự bật); mở app là thanh trên, thanh dưới tự hiện
 - Gửi báo lỗi ẩn danh để cải tiến app: tắt sẵn, xem trước được nội dung
 - **Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng**
@@ -204,6 +210,8 @@ Mã tín hiệu và cách gọi dịch vụ của xe dựa trên các dự án m
 Ex2-Energia (Apache-2.0), jelly-open-source (MIT), EX2ToolsIV (MIT), meu-ex2 (MIT). Bộ nghe ngoại tuyến (gói cài thêm, xem [nghe/NGUON.txt](nghe/NGUON.txt)): sherpa-onnx (Apache-2.0) với mô hình [Zipformer-30M-RNNT-6000h](https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h) của hynt (CC BY-NC-ND 4.0), Vosk và mô hình small-vn (Apache-2.0). Biểu tượng: Material Symbols của Google (Apache-2.0).
 
 ## Giấy phép
+Giấy phép này áp dụng cho ver 1.
+
 [PolyForm Noncommercial 1.0.0](LICENSE): được dùng, sửa và chia sẻ **miễn phí** cho mục đích phi thương mại. Nếu bạn chia sẻ lại hoặc làm bản phái sinh, bắt buộc:
 
 - **Giữ nguyên giấy phép và dòng ghi nguồn** (`Required Notice`), không xóa hay che.

@@ -434,7 +434,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Cập nhật an toàn hơn: app chỉ cài bản mới có chữ ký riêng của tác giả. Thêm nút Gỡ sạch HUE-EX2 ở Bảo trì, báo lỗi: trả lại những gì app đã đổi trên xe rồi tự gỡ. Tải bản mới bị rớt mạng thì tự tải lại sau 15 phút. Auto Hold báo rõ khi xe đang khóa mục này. Bản 0.27.1: Trang chủ dịu mắt và gọn hơn: nút đang bật, ô số P và nút mic không còn mảng màu chói ở giao diện tối; nút Chế độ lái, Phanh tái sinh và Phím tắt nhỏ lại. Bản 0.27.0: Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan. Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn.";
+    private static final String NEWS = "Từ nay HUE-EX2 có hai bản, đều miễn phí. Bạn đang dùng ver 1, bản công khai mã nguồn, trước đây ghi số 0.27. Ver 2 có giao diện mới giống cài đặt gốc của xe, thêm Năng lượng và Tự động; app tự lên ver 2 khi có, muốn ở lại ver 1 thì tắt Tự lên ver 2 ở Cài đặt › Chung. Cập nhật an toàn hơn: app chỉ cài bản mới có chữ ký riêng của tác giả. Thêm nút Gỡ sạch HUE-EX2 ở Bảo trì, báo lỗi: trả lại những gì app đã đổi trên xe rồi tự gỡ. Tải bản mới bị rớt mạng thì tự tải lại sau 15 phút. Auto Hold báo rõ khi xe đang khóa mục này. Bản 0.27.1: Trang chủ dịu mắt và gọn hơn: nút đang bật, ô số P và nút mic không còn mảng màu chói ở giao diện tối; nút Chế độ lái, Phanh tái sinh và Phím tắt nhỏ lại. Bản 0.27.0: Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan. Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -2896,6 +2896,10 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return updater.auto(); }
                 @Override void save(boolean v) { updater.auto(v); }
             })
+            .toggle("Tự lên ver 2", "Ver 2 có giao diện mới giống cài đặt gốc của xe, miễn phí. Tắt để ở lại ver 1; đã lên ver 2 thì không quay về ver 1.", new Setting() {
+                @Override public boolean get() { return updater.follow(); }
+                @Override void save(boolean v) { updater.follow(v); }
+            })
             .action("Kiểm tra bản mới", "github.com/" + Updater.REPO, label("Kiểm tra"), new Runnable() {
                 @Override public void run() { checkUpdate(); }
             })
@@ -3381,7 +3385,7 @@ public final class MainActivity extends Activity {
     }
 
     private void askUpdate(final Updater.Release r) {
-        dialog("Cài bản " + r.version + "?", "App sẽ tải bản mới từ GitHub, tự đóng trong lúc cài rồi chạy lại. Chỉ cài khi xe ở số P và đứng yên.", "Cài", new Runnable() {
+        dialog("Cài bản " + r.version + "?", (Updater.two(r.version) ? "Ver 2 có giao diện mới và miễn phí, không công khai mã nguồn. Cài đặt được giữ, nhưng đã lên thì không quay về ver 1. " : "") + "App sẽ tải bản mới từ GitHub, tự đóng trong lúc cài rồi chạy lại. Chỉ cài khi xe ở số P và đứng yên.", "Cài", new Runnable() {
             @Override public void run() {
                 if (last == null || !last.parked()) {
                     set(result, Talk.NOT_PARKED);
@@ -3396,7 +3400,7 @@ public final class MainActivity extends Activity {
                             bad = "Không cập nhật được: " + e.getMessage();
                         }
                         // Tải mất vài phút, xe có thể đã chạy.
-                        return bad != null ? bad : last == null || !last.parked() ? Talk.NOT_PARKED : updater.commit(r);
+                        return bad != null ? bad : commands.parkedNow() ? updater.commit(r) : Talk.NOT_PARKED;
                     }
                 });
             }
@@ -3673,7 +3677,7 @@ public final class MainActivity extends Activity {
             "Mọi thứ nằm trên xe", "Cài đặt, bản sao lưu và nhật ký chỉ lưu trong bộ nhớ đầu xe và USB bạn cắm. Gỡ app là xóa hết.",
             "Kết nối mạng", "App hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Chung). Khi bạn mở Kho app, app lấy hình và số phiên bản từ CH Play, APKPure, GitHub và VideoLAN; bấm Tải thì tải từ APKPure hoặc trang chính thức của app. Chỉ gửi tên app cần tải, bản Android và loại chip.",
             "Giọng nói", "Câu bạn nói do dịch vụ nhận giọng nói có sẵn trên đầu xe chuyển thành chữ, theo chính sách của nhà cung cấp dịch vụ đó. Khi mất mạng và bạn đã cài bộ nghe ngoại tuyến thì câu nói được xử lý ngay trên xe, không gửi đi đâu. HUE-EX2 không ghi âm, chỉ ghi chữ của lệnh vào nhật ký trên xe. Câu hỏi không phải lệnh xe được tìm trên Google (tắt được ở Giọng nói › Giọng đọc). Tên bài hát, ca sĩ bạn nói được tìm trên YouTube.",
-            "Mã nguồn công khai", "Ai cũng kiểm tra được tại github.com/shuchan/HUE-EX2.");
+            "Mã nguồn công khai", "Ver 1 công khai mã nguồn, ai cũng kiểm tra được tại github.com/shuchan/HUE-EX2.");
     }
 
     private void donate() {
@@ -3821,7 +3825,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 63;
+    static final int VERSION = 64;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
