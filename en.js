@@ -16,7 +16,7 @@ var EN={
  "Hai bản, chọn bản bạn thích": "Two versions, pick the one you like",
  "<b>Ver 2</b>: giao diện mới giống cài đặt gốc của xe, thêm mục Năng lượng và Tự động, chỉ đường bằng giọng nói. Miễn phí, không công khai mã nguồn.": "<b>Ver 2</b>: a new look that matches the car's own settings, plus Energy, Automatic and voice directions. Free, source code not public.",
  "<b>Ver 1</b> (1.27.2): giao diện cũ. Miễn phí, <a href=\"https://github.com/shuchan/HUE-EX2\">công khai mã nguồn trên GitHub</a>. Muốn ở lại ver 1 thì tắt <b>Tự lên ver 2</b> ở Cài đặt › Chung.": "<b>Ver 1</b> (1.27.2): the earlier look. Free, <a href=\"https://github.com/shuchan/HUE-EX2\">source code public on GitHub</a>. To stay on ver 1, turn off <b>Move to ver 2</b> in Settings › General.",
- "Ver 1 lên ver 2 thì giữ nguyên cài đặt. Đã lên ver 2 thì không quay về ver 1.": "Moving from ver 1 to ver 2 keeps your settings. Once on ver 2 there is no way back to ver 1.",
+ "Ver 1 lên ver 2 thì giữ cài đặt, trừ màu, nền và cách xếp Trang chủ. Đã lên ver 2 thì không quay về ver 1.": "Moving from ver 1 to ver 2 keeps your settings, except colors, background and Home layout. Once on ver 2 there is no way back to ver 1.",
  "Tải ver 2": "Download ver 2",
  "Tải ver 1": "Download ver 1",
  "Hướng dẫn cài": "How to install",
