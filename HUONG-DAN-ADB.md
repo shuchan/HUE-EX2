@@ -115,7 +115,7 @@ App tự cập nhật sau lần cài đầu, nên thường bạn **không phả
    adb connect 192.168.1.50:5555
    ```
 
-   ![Thay 192.168.x.x bằng IP của xe](anh/cai-adb-lenh.png)
+   ![Thay 192.168.1.50 bằng IP của xe](anh/cai-adb-lenh.png)
 
    Hiện `connected to …` là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý. Nếu không kết nối được, quay lại bước 4 bấm nút **ADB** lần nữa, vì có thể lần trước bấm nhầm thành tắt.
 
@@ -141,7 +141,7 @@ Hotspot hoặc CarPlay không dây làm xe rời Wi-Fi và mất ADB. Lấy lạ
 
    ![Mũi tên to: mục Wi-Fi cần bấm. Cột bên trái: IP của xe](anh/cai-wifi-ip.png)
 
-2. Nối Wi-Fi xong, ghi lại địa chỉ ở dòng **IP** hoặc **Wi-Fi IP** trong cột bên trái. Trong ảnh là `192.168.1.19`.
+2. Nối Wi-Fi xong, ghi lại địa chỉ ở dòng **IP** hoặc **Wi-Fi IP** trong cột bên trái. Trong ảnh là `192.168.1.50`.
 
    ![Hai dòng IP và Wi-Fi IP trong cột bên trái](anh/cai-ip.png)
 
