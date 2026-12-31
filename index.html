@@ -280,19 +280,22 @@
       <h4>Chuẩn bị trên máy tính Windows</h4>
       <ol>
         <li>Tải <a href="https://dl.google.com/android/repository/platform-tools-latest-windows.zip">platform-tools (file .zip của Google)</a>. Bấm chuột phải vào file, chọn <b>Extract All</b> (Giải nén tất cả). Bạn có thư mục <code>platform-tools</code>, bên trong có file <code>adb.exe</code>.</li>
-        <li><a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải HUE-EX2.apk</a>, rồi chép vào <b>chính thư mục <code>platform-tools</code> đó</b>, nằm cạnh <code>adb.exe</code>.</li>
+        <li><span><a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải HUE-EX2.apk</a>, rồi chép vào <b>chính thư mục <code>platform-tools</code> đó</b>, nằm cạnh <code>adb.exe</code>.</span>
+          <figure class="step"><img src="anh/cai-adb-thu-muc.png" alt="Thư mục platform-tools, HUE-EX2 nằm cùng chỗ với adb" loading="lazy"><figcaption>Thư mục platform-tools có cả adb và HUE-EX2</figcaption></figure></li>
       </ol>
       <h4>Chuẩn bị trên xe</h4>
       <ol start="3">
-        <li>Cho xe vào <b>cùng Wi-Fi</b> với máy tính và ghi lại <b>IP của xe</b> (<a href="#tim-ip">cách tìm IP</a>).</li>
-        <li>Mở Điện thoại trên xe, nhập mã <b>Dialer Mode</b> (<a href="#ma-menu">tính mã</a>), bấm nút <b>ADB</b> một lần.</li>
+        <li>Kết nối xe vào <b>cùng Wi-Fi</b> với máy tính và ghi lại <b>IP của xe</b> (<a href="#tim-ip">cách tìm IP</a>).</li>
+        <li>Mở app Điện thoại trên xe, nhập mã <b>Dialer Mode</b> (<a href="#ma-menu">tính mã</a>), bấm nút <b>ADB</b> một lần (nếu chưa bật ADB).</li>
       </ol>
       <h4>Cài app</h4>
       <ol start="5">
-        <li>Trên máy tính, mở thư mục <code>platform-tools</code>. Bấm vào <b>thanh địa chỉ</b> ở phía trên cửa sổ, gõ <code>cmd</code> rồi nhấn <b>Enter</b>. Một cửa sổ đen hiện ra, đó là nơi gõ lệnh.</li>
-        <li>Gõ lệnh kết nối, thay <code>192.168.1.50</code> bằng IP của xe, rồi nhấn Enter:
+        <li><span>Trên máy tính, mở thư mục <code>platform-tools</code>. Bấm vào <b>thanh địa chỉ</b> ở phía trên cửa sổ, gõ <code>cmd</code> rồi nhấn <b>Enter</b>. Một cửa sổ đen hiện ra, đó là nơi gõ lệnh.</span>
+          <figure class="step"><img src="anh/cai-adb-cmd.png" alt="Chữ cmd gõ trong thanh địa chỉ của cửa sổ thư mục" loading="lazy"><figcaption>Gõ cmd vào thanh địa chỉ rồi nhấn Enter</figcaption></figure></li>
+        <li><span>Gõ lệnh kết nối, thay <code>192.168.1.50</code> bằng IP của xe, rồi nhấn Enter:</span>
 <pre><code>adb connect 192.168.1.50:5555</code></pre>
-          Hiện <code>connected to …</code> là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý.</li>
+          <figure class="step"><img src="anh/cai-adb-lenh.png" alt="Cửa sổ đen với lệnh adb connect" loading="lazy"><figcaption>Thay 192.168.x.x bằng IP của xe</figcaption></figure>
+          <span>Hiện <code>connected to …</code> là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý. Nếu không kết nối được, quay lại bước 4 bấm nút <b>ADB</b> lần nữa, vì có thể lần trước bấm nhầm thành tắt.</span></li>
         <li>Gõ lệnh cài rồi nhấn Enter, chờ khoảng nửa phút:
 <pre><code>adb install -r HUE-EX2.apk</code></pre>
           Hiện <code>Success</code> là xong. Mở HUE-EX2 trong danh sách app của xe. Từ lần sau app tự cập nhật khi xe ở số P.</li>
