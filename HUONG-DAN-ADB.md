@@ -137,7 +137,10 @@ Hotspot hoặc CarPlay không dây làm xe rời Wi-Fi và mất ADB. Lấy lạ
 
 ### 6. Bật ADB qua Wi-Fi
 
-1. Mở **Engineering Mode** (mã theo giờ hiện tại). Bấm mục **无线网络** (khung xanh dương trong [ảnh ở mục 5](#5-cài-gói)) để vào cài đặt Wi-Fi, kết nối vào Wi-Fi của bạn.
+1. Mở **Engineering Mode** (mã theo giờ hiện tại). Bấm mục **无线网络** (Wi-Fi, khung xanh dương trong ảnh) rồi kết nối vào Wi-Fi của bạn. Đừng bấm các mục khác.
+
+   ![Khung xanh dương ở góc dưới bên phải: Wi-Fi](anh/cai-wifi-menu.png)
+
 2. Ghi lại **địa chỉ IP** ở cột bên trái, ví dụ `192.168.1.50`.
 3. Bấm Home để thoát. Mở **Điện thoại**, nhập mã **Dialer Mode**, bấm nút **ADB** một lần.
 
