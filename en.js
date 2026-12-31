@@ -13,8 +13,14 @@ var EN={
  "Chiếc EX2 của bạn,<br>đầy đủ hơn": "Your EX2,<br>with more in it",
  "Ứng dụng miễn phí cho đầu xe <b>Geely EX2</b> (IHU629G, Android 9 / Flyme Auto): điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay và nhiều hơn.": "A free app for the <b>Geely EX2</b> head unit (IHU629G, Android 9 / Flyme Auto): climate, windows, cameras, dashcam, a Vietnamese voice assistant, CarPlay and more.",
  "Tải app (.apk)": "Download the app (.apk)",
+ "Hai bản, chọn bản bạn thích": "Two versions, pick the one you like",
+ "<b>Ver 2</b>: giao diện mới giống cài đặt gốc của xe, thêm mục Năng lượng và Tự động, chỉ đường bằng giọng nói. Miễn phí, không công khai mã nguồn.": "<b>Ver 2</b>: a new look that matches the car's own settings, plus Energy, Automatic and voice directions. Free, source code not public.",
+ "<b>Ver 1</b> (1.27.2): giao diện cũ. Miễn phí, <a href=\"https://github.com/shuchan/HUE-EX2\">công khai mã nguồn trên GitHub</a>. Muốn ở lại ver 1 thì tắt <b>Tự lên ver 2</b> ở Cài đặt › Chung.": "<b>Ver 1</b> (1.27.2): the earlier look. Free, <a href=\"https://github.com/shuchan/HUE-EX2\">source code public on GitHub</a>. To stay on ver 1, turn off <b>Move to ver 2</b> in Settings › General.",
+ "Ver 1 lên ver 2 thì giữ nguyên cài đặt. Đã lên ver 2 thì không quay về ver 1.": "Moving from ver 1 to ver 2 keeps your settings. Once on ver 2 there is no way back to ver 1.",
+ "Tải ver 2": "Download ver 2",
+ "Tải ver 1": "Download ver 1",
  "Hướng dẫn cài": "How to install",
- "App không liên quan tới Geely hay nhà phân phối. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. App miễn phí, công khai mã nguồn trên <a href=\"https://github.com/shuchan/HUE-EX2\">GitHub</a>. Không thương mại hóa!": "This app is not affiliated with Geely or its dealers. It does not modify the car's original software: uninstall it and the car is back to how it was. The app is free, with its source code public on <a href=\"https://github.com/shuchan/HUE-EX2\">GitHub</a>. Not for commercial use!",
+ "App không liên quan tới Geely hay nhà phân phối. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. App miễn phí, không thương mại hóa!": "This app is not affiliated with Geely or its dealers. It does not modify the car's original software: uninstall it and the car is back to how it was. The app is free and not for sale!",
  "Video giới thiệu": "Video tour",
  "Giao diện thật của app, số liệu và một số cảnh là minh họa.": "The real app interface; the numbers and some scenes are for illustration. In Vietnamese.",
  "Tất cả <strong style=\"color:var(--accent)\">miễn phí</strong>. <strong>In đậm</strong> là những tính năng mà các <strong style=\"color:var(--accent)\">app khác</strong> xếp vào gói trả phí (VIP, Premium).": "Everything is <strong style=\"color:var(--accent)\">free</strong>. <strong>Highlighted</strong> items are features that <strong style=\"color:var(--accent)\">other apps</strong> put behind a paid plan (VIP, Premium).",
@@ -172,6 +178,6 @@ var EN={
  "HUE-EX2 · App độc lập cho Geely EX2, không liên kết với Geely Auto · <a href=\"https://github.com/shuchan/HUE-EX2\">github.com/shuchan/HUE-EX2</a> <br>Dev: Thuat Ice Tea (Shuchan) - App viết tặng xe của vợ": "HUE-EX2 · Independent app for the Geely EX2, not affiliated with Geely Auto · <a href=\"https://github.com/shuchan/HUE-EX2\">github.com/shuchan/HUE-EX2</a> <br>Dev: Thuat Ice Tea (Shuchan) - Written as a gift for my wife's car",
  "Vì sao có HUE-EX2?": "Why HUE-EX2?",
  "Sau 1-2 tháng đi ké xe của vợ và dùng thử app \"con ếch\", mình thấy màn hình EX2 còn thiếu nhiều tính năng, mà các app hiện có thì chi phí cao, trả tiền rồi vẫn đơ, giật.": "After a month or two of riding in my wife's EX2 and trying the \"frog\" app, I found that the car's screen still lacked many features, while the existing apps were expensive and still froze and stuttered even after paying.",
- "Nên mình tự làm một app cho xe của vợ. Dùng thấy khá ổn nên chia sẻ cho anh em: miễn phí, không cần tài khoản, công khai mã nguồn trên GitHub!": "So I made an app for my wife's car. It works well enough that I am sharing it with fellow owners: free, no account needed, source code public on GitHub!",
+ "Nên mình tự làm một app cho xe của vợ. Dùng thấy khá ổn nên chia sẻ cho anh em: miễn phí, không cần tài khoản!": "So I made an app for my wife's car. It works well enough that I am sharing it with fellow owners: free, no account needed!",
  "<b>Có đầy đủ những tính năng cần thiết mà các app khác thu phí.</b>": "<b>It has all the essential features that other apps charge for.</b>"
 };
