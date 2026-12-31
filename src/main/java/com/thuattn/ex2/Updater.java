@@ -80,10 +80,10 @@ final class Updater {
     /** null nếu bản trên GitHub không mới hơn bản đang chạy. */
     Release latest() throws IOException {
         boolean follow = follow();
-        HttpURLConnection h = open(follow ? API + "/latest" : API + "?per_page=30");
+        HttpURLConnection h = open(follow ? API + "/latest" : API + "?per_page=100");
         try {
             if (h.getResponseCode() != 200) throw new IOException("GitHub trả về " + h.getResponseCode());
-            String text = read(h.getInputStream(), 1024 * 1024);
+            String text = read(h.getInputStream(), 4 * 1024 * 1024);
             JSONObject o = follow ? new JSONObject(text) : first(new JSONArray(text));
             if (o == null) return null;
             String tag = o.getString("tag_name");

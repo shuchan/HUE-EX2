@@ -1108,4 +1108,4 @@ Danh sách app chạy nền = Background app list
 File tải về không có chữ ký của tác giả, không cài = The download does not carry the author's signature, not installed
 Tự lên ver 2 = Move to ver 2
 Ver 2 có giao diện mới giống cài đặt gốc của xe, miễn phí. Tắt để ở lại ver 1; đã lên ver 2 thì không quay về ver 1. = Ver 2 has a new look that matches the car's own settings, free. Turn off to stay on ver 1; once on ver 2 there is no way back.
-Ver 2 có giao diện mới và miễn phí, không công khai mã nguồn. Cài đặt được giữ, nhưng đã lên thì không quay về ver 1. = Ver 2 has a new look and is free, its source code is not public. Your settings are kept, but there is no way back to ver 1.
+Ver 2 có giao diện mới và miễn phí, không công khai mã nguồn. Cài đặt được giữ, trừ màu, nền và cách xếp Trang chủ, nhưng đã lên thì không quay về ver 1. = Ver 2 has a new look and is free, its source code is not public. Your settings are kept, except colors, background and Home layout, but there is no way back to ver 1.

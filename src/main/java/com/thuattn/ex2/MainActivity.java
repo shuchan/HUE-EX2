@@ -3385,7 +3385,7 @@ public final class MainActivity extends Activity {
     }
 
     private void askUpdate(final Updater.Release r) {
-        dialog("Cài bản " + r.version + "?", (Updater.two(r.version) ? "Ver 2 có giao diện mới và miễn phí, không công khai mã nguồn. Cài đặt được giữ, nhưng đã lên thì không quay về ver 1. " : "") + "App sẽ tải bản mới từ GitHub, tự đóng trong lúc cài rồi chạy lại. Chỉ cài khi xe ở số P và đứng yên.", "Cài", new Runnable() {
+        dialog("Cài bản " + r.version + "?", (Updater.two(r.version) ? "Ver 2 có giao diện mới và miễn phí, không công khai mã nguồn. Cài đặt được giữ, trừ màu, nền và cách xếp Trang chủ, nhưng đã lên thì không quay về ver 1. " : "") + "App sẽ tải bản mới từ GitHub, tự đóng trong lúc cài rồi chạy lại. Chỉ cài khi xe ở số P và đứng yên.", "Cài", new Runnable() {
             @Override public void run() {
                 if (last == null || !last.parked()) {
                     set(result, Talk.NOT_PARKED);

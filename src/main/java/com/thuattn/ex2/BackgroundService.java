@@ -280,6 +280,11 @@ public final class BackgroundService extends Service {
                 network.postDelayed(this, 5 * 60000);
                 return;
             }
+            // Tải mất vài phút, người dùng có thể vừa tắt.
+            if (!updater.auto() || Updater.two(waiting.version) && !updater.follow()) {
+                waiting = null;
+                return;
+            }
             note(updater.commit(waiting));
             waiting = null;
         }

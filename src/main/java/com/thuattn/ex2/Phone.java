@@ -116,6 +116,7 @@ final class Phone {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+        if (BackgroundService.reversing) return "Đã dừng " + name(pkg) + ", chưa mở lại vì đang ở số R";
         Intent i = open(c, pkg);
         if (i == null) return "Xe chưa cài " + name(pkg);
         c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
