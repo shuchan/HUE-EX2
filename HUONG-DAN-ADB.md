@@ -2,7 +2,7 @@
 
 Có hai cách, tùy xe bạn đã mở khóa ADB chưa:
 
-- **[Cách 1](#cách-1-xe-chưa-mở-khóa-adb-dùng-usb)**: xe **chưa mở khóa ADB** (dùng USB). Gói cài sẵn, mở khóa và cài app trong **một lần**, không cần gõ lệnh trên máy tính. Khoảng 15 phút.
+- **[Cách 1](#cách-1-xe-chưa-mở-khóa-adb-dùng-usb)**: xe **chưa mở khóa ADB** (dùng USB). Gói cài sẵn, mở khóa và cài app trong **một lần**, không cần gõ lệnh trên máy tính.
 - **[Cách 2](#cách-2-xe-đã-mở-khóa-adb)**: xe **đã mở khóa ADB**. Cài thẳng qua Wi-Fi từ máy tính, 2 phút.
 
 Chỉ áp dụng cho màn hình **IHU629G** chạy Flyme Auto (EX2 đời đầu). Xem phiên bản ở **Cài đặt xe → Xe của tôi** (mục cuối).
@@ -13,7 +13,7 @@ Chỉ áp dụng cho màn hình **IHU629G** chạy Flyme Auto (EX2 đời đầu
 
 ## Cách 1: xe chưa mở khóa ADB (dùng USB)
 
-Gói này vừa mở khóa ADB **vừa cài sẵn HUE-EX2**: làm một lần, không cần máy tính và không cần gõ lệnh `adb`. Làm theo các mục 1 → 5 bên dưới. Mất khoảng 15 phút.
+Gói này vừa mở khóa ADB **vừa cài sẵn HUE-EX2**: làm một lần, không cần máy tính và không cần gõ lệnh `adb`. Làm theo các mục 1 → 5 bên dưới.
 
 ### 1. Tải gói cài sẵn app
 
