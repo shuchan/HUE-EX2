@@ -225,6 +225,7 @@ public final class BackgroundService extends Service {
     /** Lần sáng màn hình này là vừa lên xe, không phải tắt một lát. */
     private volatile boolean boarded;
     private Updater updater;
+    private String holdWhen;
     /** Bản mới đã tìm thấy, chờ xe về số P. Chỉ dùng trên luồng network. */
     private Updater.Release waiting;
     private boolean prepared;
@@ -253,10 +254,19 @@ public final class BackgroundService extends Service {
             }
             // Tải trước, có thể mất vài phút; ngay trước khi cài mới xem xe có đang đỗ và đang im tiếng không.
             if (!prepared) {
-                String bad = updater.prepare(waiting);
+                String bad;
+                try {
+                    bad = updater.prepare(waiting);
+                } catch (java.io.IOException e) {
+                    // Rớt mạng giữa chừng: giữ bản đã tìm thấy, lát nữa tải lại.
+                    note("Không cập nhật được: " + e.getMessage());
+                    network.postDelayed(this, 15 * 60000);
+                    return;
+                }
                 if (bad != null) {
                     note(bad);
                     waiting = null;
+                    network.postDelayed(this, 6 * 3600000L + 60000);
                     return;
                 }
                 prepared = true;
@@ -986,6 +996,12 @@ public final class BackgroundService extends Service {
             }
         }
         if (memory.gear()) showGear(s.gear());
+        // Auto Hold: lúc đỗ xe báo tạm khóa (status 1); ghi lại theo số và lúc lăn bánh để biết khi nào xe cho đổi.
+        String when = s.gear() + (s.kmh() != null && s.kmh() > 0 ? " đang chạy" : " đứng yên");
+        if (!when.equals(holdWhen)) {
+            holdWhen = when;
+            note("Auto Hold ở số " + when + ": " + source.read(Signals.AUTO_HOLD).raw);
+        }
         if (memory.bright() || memory.ambientAuto()) brightness();
         // Một lần đọc hụt giữa lúc lùi không phải là đã rời số R.
         final boolean reverse = Snapshot.NONE.equals(s.gear()) ? reversing : "R".equals(s.gear());
@@ -1239,7 +1255,7 @@ public final class BackgroundService extends Service {
         Commands.Kind own = QuickBar.toggle(i);
         if (own != null) {
             Boolean now = commands.on(own);
-            return now == null ? "Chưa đọc được trạng thái, không gửi lệnh" : press(own, now ? 0 : 1);
+            return now == null && own != Commands.Kind.AUTO_HOLD ? "Chưa đọc được trạng thái, không gửi lệnh" : press(own, Boolean.TRUE.equals(now) ? 0 : 1);
         }
         Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
         for (Signals x : BAR_SIGNALS) m.put(x, source.read(x));

@@ -198,6 +198,12 @@ final class Apps {
 
     /** Kết quả gửi về broadcast Updater.DONE. */
     static void uninstall(Context c, String pkg) {
+        try {
+            // Android chỉ cho gỡ không hỏi khi người gỡ cũng là người cài; app cài bằng ADB thì chưa có người cài.
+            c.getPackageManager().setInstallerPackageName(pkg, c.getPackageName());
+        } catch (RuntimeException e) {
+            android.util.Log.w("HueEx2", "Không nhận quyền gỡ " + pkg, e);
+        }
         Intent done = new Intent(Updater.DONE).setPackage(c.getPackageName()).putExtra(REMOVED, true);
         c.getPackageManager().getPackageInstaller().uninstall(pkg,
             PendingIntent.getBroadcast(c, pkg.hashCode(), done, PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender());

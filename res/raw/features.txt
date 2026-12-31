@@ -71,6 +71,7 @@
 * Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
 - Kho app: SmartTube, Metrolist (nghe YouTube Music), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
 - Khóa màn hình cho trẻ em
+- Gỡ sạch HUE-EX2: trả lại những gì app đã đổi trên xe rồi tự gỡ
 # Màn hình
 - Giao diện sáng, tối, theo xe; nhiều màu nút; tiếng Việt và tiếng Anh
 - Nền trong suốt kiểu kính: sáu nền màu hoặc theo hình nền xe, chỉnh được độ trong

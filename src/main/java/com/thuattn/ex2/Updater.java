@@ -14,19 +14,29 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigInteger;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Tự cập nhật từ GitHub Releases. Chỉ cài file APK cùng package, cùng chữ ký và versionCode lớn hơn bản đang chạy,
+ * Tự cập nhật từ GitHub Releases. Chỉ cài file APK có chữ ký riêng của tác giả, cùng package, cùng chữ ký và versionCode lớn hơn bản đang chạy,
  * và chỉ khi xe ở số P, đứng yên (người gọi kiểm tra). Mọi hàm mạng chạy trên luồng nền.
  */
 final class Updater {
     static final String REPO = "shuchan/HUE-EX2";
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    /**
+     * Khóa công khai của tác giả. Khóa platform dùng để ký APK là khóa công khai của AOSP, ai cũng ký được,
+     * nên mỗi bản phải kèm file .sig ký bằng khóa riêng không nằm trong repo hay trên GitHub.
+     */
+    private static final String KEY = "3059301306072a8648ce3d020106082a8648ce3d03010703420004f63a89d494c05be693544ca8e14484791c9c6bf8f6272f4de8c1730ba343f0d7b09566c422c4a58c8300d00d65d7de5b4a4786fa39b67d00320307d7c21c6759";
     private static final long MAX_BYTES = 50L * 1024 * 1024;
     /** Tự kiểm tra tối đa mỗi 6 giờ. */
     static final long EVERY_MS = 6L * 3600 * 1000;
@@ -87,13 +97,14 @@ final class Updater {
     /** Tải, kiểm tra rồi giao cho hệ thống cài. App bị đóng khi cài xong và được mở lại qua BootReceiver. */
     private File file() { return new File(context.getCacheDir(), "cap-nhat.apk"); }
 
-    /** Tải và kiểm tra; null nếu đã sẵn sàng cài. */
-    String prepare(Release r) {
+    /** Tải và kiểm tra; null nếu đã sẵn sàng cài. IOException là lỗi mạng, thử lại được. */
+    String prepare(Release r) throws IOException {
         try {
+            // Tải chữ ký trước: bản thiếu chữ ký thì không tốn mạng tải APK.
+            File sig = new File(context.getCacheDir(), "cap-nhat.sig");
+            download(r.url + ".sig", sig, 1024);
             download(r.url, file(), MAX_BYTES);
-            return verify(file());
-        } catch (IOException e) {
-            return "Không cập nhật được: " + e.getMessage();
+            return signed(file(), sig, KEY) ? verify(file()) : "File tải về không có chữ ký của tác giả, không cài";
         } catch (RuntimeException e) {
             return "Không cập nhật được: " + e;
         }
@@ -143,6 +154,29 @@ final class Updater {
             s.commit(PendingIntent.getBroadcast(c, id, done, 0).getIntentSender());
         } finally {
             s.close();
+        }
+    }
+
+    /** sig là chữ ký ECDSA (SHA-256) của toàn bộ file f, key là khóa công khai dạng hex. */
+    static boolean signed(File f, File sig, String key) throws IOException {
+        InputStream in = new FileInputStream(f);
+        try {
+            Signature s = Signature.getInstance("SHA256withECDSA");
+            s.initVerify(KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(new BigInteger(key, 16).toByteArray())));
+            byte[] b = new byte[64 * 1024];
+            for (int n = in.read(b); n > 0; n = in.read(b)) s.update(b, 0, n);
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            InputStream si = new FileInputStream(sig);
+            try {
+                copy(si, o, 1024);
+            } finally {
+                si.close();
+            }
+            return s.verify(o.toByteArray());
+        } catch (GeneralSecurityException e) {
+            return false;
+        } finally {
+            in.close();
         }
     }
 

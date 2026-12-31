@@ -67,6 +67,12 @@ final class Shop {
             "d732e4055c97f8d7a43170a6dc737dc71b6f3e0410940e1b3706c6ade1ff3488"},
     };
 
+    /** SHA-256 của các file ở bản phát hành kho-app: Cài đặt Android, bộ nghe A, bộ nghe B. Đăng file mới thì sửa ở đây. */
+    private static final List<String> OWN = java.util.Arrays.asList(
+        "ae6783a16518782c9ebf013f06484cd666614e2c3362cba5805a8f4e920dbff0",
+        "510dca9d39c167622b389f27beca2d1c93807f15e0d431c0cc7204f61d730bc5",
+        "b78972230cfb68b5ae10d7ed96576afa2980c5e296125f5df275cdcf8a74d41e");
+
     private Shop() { }
 
     private static final long MAX_BYTES = 700L * 1024 * 1024;
@@ -96,7 +102,8 @@ final class Shop {
             loading = pkg;
             Updater.download(source.length() == 0 ? pure(pkg).url : link(source), f, MAX_BYTES, size);
             List<File> parts = parts(f, dir);
-            if (!genuine(c, parts.get(0), pkg, cert)) return "File tải về không đúng chữ ký, không cài";
+            // Ba gói tự đăng ký bằng khóa AOSP công khai nên chữ ký APK không đủ, phải đúng từng byte.
+            if (source.contains(Updater.REPO) && !OWN.contains(sha256(f)) || !genuine(c, parts.get(0), pkg, cert)) return "File tải về không đúng chữ ký, không cài";
             Updater.installFiles(c, parts);
             return "Tải xong, đang cài";
         } catch (IOException | JSONException | RuntimeException e) {
@@ -281,11 +288,29 @@ final class Shop {
         return i != null && pkg.equals(i.packageName) && i.signatures != null && i.signatures.length == 1 && cert.equals(sha256(i.signatures[0].toByteArray()));
     }
 
+    private static String sha256(File f) throws IOException {
+        InputStream in = new java.io.FileInputStream(f);
+        try {
+            MessageDigest d = MessageDigest.getInstance("SHA-256");
+            byte[] b = new byte[64 * 1024];
+            for (int n = in.read(b); n > 0; n = in.read(b)) d.update(b, 0, n);
+            return hex(d.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        } finally {
+            in.close();
+        }
+    }
+
+    private static String hex(byte[] all) {
+        StringBuilder b = new StringBuilder();
+        for (byte x : all) b.append(String.format("%02x", x));
+        return b.toString();
+    }
+
     private static String sha256(byte[] data) {
         try {
-            StringBuilder b = new StringBuilder();
-            for (byte x : MessageDigest.getInstance("SHA-256").digest(data)) b.append(String.format("%02x", x));
-            return b.toString();
+            return hex(MessageDigest.getInstance("SHA-256").digest(data));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

@@ -1,4 +1,4 @@
-# HUE-EX2 0.27.1
+# HUE-EX2 0.27.2
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -6,7 +6,7 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). K
 
 **App miễn phí.** Bản chính thức chỉ có tại [trang phát hành này](https://github.com/shuchan/HUE-EX2/releases/latest), mã SHA-256 của file APK ghi trong từng bản.
 
-> App không liên quan tới Geely hay nhà phân phối. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây, âm lượng, chế độ lái, phanh tái sinh, kính và AEB, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp và rời xe luôn hỏi xác nhận.
+> App không liên quan tới Geely hay nhà phân phối. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc. Muốn bỏ app thì bấm **Gỡ sạch HUE-EX2** ở Cài đặt › Bảo trì, báo lỗi để trả lại những gì app đã đổi rồi tự gỡ; cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây, âm lượng, chế độ lái, phanh tái sinh, kính và AEB, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp và rời xe luôn hỏi xác nhận.
 
 ## Vì sao có HUE-EX2?
 Sau 1-2 tháng đi ké xe của vợ và dùng thử app "con ếch", mình thấy màn hình EX2 còn thiếu nhiều tính năng, mà các app hiện có thì chi phí cao, trả tiền rồi vẫn đơ, giật.
@@ -138,6 +138,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Giữ nhạc và dẫn đường chạy nền (xe vốn tự đóng app cài thêm sau 30 giây), tự dừng app không dùng cho máy nhẹ
 - Kho app: SmartTube, Metrolist (nghe YouTube Music), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
 - Khóa màn hình cho trẻ em
+- Gỡ sạch HUE-EX2: trả lại những gì app đã đổi trên xe rồi tự gỡ
 
 ### Màn hình
 ![Màn hình](anh/man-hinh.png)

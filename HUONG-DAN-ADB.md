@@ -89,6 +89,8 @@ Sau khi khởi động lại, chờ 1–2 phút: **HUE-EX2 tự hiện** trong d
 
 ## Cách 2: xe đã mở khóa ADB
 
+> **Giữ an toàn:** khi ADB đang mở, ai ở cùng mạng Wi-Fi với xe cũng có thể điều khiển màn hình xe. Chỉ nối xe vào Wi-Fi nhà hoặc điện thoại của bạn, **đừng nối Wi-Fi công cộng** (quán cà phê, trạm sạc, khách sạn), và đặt mật khẩu cho Hotspot của xe.
+
 App tự cập nhật sau lần cài đầu, nên thường bạn **không phải làm gì** — bản mới tự về sau vài giờ (ở số P). Muốn cài tay hoặc cài lần đầu:
 
 **Chuẩn bị trên máy tính Windows**
@@ -155,6 +157,7 @@ Hotspot hoặc CarPlay không dây làm xe rời Wi-Fi và mất ADB. Lấy lạ
 | Xe không nhận gói | USB phải FAT32. Thư mục gói phải ở gốc USB và `update.zip` giữ nguyên. |
 | App không tự hiện (Cách 1) | Dùng [Cách 2](#cách-2-xe-đã-mở-khóa-adb) cài tay một lần; ADB đã mở sẵn. |
 | `adb connect` không được | Máy tính và xe phải cùng một Wi-Fi. Bật lại nút ADB trong Dialer Mode. |
+| Chỉ muốn bỏ HUE-EX2 | Trong app: **Cài đặt → Bảo trì, báo lỗi → Gỡ sạch HUE-EX2**. ADB vẫn mở. |
 | Muốn trả xe về như cũ | **Cài đặt xe → Xe của tôi → Khôi phục cài đặt gốc**. Xóa hết app đã cài và khóa ADB lại. |
 
 ---

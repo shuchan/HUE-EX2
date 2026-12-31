@@ -75,6 +75,7 @@ public final class Commands {
     }
 
     public static final String DONE = "Xe đã nhận lệnh";
+    static final String HOLD_LOCKED = "Xe đang khóa Auto Hold, chưa cho đổi lúc này";
     static final String UNCHANGED = "Đã gửi nhưng xe không đổi", REFUSED = "Xe từ chối lệnh: ";
     public static final String[] DRIVE_NAMES = {"Eco", "Comfort", "Sport"};
     public static final String[] REGEN_NAMES = {"Thấp", "Vừa", "Cao"};
@@ -105,6 +106,7 @@ public final class Commands {
         if (k.needsPark() && !look(Signals.GEAR, Signals.GEAR_ALT, Signals.SPEED_PANEL).parked()) {
             return "Chưa gửi: xe phải ở số P và đứng yên";
         }
+        if (k == Kind.AUTO_HOLD && look(k.check).holdLocked()) return HOLD_LOCKED;
         if (k == Kind.HOOD || k == Kind.TRUNK) {
             Boolean open = look(k.check).isOpen(k.check);
             if (open == null) return "Chưa gửi: không đọc được trạng thái cốp";

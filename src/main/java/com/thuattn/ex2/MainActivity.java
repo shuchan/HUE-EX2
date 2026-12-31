@@ -434,7 +434,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Trang chủ dịu mắt và gọn hơn: nút đang bật, ô số P và nút mic không còn mảng màu chói ở giao diện tối; nút Chế độ lái, Phanh tái sinh và Phím tắt nhỏ lại. Bản 0.27.0: Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan. Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn.";
+    private static final String NEWS = "Cập nhật an toàn hơn: app chỉ cài bản mới có chữ ký riêng của tác giả. Thêm nút Gỡ sạch HUE-EX2 ở Bảo trì, báo lỗi: trả lại những gì app đã đổi trên xe rồi tự gỡ. Tải bản mới bị rớt mạng thì tự tải lại sau 15 phút. Auto Hold báo rõ khi xe đang khóa mục này. Bản 0.27.1: Trang chủ dịu mắt và gọn hơn: nút đang bật, ô số P và nút mic không còn mảng màu chói ở giao diện tối; nút Chế độ lái, Phanh tái sinh và Phím tắt nhỏ lại. Bản 0.27.0: Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan. Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1640,7 +1640,7 @@ public final class MainActivity extends Activity {
         autoHold.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Boolean on = last == null ? null : last.autoHold();
-                if (on != null) send(Commands.Kind.AUTO_HOLD, on ? 0 : 1);
+                send(Commands.Kind.AUTO_HOLD, Boolean.TRUE.equals(on) ? 0 : 1);
             }
         });
         wireless.setOnClickListener(new View.OnClickListener() {
@@ -3389,7 +3389,12 @@ public final class MainActivity extends Activity {
                 }
                 apart("CẬP NHẬT " + r.version, "Đang tải bản " + r.version, new Job() {
                     @Override public String run() {
-                        String bad = updater.prepare(r);
+                        String bad;
+                        try {
+                            bad = updater.prepare(r);
+                        } catch (java.io.IOException e) {
+                            bad = "Không cập nhật được: " + e.getMessage();
+                        }
                         // Tải mất vài phút, xe có thể đã chạy.
                         return bad != null ? bad : last == null || !last.parked() ? Talk.NOT_PARKED : updater.commit(r);
                     }
@@ -3716,6 +3721,38 @@ public final class MainActivity extends Activity {
         d.getWindow().setLayout(dp(760), -2);
     }
 
+    private void askRemove() {
+        dialog("Gỡ sạch HUE-EX2?", "App trả lại EQ gốc, AEB, AVAS, camera 360 khi xi nhan, chế độ hai app, hình nền video và danh sách app chạy nền, rồi gỡ HUE-EX2 cùng các gói đi kèm.\n\n"
+            + "Video ghi hình, bản sao cài đặt và nhật ký của app bị xóa, kể cả trên USB đang cắm: chép ra máy khác trước nếu cần. App tải từ Kho app và cổng ADB được giữ nguyên.", "Gỡ sạch", new Runnable() {
+            @Override public void run() {
+                if (last == null || !last.parked()) {
+                    set(result, Talk.NOT_PARKED);
+                    return;
+                }
+                // Dừng mọi việc chạy nền và trả EQ gốc.
+                Workshop.enter(MainActivity.this);
+                apart("GỠ SẠCH", "Đang trả lại cài đặt gốc", new Job() {
+                    @Override public String run() {
+                        final String left = Removal.undo(getApplicationContext(), memory, commands, carSound);
+                        if (left.length() == 0) {
+                            Removal.remove(getApplicationContext());
+                            return "Đang gỡ HUE-EX2";
+                        }
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                Workshop.exit(MainActivity.this);
+                                dialog("Chưa trả lại được hết", Lang.t("Còn lại: ") + left + ". " + Lang.t("Vẫn gỡ thì các mục này giữ như hiện tại, chỉnh lại trong cài đặt gốc của xe hoặc khôi phục cài đặt gốc."), "Vẫn gỡ", new Runnable() {
+                                    @Override public void run() { Removal.remove(getApplicationContext()); }
+                                });
+                            }
+                        });
+                        return "Chưa gỡ";
+                    }
+                });
+            }
+        });
+    }
+
     private View maintenancePage() {
         return form(6, 1)
             .action("Chế độ xưởng", "Trước khi đưa xe đi bảo dưỡng: ẩn biểu tượng HUE-EX2, dừng mọi việc chạy nền, lớp nổi, ghi hình và trả EQ gốc cho xe. Cài đặt của bạn vẫn được giữ.", label("Kích hoạt"), new Runnable() {
@@ -3739,7 +3776,9 @@ public final class MainActivity extends Activity {
             .action("Gửi báo lỗi ngay", "Thêm mô tả nếu muốn, xem trước nội dung rồi gửi.", label("Soạn"), new Runnable() {
                 @Override public void run() { report(); }
             })
-            .info("Những gì không đổi", "App không đổi phần mềm gốc nên không có gì cần khôi phục thêm. Chế độ lái, AEB, AVAS mà bạn đã chỉnh vẫn giữ nguyên như trong cài đặt gốc của xe.").view;
+            .action("Gỡ sạch HUE-EX2", "Trả lại những gì app đã đổi trên xe rồi gỡ app. Chỉ làm được khi xe ở số P và đứng yên.", label("Gỡ sạch"), new Runnable() {
+                @Override public void run() { askRemove(); }
+            }).view;
     }
 
     private void askRestore(File f) {
@@ -3767,7 +3806,7 @@ public final class MainActivity extends Activity {
                         "Xe đã thử", "App được viết và thử trên Geely EX2 Max, đầu xe IHU629G, phần mềm 1121. Xe đời khác hoặc phần mềm khác có thể dùng tín hiệu khác, nên một số mục có thể không chạy hoặc chạy chưa đúng.",
                         "Trách nhiệm khi dùng", "Đây là app miễn phí, không chính thức, không liên quan tới Geely hay đại lý. Bạn tự quyết định và tự chịu trách nhiệm với mọi cài đặt, mọi lệnh gửi tới xe. Khi xe đang chạy, hãy tập trung lái và hạn chế thao tác trên màn hình.",
                         "Giới hạn an toàn có sẵn", "Trừ điều hòa, sạc không dây, âm lượng, chế độ lái, phanh tái sinh, kính và AEB, mọi lệnh chỉ gửi khi xe ở số P và đứng yên. Cốp và rời xe luôn hỏi xác nhận. Khi vào số R, app không che camera lùi.",
-                        "Nếu không tương thích với xe của bạn", "App không sửa phần mềm gốc của xe. Gặp lỗi: tắt mục đó trong app, hoặc gỡ app là xe trở lại như cũ. Những gì app đã đổi trên xe (chế độ lái, AEB, AVAS, EQ…) vẫn chỉnh lại được trong cài đặt gốc của xe. Cách cuối cùng: khôi phục cài đặt gốc của đầu xe.");
+                        "Nếu không tương thích với xe của bạn", "App không sửa phần mềm gốc của xe. Gặp lỗi: tắt mục đó trong app, hoặc bấm Gỡ sạch HUE-EX2 ở Bảo trì, báo lỗi. Những gì app đã đổi trên xe (chế độ lái, AEB, AVAS, EQ…) vẫn chỉnh lại được trong cài đặt gốc của xe. Cách cuối cùng: khôi phục cài đặt gốc của đầu xe.");
                 }
             })
             .action("Riêng tư", "App chỉ đếm số xe đang dùng. Báo lỗi chỉ gửi khi bạn đồng ý.", label("Xem"), new Runnable() {
@@ -3782,7 +3821,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 62;
+    static final int VERSION = 63;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -4505,7 +4544,7 @@ public final class MainActivity extends Activity {
             paint(regen[i], Commands.REGEN_NAMES[i].equals(last.regen()), !Snapshot.NONE.equals(last.regen()));
         }
         paint(defrostFront, last.flag(Signals.DEFROST_FRONT), true);
-        paint(autoHold, last.autoHold(), ready);
+        paint(autoHold, last.holdLocked() ? Boolean.FALSE : last.autoHold(), ready);
         paint(wireless, last.wireless(), true);
         paint(carWifi, memory.wireless(), true);
         paint(ambient, last.flag(Signals.AMBIENT), ready);

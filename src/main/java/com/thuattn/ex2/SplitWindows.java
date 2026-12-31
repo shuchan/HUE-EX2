@@ -157,6 +157,10 @@ final class SplitWindows {
         for (String k : KEYS) Settings.Global.putInt(c.getContentResolver(), k, 1);
     }
 
+    static void disable(Context c) {
+        for (String k : KEYS) Settings.Global.putInt(c.getContentResolver(), k, 0);
+    }
+
     /** Lý do chưa mở được hai app, null nếu mở được. */
     static String blocked(Context c, Memory m) {
         if (m.left().length() == 0 || !enabled(c)) return "Chọn hai app trong HUE-EX2 trước";

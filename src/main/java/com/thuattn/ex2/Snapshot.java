@@ -121,6 +121,12 @@ public final class Snapshot {
         return v == null ? null : Boolean.valueOf(v > 0);
     }
 
+    /** Xe có Auto Hold nhưng đang không cho đổi (status 1); app cài đặt gốc cũng làm mờ công tắc lúc này. */
+    boolean holdLocked() {
+        Reading x = r.get(Signals.AUTO_HOLD);
+        return x != null && x.raw.endsWith("[status=1]");
+    }
+
     /** 1 = bật, đã đối chiếu với cài đặt gốc của xe 28/12/2026. */
     public Boolean wireless() {
         Double v = num(Signals.WIRELESS, 0, 1);

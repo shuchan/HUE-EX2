@@ -730,4 +730,34 @@ public class Ex2Test {
     }
 
     private static double grey(int p) { return (0.299 * (p >> 16 & 255) + 0.587 * (p >> 8 & 255) + 0.114 * (p & 255)) / 255; }
+
+    @Test public void updateNeedsTheAuthorsSignature() throws Exception {
+        java.security.KeyPairGenerator g = java.security.KeyPairGenerator.getInstance("EC");
+        g.initialize(256);
+        java.security.KeyPair mine = g.generateKeyPair(), other = g.generateKeyPair();
+        java.io.File f = java.io.File.createTempFile("apk", ""), sig = java.io.File.createTempFile("sig", "");
+        java.nio.file.Files.write(f.toPath(), new byte[200000]);
+        java.security.Signature s = java.security.Signature.getInstance("SHA256withECDSA");
+        s.initSign(mine.getPrivate());
+        s.update(new byte[200000]);
+        java.nio.file.Files.write(sig.toPath(), s.sign());
+        String key = new java.math.BigInteger(1, mine.getPublic().getEncoded()).toString(16);
+        assertTrue(Updater.signed(f, sig, key));
+        assertFalse(Updater.signed(f, sig, new java.math.BigInteger(1, other.getPublic().getEncoded()).toString(16)));
+        java.nio.file.Files.write(f.toPath(), new byte[200001]);
+        assertFalse(Updater.signed(f, sig, key));
+        java.nio.file.Files.write(sig.toPath(), new byte[0]);
+        assertFalse(Updater.signed(f, sig, key));
+        f.delete();
+        sig.delete();
+    }
+
+    @Test public void lockedAutoHoldIsNotSent() {
+        Real r = new Real();
+        r.put(Signals.AUTO_HOLD, false, 1);
+        assertEquals(Commands.HOLD_LOCKED, cmd(r).send(Commands.Kind.AUTO_HOLD, 1));
+        assertEquals(0, r.writes);
+        r.put(Signals.AUTO_HOLD, 0, 0);
+        assertEquals(Commands.DONE, cmd(r).send(Commands.Kind.AUTO_HOLD, 1));
+    }
 }

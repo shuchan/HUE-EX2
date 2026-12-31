@@ -71,6 +71,7 @@
 * App store: Google, Speech Services by Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
 - App store: SmartTube, Metrolist (for YouTube Music), VLC, microG, Android Settings; checks the maker's signature before installing
 - Child screen lock
+- Remove HUE-EX2 cleanly: restores what the app changed on the car, then removes itself
 # Display
 - Light, dark or automatic theme; many button colours; Vietnamese and English
 - Glass-like see-through background: six colour scenes or the car wallpaper, adjustable transparency
