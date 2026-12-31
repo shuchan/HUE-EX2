@@ -16,6 +16,19 @@ This software contains signal identifiers, command values and techniques adapted
 keys/ holds the public AOSP platform test key (from the Android Open Source Project,
 Apache License 2.0). It is not a secret.
 
+In the USB first-install packages (HUE-EX2-cai-lan-dau-xe-*.zip)
+
+- The ADB unlock script was made by the EX2 community, is free of charge and keeps its own terms.
+  HUE-EX2 adds its APK and install script and signs the package again.
+- META-INF/com/google/android/update-binary is the Android recovery updater, unmodified. It comes
+  from the Android Open Source Project (Apache License 2.0) and includes e2fsprogs/tune2fs
+  (GNU GPL version 2, some libraries under LGPL version 2), bsdiff (Copyright 2003-2005 Colin
+  Percival, BSD), and bzip2, zlib, brotli, BoringSSL and libselinux under their own licenses.
+  Source code: https://android.googlesource.com/platform/bootable/recovery
+  and https://android.googlesource.com/platform/external/e2fsprogs
+  It is a separate program, not part of the app. The limits in LICENSE do not apply to it.
+  Full text of GPL version 2: mo-khoa-adb/LICENSE-GPL-2.0.txt.
+
 Not affiliated with, endorsed by, or sponsored by Geely or its distributors.
 
 ---
