@@ -22,7 +22,7 @@
 - Giữ gió trong, tự bật lại khi xe chuyển sang gió ngoài
 - Tự lấy gió ngoài khi mở kính
 - Một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa
-- Tự luân phiên hướng gió
+- Tự luân phiên hướng gió, đổi sau mỗi 2 tới 20 phút
 # Cửa và kính
 - Mở cửa tự hé kính cho nhẹ cửa, đóng cửa là tự kéo lên ngay
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
@@ -68,8 +68,8 @@
 * Lưu 3 cặp app để mở nhanh
 * Cài app từ file APK trên USB
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
-* Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
-- Kho app: SmartTube, Metrolist (nghe YouTube Music), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
+* Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, SoundCloud, TikTok, VTVgo, Tìm Trạm Sạc, Netflix
+- Kho app: SmartTube, YouTube ReVanced, Metrolist (nghe YouTube Music), Waze Mod (đọc giới hạn tốc độ), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
 - Khóa màn hình cho trẻ em
 - Gỡ sạch HUE-EX2: trả lại những gì app đã đổi trên xe rồi tự gỡ
 # Màn hình

@@ -42,18 +42,26 @@ final class Shop {
      * Tên, mô tả, package, nguồn tải, SHA-256 chứng chỉ ký (file ký khác thì không cài).
      * Nguồn: link; link thư mục và tên file có {v}; "chủ/kho tên-file" là bản mới nhất trên GitHub; rỗng là APKPure.
      */
+    static final String WAZE = "com.waze";
     static final String[][] APPS = {
         {"Google", "Cần để ra lệnh bằng giọng nói. Cài xong không cần mở hay đăng nhập.", Kit.VOICE, "", GOOGLE},
         {"Giọng đọc Google", "Cần để HUE-EX2 đọc câu trả lời. App chạy ngầm, không có màn hình.", Kit.SPEECH, "", GOOGLE},
         {"SmartTube", "YouTube không quảng cáo cho màn hình lớn, nút to. Muốn nghe tiếp khi mở app khác: trong SmartTube vào Cài đặt › Chung › Phát lại trong nền, chọn Chỉ âm thanh.", "org.smarttube.stable", "yuliskov/SmartTube SmartTube_stable_{v}_arm64-v8a.apk",
             "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a"},
+        {"YouTube ReVanced", "YouTube giống trên điện thoại, không quảng cáo, nghe tiếp khi mở app khác. Cần cài Dịch vụ microG ở cuối danh sách trước.", "app.revanced.android.youtube",
+            "https://github.com/NoName-exe/revanced/releases/download/120/youtube-revanced-v20.40.45-all.apk",
+            "637c226c67aec0cdbc6f49cd476d5247f999122606286273e16233a913a088b4"},
         {"Metrolist (YouTube Music)", "Nghe nhạc từ YouTube Music, không quảng cáo, chạy nền. App YouTube Music gốc cần dịch vụ Google Play nên không mở được trên xe.", "com.metrolist.music", "MetrolistGroup/Metrolist Metrolist-foss.apk",
             "e32c4f2efd7ee9548faee22e45a60425f7728a55a610fd5e8ab9364f74b7bcc9"},
         {"Spotify", "Nghe nhạc.", "com.spotify.music", "", "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"},
+        {"SoundCloud", "Nghe nhạc.", "com.soundcloud.android", "", "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"},
         {"VLC", "Xem video và nghe nhạc từ USB.", "org.videolan.vlc", "https://get.videolan.org/vlc-android/last/VLC-Android-{v}-arm64-v8a.apk",
             "c8768d2cea0c4b622e419b4b4715981946821e4ebc035fb41776cad395a7f68e"},
         {"Vietmap Live", "Dẫn đường, cảnh báo tốc độ và camera.", "vn.vietmap.live", "", "684cedb49ccaca3e114de682417001b14e9d945d6f73cf05b25ca354d4a8bfee"},
-        {"Waze", "Dẫn đường, cảnh báo giao thông.", "com.waze", "", "03637f6c5d8f604e6fdb79a6ffbfa578de4e318f8da22fc6106665247f8807d7"},
+        {"Waze", "Dẫn đường, cảnh báo giao thông.", WAZE, "", "03637f6c5d8f604e6fdb79a6ffbfa578de4e318f8da22fc6106665247f8807d7"},
+        {"Waze Mod", "Waze bản tiếng Việt của wazemod.io.vn: biển giới hạn tốc độ to, đọc tốc độ cho phép, báo khi chạy quá. Dùng thay Waze gốc, không cài cùng lúc được.", WAZE,
+            "https://media.chisadin.id.vn/Waze/V17/Legacy/Waze_Mod_8.0_release_20261122_014157.apk",
+            "4305d945e2a61cd6e36e81ceb8bc64ac083112a18e45e5e550feabd5b7f48f8a"},
         {"Google Maps", "Bản đồ, dẫn đường. Có thể cần dịch vụ Google Play để đăng nhập.", "com.google.android.apps.maps", "", GOOGLE},
         {"Tìm Trạm Sạc", "Tìm trạm sạc xe điện.", "com.phutruongck.timtramsac", "", "2e815f297a11220c50884fdd2adebb0d560bb370c52d37b88e79cf0b9838f4ff"},
         {"VTVgo", "Xem truyền hình. Chỉ xem khi xe đỗ.", "vn.vtv.vtvgo", "", "651a068b47d26e1a79ba6fcdae64eab8b512bde27d1ca60e20686cf06c94f227"},
@@ -67,11 +75,33 @@ final class Shop {
             "d732e4055c97f8d7a43170a6dc737dc71b6f3e0410940e1b3706c6ade1ff3488"},
     };
 
-    /** SHA-256 của các file ở bản phát hành kho-app: Cài đặt Android, bộ nghe A, bộ nghe B. Đăng file mới thì sửa ở đây. */
+    /**
+     * SHA-256 của các file có link cố định: Cài đặt Android, bộ nghe A, bộ nghe B, microG, YouTube ReVanced, Waze Mod.
+     * Khóa ký của chúng công khai hoặc không phải của hãng nên phải đúng từng byte. Đổi link thì sửa ở đây.
+     */
     private static final List<String> OWN = java.util.Arrays.asList(
         "ae6783a16518782c9ebf013f06484cd666614e2c3362cba5805a8f4e920dbff0",
         "510dca9d39c167622b389f27beca2d1c93807f15e0d431c0cc7204f61d730bc5",
-        "b78972230cfb68b5ae10d7ed96576afa2980c5e296125f5df275cdcf8a74d41e");
+        "b78972230cfb68b5ae10d7ed96576afa2980c5e296125f5df275cdcf8a74d41e",
+        "62119f040d629a9cd3225f280649a464936730c6466cafb5b9dd5ded14269a65",
+        "7d236ad2a7596bc603977555bf23df69b94d57cd01dba3883dfe429582b4c750",
+        "23c7fdf3699ede18ae8e6cc31a26f6cdb3eed3624fb040f919e986a75c2e26e8");
+
+    /** Link cố định, không tự có bản mới. */
+    static boolean fixed(String source) { return source.startsWith("https:") && !source.contains("{v}"); }
+
+    static boolean modded(String[] app) { return app[2].equals("app.revanced.android.youtube") || WAZE.equals(app[2]) && fixed(app[3]); }
+
+    /** Waze và Waze Mod chung tên gói: phải xem chữ ký mới biết đang cài bản nào. */
+    static boolean installed(Context c, String[] app) {
+        if (!Apps.installed(c, app[2])) return false;
+        if (!WAZE.equals(app[2])) return true;
+        try {
+            return signed(c.getPackageManager().getPackageInfo(WAZE, PackageManager.GET_SIGNATURES), app[4]);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
 
     private Shop() { }
 
@@ -79,6 +109,7 @@ final class Shop {
 
     /** App đang tải và file đang ghi, để hiện phần trăm. */
     private static volatile String loading = "";
+    private static volatile String from = "";
     private static volatile File target;
     private static volatile long[] size = new long[1];
 
@@ -90,6 +121,8 @@ final class Shop {
         return all <= 0 ? 0 : (int) Math.min(100, f.length() * 100 / all);
     }
 
+    static int progress(String[] app) { return from.equals(app[3]) ? progress(app[2]) : -1; }
+
     /** Tải, kiểm tra đúng app và đúng người ký, rồi giao cho hệ thống cài. Chạy trên luồng nền. */
     static synchronized String install(Context c, String pkg, String source, String cert) {
         File dir = new File(c.getCacheDir(), "kho");
@@ -99,11 +132,12 @@ final class Shop {
             if (!dir.isDirectory() && !dir.mkdirs()) return "Không tải được app: không ghi được vào bộ nhớ";
             size = new long[1];
             target = f;
+            from = source;
             loading = pkg;
             Updater.download(source.length() == 0 ? pure(pkg).url : link(source), f, MAX_BYTES, size);
             List<File> parts = parts(f, dir);
-            // Ba gói tự đăng ký bằng khóa AOSP công khai nên chữ ký APK không đủ, phải đúng từng byte.
-            if (source.contains(Updater.REPO) && !OWN.contains(sha256(f)) || !genuine(c, parts.get(0), pkg, cert)) return "File tải về không đúng chữ ký, không cài";
+            if (fixed(source) && !OWN.contains(sha256(f)) || !genuine(c, parts.get(0), pkg, cert)) return "File tải về không đúng chữ ký, không cài";
+            if (WAZE.equals(pkg) && !clear(c, cert)) return "Chưa gỡ được bản Waze đang có. Gỡ ở Quản lý app rồi bấm Tải lại";
             Updater.installFiles(c, parts);
             return "Tải xong, đang cài";
         } catch (IOException | JSONException | RuntimeException e) {
@@ -112,6 +146,14 @@ final class Shop {
             loading = "";
             empty(dir);
         }
+    }
+
+    /** Gỡ bản Waze ký khác, vì Android không cho cài đè. */
+    private static boolean clear(Context c, String cert) {
+        if (!Apps.installed(c, WAZE) || installed(c, new String[]{"", "", WAZE, "", cert})) return true;
+        Apps.uninstall(c, WAZE);
+        for (int i = 0; i < 60 && Apps.installed(c, WAZE); i++) android.os.SystemClock.sleep(500);
+        return !Apps.installed(c, WAZE);
     }
 
     private static void empty(File dir) {
@@ -213,6 +255,8 @@ final class Shop {
             if (from + length > answer.length()) continue;
             String url = answer.substring(from, from + length);
             Pure p = new Pure(url, field(url, "vn"), number(field(url, "vc")));
+            // Bản cho TV (SoundCloud) không dùng được bằng cảm ứng.
+            if (p.name.contains("-tv-")) continue;
             if (m.group(1).equals("XAPK")) return p;
             if (apk == null) apk = p;
         }
@@ -285,7 +329,12 @@ final class Shop {
     @SuppressWarnings("deprecation")
     private static boolean genuine(Context c, File f, String pkg, String cert) {
         PackageInfo i = c.getPackageManager().getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES);
-        return i != null && pkg.equals(i.packageName) && i.signatures != null && i.signatures.length == 1 && cert.equals(sha256(i.signatures[0].toByteArray()));
+        return i != null && pkg.equals(i.packageName) && signed(i, cert);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean signed(PackageInfo i, String cert) {
+        return i.signatures != null && i.signatures.length == 1 && cert.equals(sha256(i.signatures[0].toByteArray()));
     }
 
     private static String sha256(File f) throws IOException {
@@ -330,6 +379,7 @@ final class Shop {
         {"org.smarttube.stable", "https://github.com/yuliskov.png?size=128"},
         {"com.metrolist.music", "https://github.com/MetrolistGroup.png?size=128"},
         {"app.revanced.android.gms", "https://github.com/ReVanced.png?size=128"},
+        {"app.revanced.android.youtube", "https://github.com/ReVanced.png?size=128"},
     };
     private static final long KEEP_MS = 24L * 3600 * 1000;
     private static long tried;
@@ -346,19 +396,22 @@ final class Shop {
         }
     }
 
-    static String version(Context c, String pkg) {
+    static String version(Context c, String[] app) {
+        String pkg = app[2];
         String now = "";
         try {
-            now = Lang.t("Đã cài bản") + " " + c.getPackageManager().getPackageInfo(pkg, 0).versionName;
+            if (installed(c, app)) now = Lang.t("Đã cài bản") + " " + c.getPackageManager().getPackageInfo(pkg, 0).versionName;
         } catch (PackageManager.NameNotFoundException e) {
             // Chưa cài.
         }
-        String latest = prefs(c).getString("ban-" + pkg, "");
+        String latest = fixed(app[3]) ? "" : prefs(c).getString("ban-" + pkg, "");
         return now + (now.length() > 0 && latest.length() > 0 ? " · " : "") + (latest.length() > 0 ? Lang.t("Mới nhất") + " " + latest : "");
     }
 
     /** Kho đang có bản mới hơn bản đã cài. */
-    static boolean stale(Context c, String pkg) {
+    static boolean stale(Context c, String[] app) {
+        if (fixed(app[3])) return false;
+        String pkg = app[2];
         try {
             PackageInfo i = c.getPackageManager().getPackageInfo(pkg, 0);
             long code = prefs(c).getLong("ma-" + pkg, 0);
@@ -372,12 +425,12 @@ final class Shop {
     /** Lấy hình và số phiên bản mới nhất, tối đa mỗi ngày một lần. true nếu vừa lấy. Chạy trên luồng nền. */
     static boolean look(Context c) {
         long up = android.os.SystemClock.elapsedRealtime();
-        long age = System.currentTimeMillis() - prefs(c).getLong("luc3", 0);
+        long age = System.currentTimeMillis() - prefs(c).getLong("luc4", 0);
         if (age >= 0 && age < KEEP_MS || tried != 0 && up - tried < 600000) return false;
         tried = up;
         boolean all = true;
         for (String[] app : APPS) all &= look(c, app[2], app[3]);
-        if (all) prefs(c).edit().putLong("luc3", System.currentTimeMillis()).apply();
+        if (all) prefs(c).edit().putLong("luc4", System.currentTimeMillis()).apply();
         return true;
     }
 

@@ -733,6 +733,12 @@ public final class BackgroundService extends Service {
         }
     };
 
+    private boolean openWindow() {
+        Map<Signals, Reading> m = new EnumMap<Signals, Reading>(Signals.class);
+        for (Signals s : DoorVent.WINDOWS) m.put(s, source.read(s));
+        return new Snapshot(m).windows().startsWith("Mở");
+    }
+
     private int recircPasses;
     /** Kiểm hai lượt vì xe có thể tự đổi lại gió ngoài trong lúc khởi động. */
     private final Runnable recircStart = new Runnable() {
@@ -743,7 +749,8 @@ public final class BackgroundService extends Service {
                 worker.postDelayed(this, 3000);
                 return;
             }
-            if (!on) note("Bật xe, lấy gió trong: " + commands.send(Commands.Kind.RECIRC, 1));
+            // Kính đang mở thì "Lấy gió ngoài khi mở kính" lo.
+            if (!on && !(memory.fresh() && openWindow())) note("Bật xe, lấy gió trong: " + commands.send(Commands.Kind.RECIRC, 1));
             if (++recircPasses < 2) worker.postDelayed(this, 12000);
         }
     };
@@ -995,7 +1002,7 @@ public final class BackgroundService extends Service {
         Snapshot s = new Snapshot(m);
         trip.look(s, System.currentTimeMillis());
         if (memory.chargeAlert()) watchCharge();
-        if (memory.ventCycle() && SystemClock.elapsedRealtime() - ventAt > 180000) {
+        if (memory.ventCycle() && SystemClock.elapsedRealtime() - ventAt > memory.ventMinutes() * 60000L) {
             ventAt = SystemClock.elapsedRealtime();
             Map<Signals, Reading> air = new EnumMap<Signals, Reading>(Signals.class);
             for (Signals x : new Signals[]{Signals.HVAC_POWER, Signals.HVAC_VENT, Signals.DEFROST_FRONT}) air.put(x, source.read(x));

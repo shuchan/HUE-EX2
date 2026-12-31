@@ -273,7 +273,7 @@ public final class Snapshot {
         Double v = num(s, 0, 100);
         // Hé: kính vừa nhúc nhích là xe đã nhận, chờ đúng số thì lệnh kéo lên bị giữ lại phía sau.
         if (target == DoorVent.LEVEL) return v != null && v > DoorVent.SHUT && v <= DoorVent.MOST;
-        return v != null && Math.abs(v - target) <= (target == 0 ? DoorVent.SHUT : 6);
+        return v != null && Math.abs(v - target) <= (target == 0 ? DoorVent.SHUT : target == 100 ? 2 : 6);
     }
 
     /** Những gì còn mở khi rời xe; rỗng nếu đã đóng hết. */

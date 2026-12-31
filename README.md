@@ -10,9 +10,9 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). K
 
 ## Hai bản
 - **Ver 1** (trang này): miễn phí, công khai mã nguồn. Các bản 0.x tới 0.27.2 nay gọi là ver 1.
-- **Ver 2**: miễn phí, giao diện mới giống cài đặt gốc của xe, thêm Năng lượng và Tự động, không công khai mã nguồn. Khi phát hành cũng tải tại trang này.
+- **Ver 2**: miễn phí, giao diện mới giống cài đặt gốc của xe, thêm Năng lượng và Tự động: [tải HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk).
 
-Tải ver 1: [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2.apk). Các link "bản mới nhất" ở trang này sẽ là ver 2 khi ver 2 phát hành.
+Tải ver 1: [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2.apk). Các link "bản mới nhất" ở trang này là ver 2.
 
 Ver 1 tự lên ver 2 khi có và giữ cài đặt, trừ màu, nền và cách xếp Trang chủ; muốn ở lại ver 1 thì tắt **Tự lên ver 2** ở Cài đặt › Chung. Công tắc này có từ bản 1.27.2; bản cũ hơn đang bật tự cập nhật thì lên thẳng bản mới nhất. Đã lên ver 2 thì không quay về ver 1.
 
@@ -36,7 +36,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 | Ghi hình | **Ghi 4 camera, đoạn 1–5 phút, giữ đoạn quan trọng, kèm ngày giờ và tốc độ** |
 | Âm thanh | Dừng nhạc khi mở cửa · Giới hạn âm lượng lúc bật xe · **EQ cho CarPlay và SmartTube, lưu nhiều kiểu** |
 | Giọng nói | **Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt** · Hỏi Google, thời tiết, quãng đường · **Bấm đúp nút mic** |
-| Ứng dụng | **Mở tính năng ẩn CarPlay không dây và Android Auto** · **Tự mở app, chia đôi hai app cạnh nhau, Kho app** · Khóa trẻ em<br>Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix |
+| Ứng dụng | **Mở tính năng ẩn CarPlay không dây và Android Auto** · **Tự mở app, chia đôi hai app cạnh nhau, Kho app** · Khóa trẻ em<br>Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, SoundCloud, TikTok, VTVgo, Tìm Trạm Sạc, Netflix |
 | Màn hình | Sáng/tối/theo xe, tiếng Việt và Anh · Độ sáng và đèn viền theo đèn pha · Tắt màn hình, hình nền · Widget, thanh trên/dưới |
 | Cài đặt | Báo khi sạc đủ · Tự cập nhật GitHub · **Chế độ xưởng** · Sao lưu/khôi phục USB · Nhật ký, tín hiệu xe |
 
@@ -79,7 +79,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Giữ gió trong, tự bật lại khi xe chuyển sang gió ngoài
 - Tự lấy gió ngoài khi mở kính
 - Một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa
-- Tự luân phiên hướng gió
+- Tự luân phiên hướng gió, đổi sau mỗi 2 tới 20 phút
 
 ### Cửa và kính
 ![Cửa và kính](anh/cua-kinh.png)
@@ -142,9 +142,9 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - **Lưu 3 cặp app để mở nhanh**
 - **Cài app từ file APK trên USB**
 - Mở, dừng, gỡ app cài thêm, dừng app chạy ngầm
-- **Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tìm Trạm Sạc, Netflix**
+- **Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, SoundCloud, TikTok, VTVgo, Tìm Trạm Sạc, Netflix**
 - Giữ nhạc và dẫn đường chạy nền (xe vốn tự đóng app cài thêm sau 30 giây), tự dừng app không dùng cho máy nhẹ
-- Kho app: SmartTube, Metrolist (nghe YouTube Music), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
+- Kho app: SmartTube, YouTube ReVanced, Metrolist (nghe YouTube Music), Waze Mod (đọc giới hạn tốc độ), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài
 - Khóa màn hình cho trẻ em
 - Gỡ sạch HUE-EX2: trả lại những gì app đã đổi trên xe rồi tự gỡ
 

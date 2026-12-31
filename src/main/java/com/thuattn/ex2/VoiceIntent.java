@@ -55,7 +55,7 @@ final class VoiceIntent {
         if (Songs.wanted(spoken) != null) return of(Type.SONG, 0);
         // "của" và "cửa" cũng vậy; "đô la" không phải nhiệt độ.
         // "đóng kính lại" và "đóng kính lái" chỉ khác nhau ở dấu.
-        String s = plain(Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replace("kính lại", "kính").replace("của", " ").replace("đô la", " "));
+        String s = plain(Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replace("kính lại", "kính").replace("của", " ").replace("kiếng", "kính").replace("đô la", " "));
         // "chọn 2 app", "mở trang hai app" là nút và trang của app.
         // "ứng dụng" bỏ dấu có chữ "dung" như "đừng".
         if (has(s.replace(" ung dung ", " app "), TWO) && !has(s.replace(" ung dung ", " app "), "dung", "khong", "khoan", "chon", "trang")) return of(Type.PAIR, has(s, "tat", "dong", "thoat", "ngat", "bo") ? 0 : 1);
@@ -70,7 +70,7 @@ final class VoiceIntent {
         }
         boolean on = has(s, "bat", "mo");
         // "tự động" bỏ dấu có chữ "dong" như "đóng".
-        boolean off = has(s.replace(" tu dong ", " "), "tat", "dong", "ngat");
+        boolean off = has(s.replace(" tu dong ", " ").replace(" tat ca ", " "), "tat", "dong", "ngat");
         if (has(s, "sac khong day") && on != off && !has(s, "dung", "khoan")) return command(Commands.Kind.WIRELESS, on ? 1 : 0);
         if (has(s, "dung", "khong", "khoan") && !has(s, "khong khi")) return of(Type.UNKNOWN, 0);
         String same = synonym(spoken, s);

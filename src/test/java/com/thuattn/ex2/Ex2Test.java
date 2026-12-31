@@ -60,8 +60,16 @@ public class Ex2Test {
         String r=l.report("h"); assertFalse(r.contains("same")); assertFalse(r.contains("t2 ")); assertTrue(r.contains("t4 TURN_LEVER: 3 -> 4")); }
     @Test public void modesAndClosingWindowsWorkWhileDriving(){ Real r=new Real(); r.put(Signals.GEAR,8,0); r.put(Signals.SPEED_PANEL,900,0); Commands c=cmd(r); assertEquals(Commands.DONE,c.send(Commands.Kind.DRIVE,3)); assertEquals(Commands.DONE,c.send(Commands.Kind.REGEN,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,0)); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,100)); }
     @Test public void climateWorksWhileDriving(){ Real r=new Real(); r.put(Signals.GEAR,8,0); r.put(Signals.SPEED_PANEL,900,0); assertEquals(Commands.DONE,cmd(r).send(Commands.Kind.FAN,3)); }
+    /** Kính sau trái dừng ở 60 lần đầu, gửi lại mới xuống hết. */
+    public static class Sticky extends Real { int sent; @Override public void setIntProperty(int id,int a,int v){ if(id==0x13400BC0&&a==256&&sent++==0){ put(Signals.WIN_RL,60,3); return; } super.setIntProperty(id,a,v); } }
+    @Test public void lowersEveryWindowAllTheWay(){ Sticky r=new Sticky(); assertEquals(Commands.DONE,cmd(r).send(Commands.Kind.WINDOWS,100)); assertEquals(2,r.sent);
+        assertEquals("COMMAND:WINDOWS:100",v("hạ tất cả kính")); assertEquals("COMMAND:WINDOWS:0",v("đóng tất cả kính")); assertEquals("COMMAND:WINDOWS:100",v("hạ hết kiếng xuống")); }
+    @Test public void acceptsWindowsThatStopNearTheBottom(){ Real r=new Real(){ @Override public void setIntProperty(int id,int a,int v){ super.setIntProperty(id,a,id==0x13400BC0&&v==100?95:v); } }; assertEquals(Commands.DONE,cmd(r).send(Commands.Kind.WINDOWS,100)); }
+    /** Kéo lên mà kẹt (có thể vướng tay) thì không được gửi lại. */
+    @Test public void neverRepeatsClosing(){ Real r=new Real(){ @Override public void setIntProperty(int id,int a,int v){ writes++; } }; r.put(Signals.WIN_RL,60,3); assertEquals(Commands.UNCHANGED,cmd(r).send(Commands.Kind.WINDOWS,0)); assertEquals(4,r.writes); }
+    @Test public void playingBeatsPaused(){ assertTrue(Player.rank(3)>Player.rank(6)); assertTrue(Player.rank(6)>Player.rank(2)); assertTrue(Player.rank(2)>Player.rank(0)); }
     @Test public void windowsAndTrunks(){ Real r=new Real(); Commands c=cmd(r); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,10)); assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,0));
-        assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.WINDOWS,50)); assertEquals(Commands.DONE,c.send(Commands.Kind.HOOD,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.TRUNK,1));
+        assertEquals(Commands.DONE,c.send(Commands.Kind.WINDOWS,50)); assertEquals("Giá trị không hợp lệ",c.send(Commands.Kind.WINDOWS,40)); assertEquals(Commands.DONE,c.send(Commands.Kind.HOOD,1)); assertEquals(Commands.DONE,c.send(Commands.Kind.TRUNK,1));
         int n=r.writes; assertEquals("Cốp đang mở sẵn",c.send(Commands.Kind.TRUNK,1)); r.m.remove(Signals.HOOD.id*4096L); assertTrue(c.send(Commands.Kind.HOOD,1).startsWith("Chưa gửi")); assertEquals(n,r.writes); }
     @Test public void restoresOnlyWhenParkedAndDifferent(){ Real r=new Real(); Commands c=cmd(r); SignalLog l=new SignalLog(10); r.put(Signals.GEAR,8,0); assertFalse(c.restore(3,3,l,"t")); assertEquals(0,r.writes);
         r.put(Signals.GEAR,4,0); assertTrue(c.restore(1,2,l,"t")); assertEquals(0,r.writes); assertTrue(c.restore(3,3,l,"t")); assertTrue(l.report("").contains("NHỚ DRIVE=3: Xe đã nhận lệnh")); }
@@ -248,6 +256,9 @@ public class Ex2Test {
         assertTrue(p.url.endsWith(c));
         assertEquals("9", Shop.newest(pure("APK", "1%7CA%7Cdm49OQ")).name);
         assertNull(Shop.newest("không có gì"));
+        // vn=1-tv-release: bản cho TV thì bỏ qua.
+        assertEquals("9", Shop.newest(pure("XAPK", "1%7CA%7Cdm49MS10di1yZWxlYXNl") + pure("XAPK", "1%7CA%7Cdm49OQ")).name);
+        for (String[] a : Shop.APPS) assertEquals(a[0], 64, a[4].length());
     }
 
     @Test public void doorVentOpensThenCloses() {

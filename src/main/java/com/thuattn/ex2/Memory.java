@@ -91,7 +91,10 @@ final class Memory {
 
     boolean ventCycle() { return p.getBoolean("ventCycle", false); }
     void ventCycle(boolean v) { p.edit().putBoolean("ventCycle", v).apply(); }
-    boolean fresh() { return p.getBoolean("fresh", false); }
+    /** Số phút giữa hai lần tự đổi hướng gió. */
+    int ventMinutes() { return p.getInt("ventMinutes", 3); }
+    void ventMinutes(int v) { p.edit().putInt("ventMinutes", v).apply(); }
+    boolean fresh() { return p.getBoolean("fresh", true); }
     void fresh(boolean v) { p.edit().putBoolean("fresh", v).apply(); }
     void capPercent(int v) { p.edit().putInt("capPercent", v).apply(); }
     /** Phiên bản đã chụp các trang để kiểm tra giao diện. */

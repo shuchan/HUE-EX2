@@ -19,6 +19,7 @@ final class Habits {
     private String doors = Snapshot.NONE;
     private boolean aired;
     private long freshNext;
+    private int freshFails;
 
     Habits(Context context, Memory memory, Commands commands, Logger logger) {
         this.context = context;
@@ -51,15 +52,21 @@ final class Habits {
 
     /** Mở kính thì lấy gió ngoài; đóng hết thì trả lại gió trong nếu chính app đã đổi. */
     private void fresh(Snapshot s, long now) {
-        if (!Boolean.TRUE.equals(s.flag(Signals.HVAC_POWER)) || now < freshNext) return;
-        Boolean inside = s.flag(Signals.HVAC_RECIRC);
-        boolean open = s.windows().startsWith("Mở");
         boolean closed = s.windows().startsWith("Đóng");
-        if (open && Boolean.TRUE.equals(inside) && !aired) {
+        if (closed) freshFails = 0;
+        if (now < freshNext) return;
+        Boolean inside = s.flag(Signals.HVAC_RECIRC);
+        // Đang mở cửa thì chờ: "Mở cửa tự hé kính" chỉ hé một lát rồi kéo lên.
+        boolean open = s.windows().startsWith("Mở") && !s.doors().startsWith("Mở");
+        if (open && Boolean.TRUE.equals(inside) && !aired && freshFails < 3) {
+            // Hạ kính thường tắt luôn điều hòa: vẫn đổi cửa gió, nhưng không để xe vì thế mà bật quạt lên.
+            boolean idle = Boolean.FALSE.equals(s.flag(Signals.HVAC_POWER));
             String r = commands.send(Commands.Kind.RECIRC, 0);
+            if (idle && Boolean.TRUE.equals(commands.on(Commands.Kind.POWER))) commands.send(Commands.Kind.POWER, 0);
             aired = r.equals(Commands.DONE);
+            freshFails = aired ? 0 : freshFails + 1;
             freshNext = now + RETRY_MS;
-            logger.note("Mở kính, lấy gió ngoài: " + r);
+            logger.note("Mở kính, lấy gió ngoài" + (idle ? " (điều hòa đang tắt)" : "") + ": " + r);
         } else if (closed && aired) {
             aired = false;
             if (Boolean.FALSE.equals(inside)) logger.note("Đóng kính, trả lại gió trong: " + commands.send(Commands.Kind.RECIRC, 1));
@@ -84,6 +91,7 @@ final class Habits {
     void reset() {
         doors = Snapshot.NONE;
         aired = false;
+        freshFails = 0;
         outside = 0;
         fails = 0;
     }
@@ -93,6 +101,8 @@ final class Habits {
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        CarMusic m = CarMusic.now(c);
+        if (m != null && m.playing) CarMusic.press(CarMusic.PAUSE);
         return WirelessCarPlay.stopMusic(c);
     }
 

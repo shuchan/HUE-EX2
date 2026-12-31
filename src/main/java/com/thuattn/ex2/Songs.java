@@ -31,9 +31,19 @@ final class Songs {
         return m.find() ? m.group(1) : null;
     }
 
+    /** App YouTube để mở bài: app đang phát trước, rồi tới app đã cài. null nếu chưa có. */
+    static String tubeApp(Context c) {
+        String[] all = {PLAYER, "app.revanced.android.youtube", "com.google.android.youtube"};
+        String now = Player.now(c).app();
+        for (String x : all) if (x.equals(now)) return x;
+        for (String x : all) if (Apps.installed(c, x)) return x;
+        return null;
+    }
+
     /** Trả lời trên luồng khác: mạng chậm không được giữ luồng đọc xe. */
     static void play(final Context c, final String what, final AskGoogle.Said out) {
-        if (!Apps.installed(c, PLAYER)) {
+        final String app = tubeApp(c);
+        if (app == null) {
             out.answer("Chưa cài SmartTube, vào Ứng dụng, Kho app để cài");
             return;
         }
@@ -53,11 +63,11 @@ final class Songs {
                 }
                 try {
                     c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(id == null ? url : "https://www.youtube.com/watch?v=" + id))
-                        .setPackage(PLAYER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        .setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     out.answer((id == null ? "Đang tìm " : "Đang mở ") + what);
                 } catch (RuntimeException e) {
-                    android.util.Log.w("HueEx2", "SmartTube không mở", e);
-                    out.answer("Chưa mở được SmartTube");
+                    android.util.Log.w("HueEx2", app + " không mở", e);
+                    out.answer("Chưa mở được YouTube");
                 }
             }
         }.start();

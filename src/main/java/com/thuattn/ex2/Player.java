@@ -13,29 +13,52 @@ final class Player {
     final String title;
     final boolean playing;
     private final MediaController controller;
+    /** Trình phát gốc của xe: nhạc USB, Bluetooth, radio. */
+    private final boolean own;
 
-    private Player(MediaController c, String title, boolean playing) {
+    private Player(MediaController c, String title, boolean playing) { this(c, false, title, playing); }
+
+    private Player(MediaController c, boolean own, String title, boolean playing) {
         controller = c;
+        this.own = own;
         this.title = title;
         this.playing = playing;
     }
 
+    static final int PAUSED = 1, PLAYING = 3;
+
+    /** Đang phát hơn đang tải, đang tải hơn tạm dừng, tạm dừng hơn app chỉ mở phiên cho có. */
+    static int rank(int state) {
+        switch (state) {
+            case PlaybackState.STATE_PLAYING: return PLAYING;
+            case PlaybackState.STATE_BUFFERING: case PlaybackState.STATE_CONNECTING: case PlaybackState.STATE_SKIPPING_TO_NEXT:
+            case PlaybackState.STATE_SKIPPING_TO_PREVIOUS: case PlaybackState.STATE_FAST_FORWARDING: case PlaybackState.STATE_REWINDING: return 2;
+            case PlaybackState.STATE_PAUSED: return PAUSED;
+            default: return 0;
+        }
+    }
+
     static Player now(Context c) {
         MediaController best = null;
-        boolean playing = false;
+        int top = -1;
         try {
             MediaSessionManager m = (MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
             List<MediaController> all = m.getActiveSessions((ComponentName) null);
             for (MediaController x : all) {
                 PlaybackState s = x.getPlaybackState();
-                boolean p = s != null && s.getState() == PlaybackState.STATE_PLAYING;
-                if (best == null || p && !playing) {
+                int r = rank(s == null ? PlaybackState.STATE_NONE : s.getState());
+                if (r > top) {
                     best = x;
-                    playing = p;
+                    top = r;
                 }
             }
         } catch (RuntimeException e) {
             return new Player(null, "Không đọc được nhạc", false);
+        }
+        boolean playing = top == PLAYING;
+        if (!playing) {
+            CarMusic m = CarMusic.now(c);
+            if (m != null && (m.playing || top < PAUSED)) return new Player(null, true, m.title, m.playing);
         }
         if (best == null) return new Player(null, "Chưa có nhạc", false);
         String t = null;
@@ -51,21 +74,24 @@ final class Player {
         return new Player(best, a == null || a.length() == 0 ? t : t + " · " + a, playing);
     }
 
-    boolean usable() { return controller != null; }
-    void next() { if (usable()) controller.getTransportControls().skipToNext(); }
-    void previous() { if (usable()) controller.getTransportControls().skipToPrevious(); }
+    boolean usable() { return own || controller != null; }
+    /** Gói của app đang giữ nhạc, rỗng nếu không có. */
+    String app() { return controller != null ? controller.getPackageName() : ""; }
+    void next() { if (own) CarMusic.press(CarMusic.NEXT); else if (usable()) controller.getTransportControls().skipToNext(); }
+    void previous() { if (own) CarMusic.press(CarMusic.PREVIOUS); else if (usable()) controller.getTransportControls().skipToPrevious(); }
 
     void toggle() { play(!playing); }
 
     void play(boolean on) {
         if (!usable()) return;
-        if (on) controller.getTransportControls().play();
+        if (own) CarMusic.press(on ? CarMusic.PLAY : CarMusic.PAUSE);
+        else if (on) controller.getTransportControls().play();
         else controller.getTransportControls().pause();
     }
 
     /** Đang phát từ app cài thêm. Hệ thống của xe không chuyển nút bài trước, bài sau cho các app này. */
     boolean fromAdded(Context c) {
-        if (!usable()) return false;
+        if (controller == null) return false;
         PlaybackState s = controller.getPlaybackState();
         int now = s == null ? PlaybackState.STATE_NONE : s.getState();
         // Đang tải hay đang chuyển bài cũng tính là đang phát.

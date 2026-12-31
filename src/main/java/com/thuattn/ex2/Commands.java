@@ -124,7 +124,26 @@ public final class Commands {
         int tries = k.slow() ? 100 : 20;
         for (int i = 0; i < tries; i++) {
             pause();
-            if (matches(k, value, look(k == Kind.WINDOWS ? WINDOW_SIGNALS : new Signals[]{k.check}))) return DONE;
+            Snapshot s = look(k == Kind.WINDOWS ? WINDOW_SIGNALS : new Signals[]{k.check});
+            if (matches(k, value, s)) return DONE;
+            // Có kính nhận lệnh hụt hoặc dừng giữa chừng: gửi lại riêng kính đó. Chỉ khi hạ, kéo lên mà vướng tay thì không được gửi lại.
+            if (k.window() && value > DoorVent.LEVEL && i % 25 == 24) {
+                for (int n = 0; n < k.areas.length; n++) {
+                    Signals w = k == Kind.WINDOWS ? WINDOW_SIGNALS[n] : k.check;
+                    Double at = s.windowValue(w);
+                    if (at != null && at < value && !s.windowNear(w, value)) source.write(k.id, k.areas[n], payload(k, value));
+                }
+            }
+        }
+        // Có xe báo 9x khi kính đã xuống tận cùng.
+        if (k.window() && value == 100) {
+            boolean low = true;
+            Snapshot s = look(k == Kind.WINDOWS ? WINDOW_SIGNALS : new Signals[]{k.check});
+            for (Signals w : k == Kind.WINDOWS ? WINDOW_SIGNALS : new Signals[]{k.check}) {
+                Double at = s.windowValue(w);
+                low &= at != null && at >= 90;
+            }
+            if (low) return DONE;
         }
         return UNCHANGED;
     }
@@ -200,7 +219,7 @@ public final class Commands {
             case TEMP: return v >= 17 && v <= 32;
             case DRIVE: case REGEN: return v >= 1 && v <= 3;
             case HOOD: case TRUNK: return v == 1;
-            case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR: return v == 0 || v == 10 || v == 100;
+            case WINDOWS: case WINDOW_FL: case WINDOW_FR: case WINDOW_RL: case WINDOW_RR: return v == 0 || v == 10 || v == 50 || v == 100;
             case VENT: return v == 1 || v == 2 || v == 3 || v == 4 || v == 6;
             case LINGER: return v >= 0 && v <= 16;
             case GUIDE_LIGHT: return v >= 0 && v <= 12;

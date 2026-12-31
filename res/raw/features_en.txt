@@ -68,8 +68,8 @@
 * 3 saved app pairs for quick opening
 * Install apps from APK files on USB
 - Open, stop and uninstall added apps, stop background apps
-* App store: Google, Speech Services by Google, Vietmap Live, Waze, Google Maps, Spotify, TikTok, VTVgo, Tim Tram Sac, Netflix
-- App store: SmartTube, Metrolist (for YouTube Music), VLC, microG, Android Settings; checks the maker's signature before installing
+* App store: Google, Speech Services by Google, Vietmap Live, Waze, Google Maps, Spotify, SoundCloud, TikTok, VTVgo, Tim Tram Sac, Netflix
+- App store: SmartTube, YouTube ReVanced, Metrolist (for YouTube Music), Waze Mod (reads speed limits aloud), VLC, microG, Android Settings; checks the maker's signature before installing
 - Child screen lock
 - Remove HUE-EX2 cleanly: restores what the app changed on the car, then removes itself
 # Display
