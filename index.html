@@ -248,7 +248,26 @@
     <h2>Hướng dẫn cài</h2>
     <p class="sub">Chỉ dành cho màn hình <b>IHU629G</b> chạy Flyme Auto. Xem phiên bản ở Cài đặt xe › Xe của tôi, mục cuối. Chỉ làm khi xe đỗ, ở số P. Đây là cách của cộng đồng, không phải của Geely; bạn tự chịu trách nhiệm.</p>
 
-    <details class="guide" open><summary>Cách 1: xe đã mở khóa ADB (cần máy tính)</summary><div class="body">
+    <details class="guide" open><summary>Cách 1: xe chưa mở khóa ADB (dùng USB, khoảng 15 phút)</summary><div class="body">
+      <p class="warn"><b>Phần tự cài app của gói này chưa được thử trên xe thật.</b> Nếu app không hiện sau vài phút, làm Cách 2 một lần.</p>
+      <ol>
+        <li><span>Tải gói đúng phiên bản phần mềm của xe:</span>
+          <ul>
+            <li>Xe 1111: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip">tải gói 1111</a></li>
+            <li>Xe 1114: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114.zip">tải gói 1114</a></li>
+            <li>Xe 1121: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1121.zip">tải gói 1121</a></li>
+            <li>Xe 1136: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1136.zip">tải gói 1136</a></li>
+            <li>Xe 1141: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1141.zip">tải gói 1141</a></li>
+          </ul></li>
+        <li>Giải nén, chép <b>nguyên thư mục</b> <code>3C6025_…</code> vào gốc USB định dạng <b>FAT32</b>. Giữ nguyên file <code>update.zip</code> bên trong, không giải nén.</li>
+        <li>Cắm USB vào xe, chờ xe nhận. <b>Tắt Bluetooth</b>.</li>
+        <li>Mở Điện thoại, nhập mã <b>Engineering Mode</b> (<a href="#ma-menu">tính mã</a>). Bấm mục <b>tô màu xanh lá</b> để cài.</li>
+        <li>Gần cuối, màn hình báo <b>"Installation aborted"</b>. Đây là chuyện bình thường. Bấm giữ nút <b>bài trước</b> trên vô lăng tới khi xe khởi động lại.</li>
+        <li>Chờ 1 tới 2 phút, HUE-EX2 hiện trong danh sách app. ADB cũng đã mở sẵn.</li>
+      </ol>
+    </div></details>
+
+    <details class="guide"><summary>Cách 2: xe đã mở khóa ADB (cần máy tính)</summary><div class="body">
       <h4>Chuẩn bị trên máy tính Windows</h4>
       <ol>
         <li>Tải <a href="https://dl.google.com/android/repository/platform-tools-latest-windows.zip">platform-tools (file .zip của Google)</a>. Bấm chuột phải vào file, chọn <b>Extract All</b> (Giải nén tất cả). Bạn có thư mục <code>platform-tools</code>, bên trong có file <code>adb.exe</code>.</li>
@@ -271,25 +290,6 @@
       </ol>
       <p>Báo <code>'adb' is not recognized</code> là cửa sổ đen chưa mở đúng thư mục: làm lại bước 5. Báo <code>failed to stat</code> hoặc <code>No such file</code> là file APK chưa nằm cạnh <code>adb.exe</code>, hoặc tên file bị đổi, ví dụ <code>HUE-EX2 (1).apk</code>: đổi lại thành <code>HUE-EX2.apk</code>.</p>
       <p>Không quen gõ lệnh: dùng <a href="https://adbappcontrol.com/en/">ADB AppControl</a>, nhập IP, kết nối, chọn Install rồi chọn file APK.</p>
-    </div></details>
-
-    <details class="guide"><summary>Cách 2: xe chưa mở khóa ADB (khoảng 15 phút, dùng USB)</summary><div class="body">
-      <p class="warn"><b>Phần tự cài app của gói này chưa được thử trên xe thật.</b> Nếu app không hiện sau vài phút, làm Cách 1 một lần.</p>
-      <ol>
-        <li><span>Tải gói đúng phiên bản phần mềm của xe:</span>
-          <ul>
-            <li>Xe 1111: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip">tải gói 1111</a></li>
-            <li>Xe 1114: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114.zip">tải gói 1114</a></li>
-            <li>Xe 1121: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1121.zip">tải gói 1121</a></li>
-            <li>Xe 1136: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1136.zip">tải gói 1136</a></li>
-            <li>Xe 1141: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1141.zip">tải gói 1141</a></li>
-          </ul></li>
-        <li>Giải nén, chép <b>nguyên thư mục</b> <code>3C6025_…</code> vào gốc USB định dạng <b>FAT32</b>. Giữ nguyên file <code>update.zip</code> bên trong, không giải nén.</li>
-        <li>Cắm USB vào xe, chờ xe nhận. <b>Tắt Bluetooth</b>.</li>
-        <li>Mở Điện thoại, nhập mã <b>Engineering Mode</b> (<a href="#ma-menu">tính mã</a>). Bấm mục <b>tô màu xanh lá</b> để cài.</li>
-        <li>Gần cuối, màn hình báo <b>"Installation aborted"</b>. Đây là chuyện bình thường. Bấm giữ nút <b>bài trước</b> trên vô lăng tới khi xe khởi động lại.</li>
-        <li>Chờ 1 tới 2 phút, HUE-EX2 hiện trong danh sách app. ADB cũng đã mở sẵn.</li>
-      </ol>
     </div></details>
 
     <div class="calc" id="ma-menu">
@@ -330,7 +330,7 @@
     <details><summary>Cài trên điện thoại được không?</summary><div class="body">Không. App chỉ chạy trên đầu xe Geely EX2 (IHU629G, Android 9). Điện thoại không cài được.</div></details>
     <details><summary>Có ảnh hưởng bảo hành hay sửa phần mềm gốc không?</summary><div class="body">App không ghi vào phân vùng hệ thống (/system). Cài lần đầu cần bật ADB trên xe; CarPlay không dây, camera từng bên và ghi hình dùng quyền root qua ADB khi chạy. Chưa rõ hãng xử lý bảo hành thế nào, bạn tự cân nhắc. Gỡ app là xe trở lại như cũ; cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe.</div></details>
     <details><summary>An toàn khi xe đang chạy thế nào?</summary><div class="body">Trừ điều hòa, sạc không dây, âm lượng, kính, chế độ lái, phanh tái sinh và AEB, mọi lệnh điều khiển chỉ gửi khi xe ở số P và đứng yên. Mở cốp, rời xe và tắt AEB luôn hỏi xác nhận trên màn hình.</div></details>
-    <details><summary>Làm sao cài đặt?</summary><div class="body">Xem <a href="#cai-dat">hướng dẫn cài</a> ngay trên trang này: Cách 1 cho xe đã mở ADB, Cách 2 dùng gói USB cho xe chưa mở ADB.</div></details>
+    <details><summary>Làm sao cài đặt?</summary><div class="body">Xem <a href="#cai-dat">hướng dẫn cài</a> ngay trên trang này: Cách 1 dùng gói USB cho xe chưa mở khóa ADB, Cách 2 cho xe đã mở khóa ADB.</div></details>
     <details><summary>Báo lỗi, góp ý ở đâu?</summary><div class="body">Mở trang <a href="https://github.com/shuchan/HUE-EX2/issues">GitHub Issues</a>, hoặc <a href="#lien-he">nhắn Zalo cho tác giả</a>.</div></details>
   </section>
 
