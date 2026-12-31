@@ -14,3 +14,11 @@ CREATE TABLE IF NOT EXISTS web (
   n INTEGER NOT NULL,
   PRIMARY KEY (day, kind, key)
 );
+-- Số xe đang dùng app: chỉ có tổng số, không có từng xe. kind: ngay, tuan, thang, moi (lần đầu tiên). day: ngày đầu của kỳ đó. v: phiên bản app.
+CREATE TABLE IF NOT EXISTS dung (
+  day TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  v INTEGER NOT NULL,
+  n INTEGER NOT NULL,
+  PRIMARY KEY (day, kind, v)
+);

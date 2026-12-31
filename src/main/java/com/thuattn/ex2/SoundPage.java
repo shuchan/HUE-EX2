@@ -127,7 +127,6 @@ final class SoundPage {
 
     private View build() {
         LinearLayout root = column();
-        root.setBackgroundColor(Ui.BG);
 
         LinearLayout top = row();
         LinearLayout names = column();
@@ -417,7 +416,7 @@ final class SoundPage {
     private void dialog(String title, String message, String[] choices, final Change done) {
         final Dialog d = new Dialog(host);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(40), dp(32), dp(40), dp(32));
         c.addView(text(title, 34, Ui.TEXT, true));
         TextView m = text(message, 26, Ui.TEXT, false);
@@ -459,10 +458,17 @@ final class SoundPage {
         return l;
     }
 
+    /** Khung hộp thoại: luôn kín vì phía sau là trang khác. */
+    private LinearLayout sheet() {
+        LinearLayout c = panel();
+        c.setBackground(Ui.shape(host, Ui.CARD, Ui.CARD_RADIUS));
+        return c;
+    }
+
     private LinearLayout panel() {
         LinearLayout l = column();
         l.setPadding(dp(16), dp(12), dp(16), dp(12));
-        l.setBackground(Ui.shape(host, Ui.CARD, Ui.CARD_RADIUS));
+        l.setBackground(Ui.shape(host, Ui.PANEL, Ui.CARD_RADIUS));
         return l;
     }
 

@@ -17,10 +17,10 @@ import org.json.JSONObject;
 
 /**
  * Báo lỗi ẩn danh, tắt sẵn, chỉ chạy khi người dùng đồng ý. Không gửi câu nói, vị trí, tên thiết bị hay giá trị đọc từ xe,
- * và không kèm mã nhận diện. Máy chủ nằm ở thư mục may-chu.
+ * và không kèm mã nhận diện. Riêng đếm số xe (count) luôn chạy, chỉ gửi những gì có trong usage(). Máy chủ nằm ở thư mục may-chu.
  */
 final class Report {
-    private static final String SERVER = "https://bao-loi.tranngocthuat-4691.workers.dev/v1";
+    private static final String SERVER = "https://bao-loi.tranngocthuat-4691.workers.dev/";
     private static final long EVERY_MS = 24L * 3600 * 1000;
     private static final int MAX_CRASH = 12000;
     private static final String COUNT = "lenh/";
@@ -125,9 +125,53 @@ final class Report {
         }
     }
 
+    /**
+     * Lượt đếm cần gửi: lần đầu trong ngày, tuần (từ thứ Hai), tháng, và lần đầu tiên của xe, theo giờ UTC như máy chủ.
+     * Nhờ vậy máy chủ biết số xe mà không cần mã nhận diện. last: lần gửi trước, 0 là chưa từng; rỗng là hôm nay đã gửi.
+     */
+    static java.util.List<String> turns(long last, long now) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        long day = now / EVERY_MS, before = last / EVERY_MS;
+        if (last > 0 && day == before) return out;
+        out.add("ngay");
+        // 1/1/1970 là thứ Năm.
+        if (last == 0 || (day + 3) / 7 != (before + 3) / 7) out.add("tuan");
+        if (last == 0 || !month(now).equals(month(last))) out.add("thang");
+        if (last == 0) out.add("moi");
+        return out;
+    }
+
+    private static String month(long at) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        return f.format(new java.util.Date(at));
+    }
+
+    /** Đếm số xe đang dùng, mỗi ngày một lần. Chạy trên luồng nền; true nếu vừa gửi. */
+    static boolean count() throws IOException {
+        long now = System.currentTimeMillis();
+        java.util.List<String> turns = turns(p.getLong("dem", 0), now);
+        if (turns.isEmpty()) return false;
+        try {
+            post("dem", new JSONObject().put("v", MainActivity.VERSION).put("dem", new JSONArray(turns)));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        p.edit().putLong("dem", now).apply();
+        return true;
+    }
+
     /** Chạy trên luồng nền. Gửi xong mới xóa phần đã đếm. */
     static void send(JSONObject o) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) new URL(SERVER).openConnection();
+        post("v1", o);
+        synchronized (Report.class) {
+            forget();
+            p.edit().putLong("last", System.currentTimeMillis()).apply();
+        }
+    }
+
+    private static void post(String path, JSONObject o) throws IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL(SERVER + path).openConnection();
         try {
             h.setConnectTimeout(15000);
             h.setReadTimeout(15000);
@@ -140,10 +184,6 @@ final class Report {
             if (h.getResponseCode() != 200) throw new IOException("máy chủ trả về " + h.getResponseCode());
         } finally {
             h.disconnect();
-        }
-        synchronized (Report.class) {
-            forget();
-            p.edit().putLong("last", System.currentTimeMillis()).apply();
         }
     }
 

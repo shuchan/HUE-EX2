@@ -1,6 +1,9 @@
 package com.thuattn.ex2;
 
 import android.animation.ArgbEvaluator;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.StateListAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -21,7 +24,8 @@ import android.widget.TextView;
 /** Màu và các thành phần dùng chung của giao diện. */
 final class Ui {
     /** ACCENT: nền nút đang chọn. ON: chữ trên nền đó. MARK: chữ, biểu tượng nổi bật trên nền thường. */
-    static int BG, CARD, TEXT, MUTED, ACCENT, ON, MARK, BUTTON;
+    /** PANEL: thẻ trong các trang, trong suốt khi có nền; CARD luôn kín, dùng cho hộp thoại và lớp nổi. */
+    static int BG, CARD, PANEL, TEXT, MUTED, ACCENT, ON, MARK, BUTTON;
     /** Màu nút trùng màu nền (Đen trên giao diện tối, Trắng trên giao diện sáng) thì phải có viền. */
     private static boolean outlined;
 
@@ -74,6 +78,14 @@ final class Ui {
             CARD = bg[1];
             BUTTON = bg[2];
         }
+        PANEL = CARD;
+        if (pane > 0) {
+            int solid = (light ? new int[]{200, 160, 115} : new int[]{160, 115, 70})[pane - 1];
+            CARD = light ? Color.rgb(250, 250, 252) : Color.rgb(36, 36, 42);
+            PANEL = light ? Color.argb(solid, 255, 255, 255) : Color.argb(solid, 12, 12, 18);
+            BUTTON = light ? 0x1A000000 : 0x29FFFFFF;
+            MUTED = light ? Color.rgb(72, 72, 78) : Color.rgb(196, 196, 204);
+        }
         ACCENT = a[light ? 2 : 0];
         MARK = a[light ? 3 : 1];
         ON = bright(ACCENT) > 0.5 ? Color.BLACK : Color.WHITE;
@@ -93,6 +105,12 @@ final class Ui {
     private static boolean light;
     private static int accent;
     private static int themeIndex;
+    /** 0: không có nền; 1..3: độ trong của thẻ. */
+    private static int pane;
+
+    static int pane() { return pane; }
+
+    private static int wantsPane(Look l) { return l.back() == 0 ? 0 : l.pane() + 1; }
 
     // Phải nằm sau ACCENTS: khối static chạy theo thứ tự trong file.
     static {
@@ -104,7 +122,7 @@ final class Ui {
     /** true nếu sáng tối, màu nhấn hoặc nền dịu đã chọn khác màu đang vẽ. */
     static boolean stale(Context c) {
         Look la = new Look(c);
-        return wantsLight(c) != light || la.accent() != accent || la.theme() != themeIndex;
+        return wantsLight(c) != light || la.accent() != accent || la.theme() != themeIndex || wantsPane(la) != pane;
     }
 
     static boolean wantsLight(Context c) {
@@ -120,6 +138,7 @@ final class Ui {
         light = wantsLight(c);
         accent = la.accent();
         themeIndex = la.theme();
+        pane = wantsPane(la);
         paint(light);
         return true;
     }
@@ -144,7 +163,7 @@ final class Ui {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(dp(c, radius));
-        if (color == CARD && !light) g.setStroke(Math.max(1, dp(c, 1)), Color.rgb(46, 46, 50));
+        if ((color == CARD || color == PANEL) && !light) g.setStroke(Math.max(1, dp(c, 1)), pane > 0 ? 0x22FFFFFF : Color.rgb(46, 46, 50));
         return g;
     }
 
@@ -207,6 +226,16 @@ final class Ui {
     /** Sáng lên khi chạm. Dùng foreground vì nền phải là GradientDrawable để đổi màu theo trạng thái. */
     static void press(Context c, View v, int radius) {
         v.setForeground(new RippleDrawable(ColorStateList.valueOf(TEXT & 0x00FFFFFF | 0x30000000), null, shape(c, Color.WHITE, radius)));
+        if (pane == 0) return;
+        // Lún nhẹ khi chạm, như nút trong app Nhà của Apple.
+        StateListAnimator s = new StateListAnimator();
+        s.addState(new int[]{android.R.attr.state_pressed}, sink(0.95f, 90));
+        s.addState(new int[0], sink(1, 180));
+        v.setStateListAnimator(s);
+    }
+
+    private static ObjectAnimator sink(float to, int ms) {
+        return ObjectAnimator.ofPropertyValuesHolder((Object) null, PropertyValuesHolder.ofFloat("scaleX", to), PropertyValuesHolder.ofFloat("scaleY", to)).setDuration(ms);
     }
 
     /** Nút tròn chỉ có biểu tượng. */

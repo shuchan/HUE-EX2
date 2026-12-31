@@ -70,7 +70,7 @@ final class FormPage {
         boolean bare = subs.length == 0;
         body.setPadding(bare ? 0 : dp(36), dp(12), bare ? 0 : dp(36), dp(12));
         scroll = new ScrollView(c);
-        if (!bare) scroll.setBackground(Ui.shape(c, Ui.CARD, Ui.CARD_RADIUS));
+        if (!bare) scroll.setBackground(Ui.shape(c, Ui.PANEL, Ui.CARD_RADIUS));
         scroll.addView(body);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
         p.setMargins(0, dp(6), dp(6), dp(6));

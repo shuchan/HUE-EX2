@@ -28,9 +28,17 @@ final class Look {
     int accent() { return limit(p.getInt("mau", p.contains("accent") ? OLD[limit(p.getInt("accent", 0), OLD.length)] : 2), ACCENTS.length); }
     void accent(int v) { p.edit().putInt("mau", v).apply(); }
 
+    /** Nền phía sau các trang; mục đầu là nền trơn, thẻ kín như trước. */
+    static final String[] BACKS = {"Không", "Theo hình nền xe", "Hoàng hôn", "Biển đêm", "Rừng", "Oải hương", "Cát", "Than chì"};
+    int back() { return limit(p.getInt("nen-app", 0), BACKS.length); }
+    void back(int v) { p.edit().putInt("nen-app", v).apply(); }
+    static final String[] PANES = {"Nhẹ", "Vừa", "Nhiều"};
+    int pane() { return limit(p.getInt("do-trong", 1), PANES.length); }
+    void pane(int v) { p.edit().putInt("do-trong", v).apply(); }
+
     /** Đổi khi và chỉ khi phần nhìn thấy của lớp nổi đổi: keys là đầu tên các khóa liên quan. */
     String stamp(String... keys) {
-        StringBuilder s = new StringBuilder().append(Ui.isLight()).append(theme()).append(accent()).append(english());
+        StringBuilder s = new StringBuilder().append(Ui.isLight()).append(theme()).append(accent()).append(Ui.pane()).append(english());
         for (java.util.Map.Entry<String, ?> e : new java.util.TreeMap<String, Object>(p.getAll()).entrySet()) {
             for (String k : keys) if (e.getKey().startsWith(k)) s.append('|').append(e);
         }

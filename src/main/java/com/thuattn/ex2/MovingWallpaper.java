@@ -19,7 +19,7 @@ public final class MovingWallpaper extends WallpaperService {
     private static final ComponentName FACTORY = new ComponentName("com.flyme.auto.wallpaperlauncher", "com.flyme.auto.wallpaper.WallpaperLauncher");
     private static volatile Movie current;
 
-    private static File own(Context c) { return new File(c.getFilesDir(), "hinh-nen-dong"); }
+    static File own(Context c) { return new File(c.getFilesDir(), "hinh-nen-dong"); }
 
     /** Chép vào trong app để rút USB vẫn còn. Chạy trên luồng nền, trả về câu trả lời. */
     static String choose(Context c, File f) {

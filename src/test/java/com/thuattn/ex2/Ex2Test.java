@@ -578,6 +578,15 @@ public class Ex2Test {
         assertEquals("tu-choi", Report.outcome(Commands.REFUSED + "x")); assertNull(Report.outcome("Chưa gửi: xe phải ở số P và đứng yên"));
     }
 
+    @Test public void carsAreCountedOncePerPeriod() {
+        long day = 86400000L, thu = 20818 * day; // Thứ Năm 31/12/2026, giờ UTC.
+        assertEquals(Arrays.asList("ngay", "tuan", "thang", "moi"), Report.turns(0, thu));
+        assertEquals(java.util.Collections.<String>emptyList(), Report.turns(thu, thu + day - 1));
+        assertEquals(Arrays.asList("ngay", "thang"), Report.turns(thu, thu + day));
+        assertEquals(Arrays.asList("ngay"), Report.turns(thu + day, thu + 3 * day));
+        assertEquals(Arrays.asList("ngay", "tuan"), Report.turns(thu + 3 * day, thu + 4 * day));
+    }
+
     @Test public void reconnectsTheLastPhoneFirst() {
         java.util.List<String> all = Arrays.asList("A", "B");
         assertEquals("B", WirelessCarPlay.next(all, "B", 0));
@@ -701,4 +710,24 @@ public class Ex2Test {
         assertEquals(-1, SplitWindows.partner(java.util.Arrays.asList(home, video, map), 4, "map", "yt"));
         assertEquals(-1, SplitWindows.partner(java.util.Arrays.asList(video, home), 1, "map", "yt"));
     }
+
+    /** Chữ phải đọc được trên mọi nền: nền tối không quá sáng, nền sáng không quá tối. */
+    @Test public void backdropKeepsTextReadable() {
+        assertEquals(Look.BACKS.length, Backdrop.SCENES.length + 2);
+        int[] white = new int[480 * 224], black = new int[480 * 224];
+        java.util.Arrays.fill(white, 0xFFFFFFFF);
+        java.util.List<int[]> dark = new java.util.ArrayList<int[]>(), light = new java.util.ArrayList<int[]>();
+        for (int i = 0; i < Backdrop.SCENES.length; i++) {
+            dark.add(Backdrop.scene(i, false));
+            light.add(Backdrop.scene(i, true));
+        }
+        dark.add(Backdrop.soft(Backdrop.average(white, 480, 224), false));
+        light.add(Backdrop.soft(Backdrop.average(black, 480, 224), true));
+        assertEquals(480 * 224, Backdrop.soft(null, false).length);
+        assertEquals(60 * 28, Backdrop.average(new int[30 * 10], 30, 10).length);
+        for (int[] all : dark) for (int p : all) assertTrue(grey(p) < 0.47);
+        for (int[] all : light) for (int p : all) assertTrue(grey(p) > 0.6);
+    }
+
+    private static double grey(int p) { return (0.299 * (p >> 16 & 255) + 0.587 * (p >> 8 & 255) + 0.114 * (p & 255)) / 255; }
 }

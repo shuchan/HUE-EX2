@@ -73,6 +73,7 @@
 - Khóa màn hình cho trẻ em
 # Màn hình
 - Giao diện sáng, tối, theo xe; nhiều màu nút; tiếng Việt và tiếng Anh
+- Nền trong suốt kiểu kính: sáu nền màu hoặc theo hình nền xe, chỉnh được độ trong
 - Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền ảnh hoặc video từ USB
 - Đèn viền theo đèn pha, chế độ lái, điều hòa
 - 13 widget: điều hòa, quạt, âm lượng, nhạc, đồng hồ, nhiệt độ ngoài trời, pin, độ sáng, chế độ lái, tái sinh, kính, nút nhanh, số và tốc độ; chỉnh độ trong suốt, kéo để dời, đổi cỡ

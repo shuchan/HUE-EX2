@@ -168,6 +168,8 @@ public final class MainActivity extends Activity {
         thread = new HandlerThread("car-read");
         thread.start();
         worker = new Handler(thread.getLooper());
+        // Nền của build() đã phủ kín, bỏ nền cửa sổ để GPU khỏi tô hai lần.
+        getWindow().setBackgroundDrawable(null);
         setContentView(build());
         registerReceiver(installed, new android.content.IntentFilter(Updater.DONE));
         live = this;
@@ -197,6 +199,8 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         askDpi();
+        // Hình nền xe có thể vừa đổi ở nơi khác.
+        backdrop();
         active = true;
         visible = true;
         QuickBar.appChanged();
@@ -278,13 +282,13 @@ public final class MainActivity extends Activity {
 
     private View build() {
         LinearLayout root = new LinearLayout(this);
-        root.setBackgroundColor(Ui.BG);
+        Backdrop.put(this, root);
         root.setPadding(dp(16), dp(12), dp(24), dp(12));
 
         // Màn hình rộng mà thấp: menu dọc bên trái để dành chiều cao cho nội dung.
         LinearLayout rail = column();
         LinearLayout menu = column();
-        menu.setBackground(Ui.shape(this, Ui.CARD, Ui.CARD_RADIUS));
+        menu.setBackground(Ui.shape(this, Ui.PANEL, Ui.CARD_RADIUS));
         menu.setPadding(dp(6), dp(6), dp(6), dp(6));
         for (int i = 0; i < tabs.length; i++) {
             final int n = i;
@@ -305,7 +309,7 @@ public final class MainActivity extends Activity {
         rail.addView(menu, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout tools = new LinearLayout(this);
         tools.setPadding(0, dp(12), 0, 0);
-        View find = Ui.round(this, "search", "Tìm chức năng", Ui.CARD, Ui.TEXT);
+        View find = Ui.round(this, "search", "Tìm chức năng", Ui.PANEL, Ui.TEXT);
         find.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { search(); }
         });
@@ -331,7 +335,7 @@ public final class MainActivity extends Activity {
         result.setMaxLines(2);
         result.setGravity(Gravity.CENTER);
         result.setPadding(dp(28), dp(14), dp(28), dp(14));
-        GradientDrawable pill = Ui.shape(this, Ui.BUTTON, 28);
+        GradientDrawable pill = Ui.shape(this, Ui.pane() > 0 ? Ui.CARD : Ui.BUTTON, 28);
         pill.setStroke(dp(1), Ui.MUTED);
         result.setBackground(pill);
         result.setVisibility(View.GONE);
@@ -430,7 +434,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan (thử nghiệm). Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
+    private static final String NEWS = "Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan (thử nghiệm). Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1073,11 +1077,15 @@ public final class MainActivity extends Activity {
     private void modes(LinearLayout card, String title, String icon, Button[] originals, String[] icons) {
         card.addView(heading(title, icon), new LinearLayout.LayoutParams(-1, dp(44)));
         LinearLayout line = new LinearLayout(this);
-        line.setBackground(Ui.shape(this, Ui.BUTTON, Ui.RADIUS + 2));
-        line.setPadding(dp(4), dp(4), dp(4), dp(4));
+        // Nền trong suốt: khung và nút cùng trong thì chồng màu lên nhau, nên bỏ khung, để ba ô rời.
+        boolean glass = Ui.pane() > 0;
+        if (!glass) line.setBackground(Ui.shape(this, Ui.BUTTON, Ui.RADIUS + 2));
+        line.setPadding(dp(glass ? 0 : 4), dp(4), dp(glass ? 0 : 4), dp(4));
         for (int i = 0; i < originals.length; i++) {
             Button b = tile(copy(line, originals[i].getText().toString(), originals[i]), icons[i]);
-            b.setLayoutParams(new LinearLayout.LayoutParams(0, -1, 1));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+            if (glass && i > 0) p.leftMargin = dp(10);
+            b.setLayoutParams(p);
             Drawable d = b.getCompoundDrawables()[1];
             d.setBounds(0, 0, dp(26), dp(26));
             b.setCompoundDrawables(null, d, null, null);
@@ -1434,7 +1442,7 @@ public final class MainActivity extends Activity {
     private void edit(String title, final List<String> now, final Map<String, String> pool, final int max, final String first, final boolean pages, final Saver saver) {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         c.addView(text(title, 32, Ui.TEXT, true));
         final LinearLayout list = column();
@@ -1516,7 +1524,7 @@ public final class MainActivity extends Activity {
         }
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         c.addView(text(pages ? "Thêm trang" : "Thêm nút", 32, Ui.TEXT, true));
         LinearLayout list = column();
@@ -1678,7 +1686,7 @@ public final class MainActivity extends Activity {
         }
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         c.addView(text("Video đã ghi · " + rec.usage(), 32, Ui.TEXT, true));
         LinearLayout list = column();
@@ -1748,7 +1756,7 @@ public final class MainActivity extends Activity {
         }
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(40), dp(32), dp(40), dp(32));
         c.addView(text(f.getName(), 32, Ui.TEXT, true));
         LinearLayout line = new LinearLayout(this);
@@ -2018,6 +2026,35 @@ public final class MainActivity extends Activity {
                     rebuild();
                 }
             })
+            .action("Nền trong suốt", "Nền nhiều màu phía sau, các thẻ trong suốt như kính. Theo hình nền xe: lấy hình nền đang đặt rồi làm mờ; hình nền động thì lấy một khung hình.", new Pick("Nền trong suốt") {
+                @Override String[] names() { return Look.BACKS; }
+                @Override int now() { return look.back(); }
+                @Override void take(final int v) {
+                    Runnable go = new Runnable() {
+                        @Override public void run() {
+                            look.back(v);
+                            rebuild();
+                        }
+                    };
+                    // Android đòi quyền đọc bộ nhớ mới cho lấy hình nền.
+                    if (v != Backdrop.WALLPAPER || checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) go.run();
+                    else {
+                        afterRead = go;
+                        requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 3);
+                    }
+                }
+            })
+            .action("Độ trong của thẻ", "Càng trong thì nền càng rõ, chữ khó đọc hơn.", new Pick("Độ trong của thẻ") {
+                @Override String[] names() { return Look.PANES; }
+                @Override int now() { return look.pane(); }
+                @Override void take(int v) {
+                    look.pane(v);
+                    rebuild();
+                }
+            }).only(new FormPage.Flag() {
+                @Override public boolean get() { return look.back() > 0; }
+                @Override public void set(boolean v) { }
+            })
             .action("Hình nền", "Ảnh tĩnh (JPG, PNG) hoặc video động không tiếng (MP4, MOV, WEBM). Chép file vào USB hoặc thư mục Download của xe rồi bấm Đổi. Video chỉ chạy khi đang ở màn hình chính.", label("Đổi"), new Runnable() {
                 @Override public void run() { chooseWallpaper(); }
             })
@@ -2082,6 +2119,16 @@ public final class MainActivity extends Activity {
         };
     }
 
+    private void backdrop() { Backdrop.put(this, ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0)); }
+
+    /** Nền trong suốt lấy theo hình nền xe thì đổi theo ngay. */
+    private String wallpaperDone(String told) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() { if (!isDestroyed()) backdrop(); }
+        });
+        return told;
+    }
+
     private void chooseWallpaper() {
         choose("Hình nền", new String[]{"Ảnh tĩnh", "Video động", "Hình nền gốc của xe"}, -1, new Choice() {
             @Override public void take(int v) {
@@ -2089,12 +2136,12 @@ public final class MainActivity extends Activity {
                 else if (v == 1) find("Đang tìm video", "Không thấy video trong USB hoặc Download", "Chọn video", new Taker() {
                     @Override public void take(final File f) {
                         apart("HÌNH NỀN ĐỘNG", "Đang đổi hình nền", new Job() {
-                            @Override public String run() { return MovingWallpaper.choose(getApplicationContext(), f); }
+                            @Override public String run() { return wallpaperDone(MovingWallpaper.choose(getApplicationContext(), f)); }
                         });
                     }
                 }, MovingWallpaper.ENDS);
                 else apart("HÌNH NỀN GỐC", "Đang đổi hình nền", new Job() {
-                    @Override public String run() { return MovingWallpaper.factory(getApplicationContext()); }
+                    @Override public String run() { return wallpaperDone(MovingWallpaper.factory(getApplicationContext())); }
                 });
             }
         });
@@ -2114,7 +2161,7 @@ public final class MainActivity extends Activity {
                                     } finally {
                                         in.close();
                                     }
-                                    return "Đã đổi hình nền";
+                                    return wallpaperDone("Đã đổi hình nền");
                                 } catch (IOException e) {
                                     return "Không đổi được hình nền: " + e.getMessage();
                                 }
@@ -2601,7 +2648,7 @@ public final class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         ((GradientDrawable) c.getBackground()).setStroke(dp(2), Ui.BUTTON);
         c.addView(text(title, 32, Ui.TEXT, true));
@@ -2932,7 +2979,7 @@ public final class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         c.addView(text(title, 32, Ui.TEXT, true));
         LinearLayout list = column();
@@ -3179,7 +3226,7 @@ public final class MainActivity extends Activity {
     private void search() {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         final android.widget.EditText box = new android.widget.EditText(this);
         box.setHint(Lang.t("Gõ tên chức năng, không cần dấu: camera, eq, kinh, carplay..."));
@@ -3503,7 +3550,7 @@ public final class MainActivity extends Activity {
     private void report() {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         c.addView(text("Gửi báo lỗi ngay", 34, Ui.TEXT, true));
         final android.widget.EditText box = new android.widget.EditText(this);
@@ -3577,7 +3624,7 @@ public final class MainActivity extends Activity {
 
     private void privacy() {
         read("Riêng tư",
-            "Không tự thu thập dữ liệu", "HUE-EX2 không bán dữ liệu, không quảng cáo, không theo dõi, không cần tài khoản. App không gửi gì cho tác giả, trừ khi bạn bật báo lỗi ẩn danh hoặc tự bấm gửi.",
+            "App gửi gì cho tác giả", "HUE-EX2 không bán dữ liệu, không quảng cáo, không theo dõi, không cần tài khoản. App chỉ đếm số xe đang dùng: chỉ gửi phiên bản app và lượt đếm theo ngày, tuần, tháng, không kèm thông tin người dùng hay mã nhận diện xe. Báo lỗi chỉ gửi khi bạn bật hoặc tự bấm.",
             "Báo lỗi ẩn danh", "Tắt sẵn. Khi bật, mỗi ngày tối đa một lần app gửi: phiên bản app, phần mềm và model đầu xe, tên lỗi và vị trí trong mã khi app bị dừng, số lần xe nhận hay từ chối từng lệnh, tên tín hiệu xe không có. Không gửi câu nói, vị trí, số khung, tên điện thoại, Wi-Fi, hình ảnh hay giá trị đọc từ xe, và không kèm mã nhận diện. Khi bạn tự bấm gửi, báo lỗi có thể kèm lời nhắn bạn tự gõ, và bạn xem trước toàn bộ nội dung trước khi gửi. Máy chủ đặt ở Cloudflare, không lưu địa chỉ IP, tự xóa sau 90 ngày. Tắt đi là xóa luôn phần chưa gửi.",
             "Mọi thứ nằm trên xe", "Cài đặt, bản sao lưu và nhật ký chỉ lưu trong bộ nhớ đầu xe và USB bạn cắm. Gỡ app là xóa hết.",
             "Kết nối mạng", "App hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Chung). Khi bạn mở Kho app, app lấy hình và số phiên bản từ CH Play, APKPure, GitHub và VideoLAN; bấm Tải thì tải từ APKPure hoặc trang chính thức của app. Chỉ gửi tên app cần tải, bản Android và loại chip.",
@@ -3589,7 +3636,7 @@ public final class MainActivity extends Activity {
         ImageView qr = new ImageView(this);
         qr.setImageResource(getResources().getIdentifier("donate_qr", "drawable", getPackageName()));
         qr.setAdjustViewBounds(true);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         c.setPadding(dp(40), dp(32), dp(40), dp(32));
         c.addView(text("MB Bank · Tran Ngoc Thuat", 30, Ui.TEXT, true));
@@ -3612,7 +3659,7 @@ public final class MainActivity extends Activity {
         ImageView qr = new ImageView(this);
         qr.setImageResource(getResources().getIdentifier("zalo_qr", "drawable", getPackageName()));
         qr.setAdjustViewBounds(true);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         c.setPadding(dp(40), dp(32), dp(40), dp(32));
         c.addView(text("Quét mã Zalo để báo lỗi hoặc hỏi về app", 26, Ui.TEXT, true));
@@ -3684,7 +3731,7 @@ public final class MainActivity extends Activity {
                         "Nếu không tương thích với xe của bạn", "App không sửa phần mềm gốc của xe. Gặp lỗi: tắt mục đó trong app, hoặc gỡ app là xe trở lại như cũ. Những gì app đã đổi trên xe (chế độ lái, AEB, AVAS, EQ…) vẫn chỉnh lại được trong cài đặt gốc của xe. Cách cuối cùng: khôi phục cài đặt gốc của đầu xe.");
                 }
             })
-            .action("Riêng tư", "App không tự gửi dữ liệu nào của xe hay của bạn. Báo lỗi chỉ gửi khi bạn đồng ý.", label("Xem"), new Runnable() {
+            .action("Riêng tư", "App chỉ đếm số xe đang dùng. Báo lỗi chỉ gửi khi bạn đồng ý.", label("Xem"), new Runnable() {
                 @Override public void run() { privacy(); }
             })
             .action("Ủng hộ tác giả", "App miễn phí. Nếu thấy hữu ích, bạn có thể mời tác giả ly cà phê.", label("Mã QR"), new Runnable() {
@@ -3696,7 +3743,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 59;
+    static final int VERSION = 61;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -3758,7 +3805,7 @@ public final class MainActivity extends Activity {
             boolean on = n >= FIRST[i] && (i + 1 == FIRST.length || n < FIRST[i + 1]);
             tabs[i].setTextColor(on ? Ui.TEXT : Ui.MUTED);
             if (i > 0) tabs[i].getCompoundDrawables()[1].setTint(on ? Ui.TEXT : Ui.MUTED);
-            ((GradientDrawable) tabs[i].getBackground()).setColor(on ? Ui.BUTTON : Ui.CARD);
+            ((GradientDrawable) tabs[i].getBackground()).setColor(on ? Ui.BUTTON : 0);
         }
         sound.visible(n == EQ && active);
         shown = n;
@@ -4071,11 +4118,18 @@ public final class MainActivity extends Activity {
         return "Đã mở " + w.name;
     }
 
+    /** Khung hộp thoại: luôn kín vì phía sau là trang khác. */
+    private LinearLayout sheet() {
+        LinearLayout c = panel();
+        c.setBackground(Ui.shape(this, Ui.CARD, Ui.CARD_RADIUS));
+        return c;
+    }
+
     private LinearLayout panel() {
         LinearLayout c = column();
         c.setGravity(Gravity.CENTER_VERTICAL);
         c.setPadding(dp(24), dp(8), dp(24), dp(8));
-        c.setBackground(Ui.shape(this, Ui.CARD, Ui.CARD_RADIUS));
+        c.setBackground(Ui.shape(this, Ui.PANEL, Ui.CARD_RADIUS));
         return c;
     }
 
@@ -4129,7 +4183,7 @@ public final class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(40), dp(32), dp(40), dp(32));
         ((GradientDrawable) c.getBackground()).setStroke(dp(2), Ui.BUTTON);
         c.addView(text(title, 34, Ui.TEXT, true));
@@ -4226,7 +4280,7 @@ public final class MainActivity extends Activity {
         for (ResolveInfo a : apps) if (!all.containsKey(a.activityInfo.packageName)) all.put(a.activityInfo.packageName, a.loadLabel(pm).toString());
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout c = panel();
+        LinearLayout c = sheet();
         c.setPadding(dp(32), dp(24), dp(32), dp(24));
         c.addView(text(title, 32, Ui.TEXT, true));
         LinearLayout list = column();

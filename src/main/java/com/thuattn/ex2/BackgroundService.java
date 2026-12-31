@@ -286,6 +286,21 @@ public final class BackgroundService extends Service {
         }
     };
 
+    /** Đếm số xe đang dùng, mỗi ngày một lần. Máy ảo, điện thoại không có dịch vụ xe thì không đếm. */
+    private final Runnable usage = new Runnable() {
+        @Override public void run() {
+            try {
+                Class.forName("android.car.Car");
+                if (Report.count()) note("Đã gửi lượt đếm hôm nay");
+                network.postDelayed(this, 3600000);
+            } catch (java.io.IOException e) {
+                network.postDelayed(this, 10 * 60000);
+            } catch (ClassNotFoundException e) {
+                note("Không phải đầu xe, không đếm");
+            }
+        }
+    };
+
     /** Mở app đã chọn một lần sau khi bật xe; chờ tới khi đọc được số và không ở R, không đè camera. */
     private final Runnable carplayStart = new Runnable() {
         @Override public void run() {
@@ -811,6 +826,8 @@ public final class BackgroundService extends Service {
         if (woke && memory.wireless()) network.postDelayed(wireless, 1000);
         network.removeCallbacks(battery);
         network.postDelayed(battery, 5000);
+        network.removeCallbacks(usage);
+        network.postDelayed(usage, 60000);
     }
 
     /** Việc của xe và của app, chờ tới khi app được mở nếu "Khởi động cùng xe" đang tắt. */
