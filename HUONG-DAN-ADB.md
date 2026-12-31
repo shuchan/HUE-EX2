@@ -96,19 +96,29 @@ App tự cập nhật sau lần cài đầu, nên thường bạn **không phả
 1. Tải [platform-tools (file .zip của Google)](https://dl.google.com/android/repository/platform-tools-latest-windows.zip). Bấm chuột phải vào file, chọn **Extract All** (Giải nén tất cả). Bạn có thư mục `platform-tools`, bên trong có file `adb.exe`.
 2. Tải [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk), rồi chép vào **chính thư mục `platform-tools` đó**, nằm cạnh `adb.exe`.
 
+   ![Thư mục platform-tools có cả adb và HUE-EX2](anh/cai-adb-thu-muc.png)
+
 **Chuẩn bị trên xe**
 
-3. Cho xe vào **cùng Wi-Fi** với máy tính và ghi lại **IP của xe** (xem [phụ lục](#6-bật-adb-qua-wi-fi)).
-4. Mở **Điện thoại** trên xe, nhập mã **Dialer Mode** (xem [mục 4](#4-mã-mở-menu-ẩn)), bấm nút **ADB** một lần.
+3. Kết nối xe vào **cùng Wi-Fi** với máy tính và ghi lại **IP của xe** (xem [phụ lục](#6-bật-adb-qua-wi-fi)).
+4. Mở app **Điện thoại** trên xe, nhập mã **Dialer Mode** (xem [mục 4](#4-mã-mở-menu-ẩn)), bấm nút **ADB** một lần (nếu chưa bật ADB).
 
 **Cài app**
 
 5. Trên máy tính, mở thư mục `platform-tools`. Bấm vào **thanh địa chỉ** ở phía trên cửa sổ, gõ `cmd` rồi nhấn **Enter**. Một cửa sổ đen hiện ra, đó là nơi gõ lệnh.
-6. Gõ lệnh kết nối, thay `192.168.1.50` bằng IP của xe, rồi nhấn Enter. Hiện `connected to …` là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý.
+
+   ![Gõ cmd vào thanh địa chỉ rồi nhấn Enter](anh/cai-adb-cmd.png)
+
+6. Gõ lệnh kết nối, thay `192.168.1.50` bằng IP của xe, rồi nhấn Enter:
 
    ```
    adb connect 192.168.1.50:5555
    ```
+
+   ![Thay 192.168.x.x bằng IP của xe](anh/cai-adb-lenh.png)
+
+   Hiện `connected to …` là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý. Nếu không kết nối được, quay lại bước 4 bấm nút **ADB** lần nữa, vì có thể lần trước bấm nhầm thành tắt.
+
 7. Gõ lệnh cài rồi nhấn Enter, chờ khoảng nửa phút. Hiện `Success` là xong.
 
    ```
