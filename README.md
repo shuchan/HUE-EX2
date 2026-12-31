@@ -172,7 +172,9 @@ HUE-EX2 không bán dữ liệu, không quảng cáo, không theo dõi, không c
 HUE-EX2 is a free, unofficial app for the **Geely EX2** head unit (IHU629G, Android 9 / Flyme Auto, tested on software 1121): climate, windows, trunk, drive modes, dashcam, CarPlay helpers, EQ, steering wheel buttons, widgets and custom bars. Switch the app to English in **Màn hình › Giao diện** (the gear tab, first item). Voice commands are in Vietnamese only. Use at your own risk: vehicle commands are sent only while stopped in P, except climate, wireless charging, volume, windows, drive mode, regenerative braking and AEB.
 
 ## Cài lần đầu
-Cần máy tính có `adb` và đầu xe đã bật ADB qua Wi-Fi, cùng mạng với máy tính. Chưa bật ADB? Làm theo [hướng dẫn mở khóa ADB](HUONG-DAN-ADB.md).
+**Cách 1: xe chưa mở khóa ADB (dùng USB).** Tải gói `HUE-EX2-cai-lan-dau-xe-xxxx.zip` đúng phiên bản phần mềm xe, chép vào USB rồi cài trên xe. Xem [hướng dẫn từng bước](HUONG-DAN-ADB.md#cách-1-xe-chưa-mở-khóa-adb-dùng-usb).
+
+**Cách 2: xe đã mở khóa ADB.** Cần máy tính có `adb`, cùng Wi-Fi với xe. Xem [hướng dẫn từng bước](HUONG-DAN-ADB.md#cách-2-xe-đã-mở-khóa-adb).
 
 ```
 adb connect <IP xe>:5555
