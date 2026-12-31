@@ -9,11 +9,11 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). K
 > App không liên quan tới Geely hay nhà phân phối. Bạn tự chịu trách nhiệm khi cài và dùng. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ, cài đặt app đã đổi vẫn chỉnh lại được trong cài đặt gốc của xe. Trừ điều hòa, sạc không dây, âm lượng, chế độ lái, phanh tái sinh, kính và AEB, mọi lệnh điều khiển chỉ được gửi khi xe ở số P và đứng yên; cốp và rời xe luôn hỏi xác nhận.
 
 ## Vì sao có HUE-EX2?
-Đi ké xe của vợ và dùng thử app "con ếch" 1-2 tháng, mình thấy anh em chạy EX2 cần thêm nhiều tính năng cho màn hình xe, mà chi phí các app hiện có quá cao. Nhiều tính năng đang bị thu phí thật ra đã có người chia sẻ miễn phí trên GitHub và các cộng đồng EX2 nước ngoài. Còn trên xe nhà mình, trả tiền rồi máy vẫn đơ, giật.
+Sau 1-2 tháng đi ké xe của vợ và dùng thử app "con ếch", nhận thấy anh em chạy EX2 cần thêm nhiều tính năng cho màn hình xe, mà chi phí các app hiện có quá cao. Nhiều tính năng đang bị thu phí không đáng và mất tiền rồi nhưng vẫn đơ, giật.
 
 Mình tự viết một app tặng riêng cho vợ, dùng thấy khá ổn nên chia sẻ miễn phí và công khai mã nguồn để anh em cùng dùng, khỏi tốn tiền.
 
-**Mục tiêu:** miễn phí, đủ những tính năng cần thiết của gói VIP, chạy mượt và ổn định.
+**Mục tiêu:** miễn phí, đủ những tính năng cần thiết như các gói VIP của các app khác nhưng vẫn phải chạy mượt và ổn định!
 
 ## Bảng tính năng
 Tất cả miễn phí. **In đậm** là những tính năng mà các app khác xếp vào gói trả phí (VIP, Premium).
