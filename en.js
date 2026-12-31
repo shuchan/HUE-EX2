@@ -59,7 +59,7 @@ var EN={
  "Nói \"mở nhạc của Sơn Tùng\" là SmartTube phát luôn; chọn giọng đọc và kênh phát": "Say \"mở nhạc của Sơn Tùng\" (play a singer's music) and SmartTube starts playing; choose the voice and audio channel",
  "<strong>Bấm đúp nút mic</strong> mở camera 360 hoặc việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2": "<strong>Double-press the mic button</strong> for the 360 camera or an action you choose; use the mic button for Siri or HUE-EX2",
  "📱 Ứng dụng": "📱 Apps",
- "CarPlay, Android Auto: mở, khởi động lại khi đen màn; <strong>CarPlay không dây (thử nghiệm)</strong>": "CarPlay, Android Auto: open, restart on a black screen; <strong>wireless CarPlay (experimental)</strong>",
+ "CarPlay, Android Auto: mở, khởi động lại khi đen màn; <strong>CarPlay không dây</strong>": "CarPlay, Android Auto: open, restart on a black screen; <strong>wireless CarPlay</strong>",
  "Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây": "Turns Bluetooth on when the car starts and connects the way you choose: Wi-Fi or wireless CarPlay",
  "<strong>Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe; chia đôi hai app, chỉnh tỉ lệ; lưu 3 cặp</strong>": "<strong>Opens HUE-EX2 or an app you choose when the car starts; two apps side by side with adjustable split; 3 saved pairs</strong>",
  "<strong>Cài app từ USB; Kho app</strong>: Vietmap Live, Waze, Google Maps, Spotify, VLC, Metrolist (nghe YouTube Music), TikTok, VTVgo, Tìm Trạm Sạc, Netflix, SmartTube… bấm là tự tải, tự cài": "<strong>Install apps from USB; App store</strong>: Vietmap Live, Waze, Google Maps, Spotify, VLC, Metrolist (YouTube Music), TikTok, VTVgo, Tìm Trạm Sạc (charging stations), Netflix, SmartTube… one tap downloads and installs",
