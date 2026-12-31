@@ -114,6 +114,7 @@
     <a href="#faq">Hỏi đáp</a>
     <a href="#lien-he">Liên hệ</a>
     <a href="https://github.com/shuchan/HUE-EX2">GitHub</a>
+    <button class="toggle" id="langBtn" lang="en">🌐 English</button>
     <button class="toggle" id="themeBtn" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
   </nav>
 </div></header>
@@ -268,7 +269,7 @@
     <details class="guide"><summary>Cách 2: xe chưa mở khóa ADB (khoảng 15 phút, dùng USB)</summary><div class="body">
       <p class="warn"><b>Phần tự cài app của gói này chưa được thử trên xe thật.</b> Nếu app không hiện sau vài phút, làm Cách 1 một lần.</p>
       <ol>
-        <li>Tải gói đúng phiên bản phần mềm của xe:
+        <li><span>Tải gói đúng phiên bản phần mềm của xe:</span>
           <ul>
             <li>Xe 1111: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1111.zip">tải gói 1111</a></li>
             <li>Xe 1114: <a href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2-cai-lan-dau-xe-1114.zip">tải gói 1114</a></li>
@@ -348,11 +349,34 @@
   <br>Dev: Thuat Ice Tea (Shuchan) - App viết tặng xe của vợ
 </div></footer>
 
+<script src="en.js"></script>
 <script>
+  // Ngôn ngữ: tiếng Việt nằm trong trang, bản dịch ở en.js (khóa là đúng đoạn HTML tiếng Việt). Sửa chữ ở đây thì sửa cả khóa bên đó.
+  var en=/[?&]lang=en(&|$)/.test(location.search);
+  try{if(!/[?&]lang=/.test(location.search))en=localStorage.getItem('hue-lang')==='en'}catch(e){}
+  if(en)(function(){
+    document.documentElement.lang='en';document.title=EN['@title'];
+    document.querySelector('meta[name=description]').content=EN['@desc'];
+    var all=document.querySelectorAll('nav a,main span,h1,h2,h3,h4,main p,li,.btn,summary,dt,label,figcaption,.body,footer .wrap'),i,k;
+    for(i=0;i<all.length;i++){k=all[i].innerHTML.replace(/\s+/g,' ').trim();if(EN[k])all[i].innerHTML=EN[k]}
+    all=document.querySelectorAll('.grid figure');
+    for(i=0;i<all.length;i++)all[i].querySelector('img').alt=all[i].querySelector('b').textContent;
+    document.querySelector('.contact img').alt='Zalo QR code of the author, Thuat Ice Tea';
+    document.getElementById('themeBtn').setAttribute('aria-label','Switch light or dark theme');
+  })();
+  var lang=document.getElementById('langBtn');
+  if(en){lang.textContent='🌐 Tiếng Việt';lang.lang='vi'}
+  lang.onclick=function(){
+    try{localStorage.setItem('hue-lang',en?'vi':'en')}catch(e){}
+    var q=location.search.replace(/([?&])lang=\w*&?/,'$1').replace(/[?&]$/,'');
+    location.replace(location.pathname+q+(q?'&':'?')+'lang='+(en?'vi':'en')+location.hash);
+  };
+
   var btn=document.getElementById('themeBtn'), root=document.documentElement;
-  function set(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?'🌙 Tối':'☀️ Sáng';
+  function set(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?(en?'🌙 Dark':'🌙 Tối'):(en?'☀️ Light':'☀️ Sáng');
     try{localStorage.setItem('hue-theme',t)}catch(e){}}
-  try{var s=localStorage.getItem('hue-theme');if(s)set(s)}catch(e){}
+  try{var s=localStorage.getItem('hue-theme')}catch(e){}
+  set(s||'dark');
   btn.onclick=function(){set(root.getAttribute('data-theme')==='dark'?'light':'dark')};
 
   // Mã menu ẩn: #* + (tháng + 10 hoặc + 5) + ngày + giờ kiểu 12 giờ.
