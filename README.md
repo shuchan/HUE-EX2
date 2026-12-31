@@ -1,4 +1,4 @@
-# HUE-EX2 0.27.0
+# HUE-EX2 0.27.1
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 

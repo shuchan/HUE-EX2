@@ -26,6 +26,8 @@ final class Ui {
     /** ACCENT: nền nút đang chọn. ON: chữ trên nền đó. MARK: chữ, biểu tượng nổi bật trên nền thường. */
     /** PANEL: thẻ trong các trang, trong suốt khi có nền; CARD luôn kín, dùng cho hộp thoại và lớp nổi. */
     static int BG, CARD, PANEL, TEXT, MUTED, ACCENT, ON, MARK, BUTTON;
+    /** Mục đang bật: nền, chữ, biểu tượng. Giao diện tối dùng nền pha loãng vì mảng màu đặc chói mắt ban đêm. */
+    static int LIT, LIT_TEXT, LIT_ICON;
     /** Màu nút trùng màu nền (Đen trên giao diện tối, Trắng trên giao diện sáng) thì phải có viền. */
     private static boolean outlined;
 
@@ -90,10 +92,38 @@ final class Ui {
         MARK = a[light ? 3 : 1];
         ON = bright(ACCENT) > 0.5 ? Color.BLACK : Color.WHITE;
         outlined = ACCENT == CARD;
+        LIT = light ? ACCENT : pane > 0 ? ACCENT & 0x00FFFFFF | 0x59000000 : mix(BUTTON, ACCENT, 0.28);
+        LIT_TEXT = light ? ON : TEXT;
+        LIT_ICON = light ? ON : MARK;
     }
 
     /** 0 đen, 1 trắng, theo độ sáng mắt người thấy. */
     static double bright(int c) { return (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255; }
+
+    private static int mix(int a, int b, double part) {
+        return Color.rgb((int) (Color.red(a) + (Color.red(b) - Color.red(a)) * part), (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * part),
+            (int) (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * part));
+    }
+
+    /** Nền của nút bật tắt. Giao diện tối có thêm viền để phân biệt được cả khi màu nút là trắng hay xám. */
+    static void lit(View v, boolean on) {
+        if (light) {
+            fill(v, on);
+            return;
+        }
+        GradientDrawable g = (GradientDrawable) v.getBackground();
+        g.setColor(on ? LIT : BUTTON);
+        g.setStroke(on ? dp(v.getContext(), 2) : 0, ACCENT);
+    }
+
+    /** Ô số: R, N, D tô đặc cho dễ thấy; P trên giao diện tối chỉ có viền. */
+    static void gear(TextView t, String g) {
+        boolean moving = "RND".contains(g);
+        GradientDrawable d = (GradientDrawable) t.getBackground();
+        d.setColor(moving || light ? gear(g) : BUTTON);
+        d.setStroke(moving || light ? 0 : dp(t.getContext(), 2), ACCENT);
+        t.setTextColor(moving ? Color.WHITE : light ? ON : MARK);
+    }
 
     /** Nền của nút theo trạng thái chọn. */
     static void fill(View v, boolean on) {

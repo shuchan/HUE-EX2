@@ -313,7 +313,7 @@ public final class MainActivity extends Activity {
         find.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { search(); }
         });
-        View mic = Ui.round(this, "m_mic", "Nói", Ui.ACCENT, Ui.ON);
+        View mic = Ui.round(this, "m_mic", "Nói", Ui.isLight() ? Ui.ACCENT : Ui.PANEL, Ui.isLight() ? Ui.ON : Ui.MARK);
         mic.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { listen(); }
         });
@@ -434,7 +434,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan. Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn.";
+    private static final String NEWS = "Trang chủ dịu mắt và gọn hơn: nút đang bật, ô số P và nút mic không còn mảng màu chói ở giao diện tối; nút Chế độ lái, Phanh tái sinh và Phím tắt nhỏ lại. Bản 0.27.0: Nền trong suốt kiểu kính: chọn một trong sáu nền màu hoặc theo hình nền xe ở Màn hình › Giao diện. App đếm số xe đang dùng, chỉ gửi phiên bản app và lượt đếm, không kèm thông tin người dùng hay mã nhận diện xe. Bản 0.26.0: Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan. Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn.";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1007,11 +1007,12 @@ public final class MainActivity extends Activity {
         LinearLayout line = new LinearLayout(this);
         line.setGravity(Gravity.CENTER_VERTICAL);
         // Chỉ hiện số đang dùng.
-        value(line, 3, 76);
+        value(line, 3, 60);
         values[3].setGravity(Gravity.CENTER);
         values[3].setIncludeFontPadding(false);
         values[3].setBackground(Ui.shape(this, Ui.ACCENT, Ui.RADIUS));
-        LinearLayout.LayoutParams gear = new LinearLayout.LayoutParams(dp(104), dp(104));
+        Ui.gear(values[3], Snapshot.NONE);
+        LinearLayout.LayoutParams gear = new LinearLayout.LayoutParams(dp(84), dp(84));
         values[3].setLayoutParams(gear);
         // Hai khoảng trống bằng nhau: tốc độ nằm giữa số và quãng đường.
         line.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
@@ -1086,12 +1087,16 @@ public final class MainActivity extends Activity {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
             if (glass && i > 0) p.leftMargin = dp(10);
             b.setLayoutParams(p);
-            Drawable d = b.getCompoundDrawables()[1];
+            Drawable d = picture(b);
             d.setBounds(0, 0, dp(26), dp(26));
-            b.setCompoundDrawables(null, d, null, null);
-            b.setCompoundDrawablePadding(dp(2));
+            b.setCompoundDrawables(d, null, null, null);
+            b.setCompoundDrawablePadding(dp(10));
         }
-        card.addView(line, new LinearLayout.LayoutParams(-1, 0, 1));
+        // Dải thấp, nằm giữa phần còn trống: thẻ cao mấy nút cũng không giãn theo.
+        LinearLayout room = new LinearLayout(this);
+        room.setGravity(Gravity.CENTER_VERTICAL);
+        room.addView(line, new LinearLayout.LayoutParams(-1, dp(72)));
+        card.addView(room, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     /** Một phím tắt Trang chủ: làm theo nút gốc (kể cả bước xác nhận) hoặc chạy việc riêng. */
@@ -1349,11 +1354,33 @@ public final class MainActivity extends Activity {
                 line.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
                 continue;
             }
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
-            p.setMargins(dp(5), dp(4), dp(5), dp(4));
-            b.setLayoutParams(p);
+            Drawable d = picture(b);
+            d.setBounds(0, 0, dp(28), dp(28));
+            b.setCompoundDrawables(null, d, null, null);
+            line.removeView(b);
+            line.addView(roomy(b), new LinearLayout.LayoutParams(0, -1, 1));
         }
         return c;
+    }
+
+    /** Nút thấp nằm giữa ô; chạm chỗ nào trong ô cũng là bấm nút. */
+    private View roomy(final Button b) {
+        FrameLayout f = new FrameLayout(this);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, dp(80), Gravity.CENTER);
+        p.setMargins(dp(8), 0, dp(8), 0);
+        f.addView(b, p);
+        f.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { if (b.isEnabled()) b.performClick(); }
+        });
+        f.setSoundEffectsEnabled(false);
+        f.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return f;
+    }
+
+    /** Biểu tượng của nút, nằm trên hoặc bên trái chữ. */
+    private static Drawable picture(Button b) {
+        Drawable[] d = b.getCompoundDrawables();
+        return d[1] != null ? d[1] : d[0];
     }
 
     /** null nếu app đã gỡ hoặc mã không còn. */
@@ -1396,10 +1423,22 @@ public final class MainActivity extends Activity {
         b.setTextSize(18);
         b.setSingleLine();
         b.setPadding(dp(4), dp(8), dp(4), dp(4));
-        // Nút cao thấp tùy số hàng: giữ biểu tượng và chữ sát nhau ở giữa nút.
+        // Nút cao thấp, rộng hẹp tùy chỗ: giữ biểu tượng và chữ sát nhau ở giữa nút.
         b.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override public void onLayoutChange(View v, int l, int t, int r, int m, int ol, int ot, int or, int om) {
-                final int pad = Math.max(dp(4), (m - t - dp(38) - b.getLineHeight()) / 2 - dp(4));
+                Drawable[] at = b.getCompoundDrawables();
+                if (at[0] != null) {
+                    float wide = at[0].getBounds().width() + b.getCompoundDrawablePadding() + b.getPaint().measureText(b.getText().toString());
+                    final int side = Math.max(dp(4), Math.round((r - l - wide) / 2));
+                    if (side == b.getPaddingLeft()) return;
+                    b.post(new Runnable() {
+                        @Override public void run() { b.setPadding(side, 0, dp(4), 0); }
+                    });
+                    b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                    return;
+                }
+                int tall = at[1] == null ? dp(34) : at[1].getBounds().height();
+                final int pad = Math.max(dp(4), (m - t - tall - dp(4) - b.getLineHeight()) / 2 - dp(4));
                 if (pad == b.getPaddingTop()) return;
                 b.post(new Runnable() {
                     @Override public void run() { b.setPadding(dp(4), pad, dp(4), pad); }
@@ -3743,7 +3782,7 @@ public final class MainActivity extends Activity {
             .info("Báo lỗi, góp ý", "Nhắn Zalo ở trên, hoặc vào Bảo trì, báo lỗi bấm Lưu nhật ký rồi gửi kèm mô tả lỗi tại github.com/shuchan/HUE-EX2/issues.").view;
     }
 
-    static final int VERSION = 61;
+    static final int VERSION = 62;
 
     /** Mỗi phiên bản tự chụp các trang một lần vào thư mục nhật ký, để kiểm tra giao diện mà không cần chạm màn hình xe. */
     private void shoot() {
@@ -4496,10 +4535,10 @@ public final class MainActivity extends Activity {
         b.setTag(lit);
         b.setEnabled(enabled && on != null);
         b.setAlpha(b.isEnabled() ? 1f : 0.5f);
-        b.setTextColor(lit ? Ui.ON : Ui.TEXT);
-        Drawable icon = b.getCompoundDrawables()[1];
-        if (icon != null) icon.setTint(lit ? Ui.ON : b.getTag(HUE) == null ? Ui.TEXT : (Integer) b.getTag(HUE));
-        Ui.fill(b, lit);
+        b.setTextColor(lit ? Ui.LIT_TEXT : Ui.TEXT);
+        Drawable icon = b.getTag(HUE) == null ? b.getCompoundDrawables()[1] : picture(b);
+        if (icon != null) icon.setTint(lit ? Ui.LIT_ICON : b.getTag(HUE) == null ? Ui.TEXT : (Integer) b.getTag(HUE));
+        Ui.lit(b, lit);
     }
 
     private Button control(LinearLayout line, String s) {
@@ -4527,9 +4566,7 @@ public final class MainActivity extends Activity {
             if (notes[i] != null) set(notes[i], n[i]);
         }
         if (values[3] != null) {
-            int fill = Ui.gear(s.gear());
-            ((GradientDrawable) values[3].getBackground()).setColor(fill);
-            values[3].setTextColor(fill == Ui.ACCENT ? Ui.ON : Color.WHITE);
+            Ui.gear(values[3], s.gear());
         }
         set(glassText, s.windows() + "\n" + s.trunks());
         set(weather, s.outside() + "  ·  " + s.soc());
