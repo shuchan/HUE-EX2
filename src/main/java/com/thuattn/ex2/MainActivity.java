@@ -2593,7 +2593,7 @@ public final class MainActivity extends Activity {
             @Override void save(boolean v) { wheel.on(v); }
         });
         f.action("Nút mic dùng cho", "Tự động: Siri khi có CarPlay hoặc Android Auto, HUE-EX2 khi không có. "
-            + "Luôn Siri: app bỏ qua mọi kiểu bấm nút mic. Luôn HUE-EX2: kể cả khi có CarPlay; xe vẫn có thể gọi Siri cùng lúc vì app không chặn được chức năng gốc.", new Pick("Nút mic dùng cho") {
+            + "Luôn Siri: app bỏ qua mọi kiểu bấm nút mic. Luôn HUE-EX2: kể cả khi có CarPlay, nút không gọi Siri nữa; Android Auto vẫn có thể gọi trợ lý cùng lúc.", new Pick("Nút mic dùng cho") {
                 @Override String[] names() { return WheelStore.MIC_MODES; }
                 @Override int now() { return wheel.micMode(); }
                 @Override void take(int v) { wheel.micMode(v); }

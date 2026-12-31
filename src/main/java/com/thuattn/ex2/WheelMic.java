@@ -100,6 +100,38 @@ final class WheelMic {
         }
     };
 
+    /** Lúc vừa bấm nút mic, 0 nếu đã xử lý. Chỉ dùng trên luồng giao diện. */
+    private long micAt;
+    /** Đã chặn nút mic gọi Siri; null khi chưa gửi lần nào từ lúc nối điện thoại. */
+    private volatile Boolean siriOff;
+
+    /** Dự phòng khi chưa chặn được: nút mic vừa làm Siri bật lên thì tắt Siri. */
+    private final BroadcastReceiver siri = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (!"siri_active".equals(i.getStringExtra("notification")) || store.micMode() != WheelStore.MIC_APP) return;
+            if (micAt == 0 || SystemClock.uptimeMillis() - micAt > 1500) return;
+            micAt = 0;
+            side(new Runnable() {
+                @Override public void run() {
+                    String error = WirelessCarPlay.closeSiri(context);
+                    seen("Siri bật theo nút mic: " + (error == null ? "đã tắt" : error));
+                }
+            });
+        }
+    };
+
+    private void siriKey(final boolean off) {
+        siriOff = off;
+        side(new Runnable() {
+            @Override public void run() {
+                String error = WirelessCarPlay.siriKey(context, !off);
+                seen((off ? "Chặn" : "Trả lại") + " nút mic gọi Siri: " + (error == null ? "xong" : error));
+                // Lần kiểm tra sau thử lại.
+                if (error != null) siriOff = null;
+            }
+        });
+    }
+
     private final Runnable settle = new Runnable() {
         @Override public void run() { act(tap.settle(SystemClock.uptimeMillis())); }
     };
@@ -133,6 +165,9 @@ final class WheelMic {
             status = mode == WheelStore.MIC_PHONE ? "Nút mic dành cho Siri" : mode == WheelStore.MIC_APP && listening ? "Nút mic luôn gọi HUE-EX2"
                 : p.connected ? "CarPlay hoặc Android Auto đang dùng: nút mic nhường cho điện thoại"
                 : listening ? "Không có CarPlay: nút mic gọi HUE-EX2" : "Chưa nghe được nút trên vô lăng";
+            boolean off = p.connected && mode == WheelStore.MIC_APP;
+            if (!p.connected) siriOff = null;
+            else if (siriOff == null || siriOff != off) siriKey(off);
             if (!p.detail.equals(lastPhone)) {
                 lastPhone = p.detail;
                 seen((p.connected ? "ĐANG NỐI " : "KHÔNG NỐI ") + p.detail);
@@ -154,6 +189,7 @@ final class WheelMic {
         f.addCategory(Intent.CATEGORY_DEFAULT);
         // Chỉ nhận từ app hệ thống, để app khác không tự bật micro.
         context.registerReceiver(ecarx, f, Manifest.permission.WRITE_SECURE_SETTINGS, null);
+        context.registerReceiver(siri, new IntentFilter("com.njda.carplay.broadcast"), Manifest.permission.WRITE_SECURE_SETTINGS, null);
         worker.post(check);
     }
 
@@ -182,6 +218,8 @@ final class WheelMic {
 
     private void stop() {
         context.unregisterReceiver(ecarx);
+        context.unregisterReceiver(siri);
+        if (Boolean.TRUE.equals(siriOff)) siriKey(false);
         ui.removeCallbacks(settle);
         tap.reset();
         resetHolds();
@@ -211,6 +249,7 @@ final class WheelMic {
         long now = SystemClock.uptimeMillis();
         if (v == 1) {
             fromCar = true;
+            micAt = now;
             tap.press(now);
         } else if (v == 4) {
             act(tap.held());

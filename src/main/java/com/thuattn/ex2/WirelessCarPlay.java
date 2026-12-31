@@ -39,7 +39,7 @@ final class WirelessCarPlay {
     private static final String SERVICE = "com.njda.carplay.connection.IConnectionManager";
     private static final int FEATURE_CONFIG = 3, UPDATED = 6, WIRELESS = 2;
     private static final String SESSION = "com.njda.carplay.session.ISessionManager";
-    private static final int WAKEUP = 40;
+    private static final int WAKEUP = 40, LOCAL_VOICE = 9, VOICE_KEY = 25;
     private static final String PLATFORM = "com.njda.carplay.platform.adapter.";
     private static final String INPUT = "com.njda.adapter.common.input.IInputManager";
     private static final int STOP_MEDIA = 8;
@@ -292,7 +292,7 @@ final class WirelessCarPlay {
         if (stale(c, order)) return leave(c);
         if (error != null) return error;
         // Sau mỗi lần ngắt, app gốc cấm iPhone nối lại tới khi xe thức dậy lần sau; báo thức dậy là gỡ cấm.
-        error = call(c, Phone.CARPLAY, PLATFORM + "session.SessionService", SESSION, new int[][]{{WAKEUP}});
+        error = session(c, new int[][]{{WAKEUP}});
         if (error != null) return error;
         asked = address;
         askedAt = SystemClock.elapsedRealtime();
@@ -447,6 +447,17 @@ final class WirelessCarPlay {
     static String stopMusic(Context c) {
         return call(c, "com.njda.adapter", "com.njda.adapter.manager.input.InputService", INPUT, new int[][]{{STOP_MEDIA, 1}, {STOP_MEDIA, 0}});
     }
+
+    /**
+     * Nút mic có được gọi Siri không. App gốc chỉ gọi Siri khi trạng thái giọng nói của xe là 0; số dương là xe đang nói nên nó mượn loa và màn hình,
+     * số âm thì mọi chỗ khác coi như không nói gì. Chỉ nằm trong bộ nhớ của app gốc. null nếu xong.
+     */
+    static String siriKey(Context c, boolean on) { return session(c, new int[][]{{LOCAL_VOICE, on ? 0 : -1}}); }
+
+    /** Bấm hộ nút giọng nói: Siri đang nghe thì bấm nữa là tắt. */
+    static String closeSiri(Context c) { return session(c, new int[][]{{VOICE_KEY, 1}, {VOICE_KEY, 0}}); }
+
+    private static String session(Context c, int[][] orders) { return call(c, Phone.CARPLAY, PLATFORM + "session.SessionService", SESSION, orders); }
 
     /** null nếu xong. */
     private static String feature(Context c, boolean on) {
