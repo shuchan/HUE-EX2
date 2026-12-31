@@ -25,6 +25,21 @@ final class Files {
         }
     }
 
+    static void copy(File from, File to) throws IOException {
+        FileInputStream in = new FileInputStream(from);
+        try {
+            FileOutputStream out = new FileOutputStream(to);
+            try {
+                byte[] b = new byte[65536];
+                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            } finally {
+                out.close();
+            }
+        } finally {
+            in.close();
+        }
+    }
+
     static String read(File f) throws IOException {
         FileInputStream in = new FileInputStream(f);
         try {

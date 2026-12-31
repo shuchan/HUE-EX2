@@ -28,13 +28,14 @@
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
 - Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
-- Bật, tắt âm báo khi khóa xe; âm thanh riêng từ file của bạn (thử nghiệm)
+- Bật, tắt âm báo khi khóa xe; lời chào khi bật xe và âm thanh khi tắt xe từ file của bạn (thử nghiệm)
 # Camera
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
 - Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để đổi kiểu ngang hoặc dọc
 - Giới hạn camera xi nhan khi dưới 30 km/h
 - Xem thử camera trái, phải
+- Tắt được camera 360 gốc khi xi nhan, chỉ còn camera bên và camera sau
 - Mở camera 360 bằng phím tắt hoặc giọng nói; mở, đóng bằng nút vô lăng
 - Vào số R tự ẩn mọi lớp nổi, không che camera lùi
 # Ghi hình
@@ -48,6 +49,8 @@
 * Bộ chỉnh âm EQ cho nhạc CarPlay và app trên xe (SmartTube...), lưu nhiều kiểu, sao lưu và khôi phục
 # Giọng nói
 * Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt
+- Mất mạng vẫn ra lệnh được: chọn một trong hai bộ nghe ngoại tuyến, câu nói không rời khỏi xe
+- Nói theo ý mình: "cho mát tí", "ngột ngạt quá"; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại
 - Mở hai app cạnh nhau: "mở 2 app", "chia đôi màn hình", hoặc gọi tên như "mở Vietmap và SmartTube"
 - Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn
 - Hỏi Google rồi đọc câu trả lời, miễn phí
@@ -70,7 +73,7 @@
 - Khóa màn hình cho trẻ em
 # Màn hình
 - Giao diện sáng, tối, theo xe; nhiều màu nút; tiếng Việt và tiếng Anh
-- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
+- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền ảnh hoặc video từ USB
 - Đèn viền theo đèn pha, chế độ lái, điều hòa
 - 13 widget: điều hòa, quạt, âm lượng, nhạc, đồng hồ, nhiệt độ ngoài trời, pin, độ sáng, chế độ lái, tái sinh, kính, nút nhanh, số và tốc độ; chỉnh độ trong suốt, kéo để dời, đổi cỡ
 - Tự dừng app chạy ngầm cho máy nhẹ, giữ nhạc và dẫn đường chạy nền, chỉnh DPI

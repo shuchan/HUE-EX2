@@ -152,13 +152,16 @@ final class Memory {
     /** Địa chỉ điện thoại ưu tiên nối CarPlay không dây; rỗng là tự động: máy nối lần cuối trước. */
     String favorite() { return p.getString("dienThoaiUuTien", ""); }
     void favorite(String v) { p.edit().putString("dienThoaiUuTien", v).apply(); }
-    /** Tên file âm thanh riêng khi khóa xe, chỉ để hiện; file nằm ở LockSound. */
-    String lockName() { return p.getString("khoaXeTen", ""); }
-    void lockName(String v) { p.edit().putString("khoaXeTen", v).apply(); }
+    /** Tên file âm thanh riêng khi tắt hoặc bật xe, chỉ để hiện; file nằm ở LockSound. */
+    String soundName(String which) { return p.getString(which.equals(LockSound.OFF) ? "khoaXeTen" : "batXeTen", ""); }
+    void soundName(String which, String v) { p.edit().putString(which.equals(LockSound.OFF) ? "khoaXeTen" : "batXeTen", v).apply(); }
     boolean lockOutside() { return p.getBoolean("khoaXeNgoai", true); }
     void lockOutside(boolean v) { p.edit().putBoolean("khoaXeNgoai", v).apply(); }
     /** Câu nói không phải lệnh xe thì hỏi Google. */
     boolean google() { return p.getBoolean("google", true); }
+    /** Bộ nghe dùng khi mất mạng: 0 không có, còn lại theo Offline. */
+    int offline() { return p.getInt("ngheMatMang", 0); }
+    void offline(int v) { p.edit().putInt("ngheMatMang", v).apply(); }
     void google(boolean v) { p.edit().putBoolean("google", v).apply(); }
     /** Tự bật điều hòa khi lên xe, theo mức đã lưu. */
     boolean airStart() { return p.getBoolean("airStart", false); }

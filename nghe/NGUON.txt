@@ -1,0 +1,13 @@
+Gói nghe ngoại tuyến của HUE-EX2, dùng nguyên bản không sửa:
+
+Bộ A
+- sherpa-onnx 1.13.8, k2-fsa, Apache-2.0: https://github.com/k2-fsa/sherpa-onnx
+- onnxruntime, Microsoft, MIT: https://github.com/microsoft/onnxruntime
+- Kotlin stdlib, JetBrains, Apache-2.0
+- Mô hình Zipformer-30M-RNNT-6000h, tác giả hynt, CC BY-NC-ND 4.0 (không dùng vào mục đích thương mại, không sửa):
+  https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h
+  Bản int8 do k2-fsa đóng gói: sherpa-onnx-zipformer-vi-30M-int8-2026-02-09
+
+Bộ B
+- Vosk 0.3.75 và mô hình vosk-model-small-vn-0.4, Alpha Cephei, Apache-2.0: https://alphacephei.com/vosk
+- JNA 5.18.1, Apache-2.0: https://github.com/java-native-access/jna

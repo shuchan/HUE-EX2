@@ -13,17 +13,15 @@ import android.os.SystemClock;
 import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 
 /**
- * Âm thanh riêng khi khóa xe: phát một file của người dùng lúc xe tắt nguồn, ra loa ngoài (kênh của âm báo người đi bộ)
- * hoặc loa trong xe. Tự giải mã thay cho MediaPlayer, lý do như ở Film. Mọi hàm chạy trên luồng nền.
+ * Âm thanh riêng của người dùng: OFF phát lúc xe tắt nguồn, ra loa ngoài (kênh của âm báo người đi bộ) hoặc loa trong xe;
+ * START phát lúc bật xe, luôn ở loa trong xe. Tự giải mã thay cho MediaPlayer, lý do như ở Film. Mọi hàm chạy trên luồng nền.
  */
 final class LockSound {
+    /** Cũng là tên file trong app. */
+    static final String OFF = "khoa-xe", START = "bat-xe";
     static final String[] ENDS = {".mp3", ".m4a", ".wav", ".ogg", ".aac", ".flac"};
     static final int SECONDS = 10;
     private static final long MAX_BYTES = 30L * 1024 * 1024;
@@ -32,38 +30,27 @@ final class LockSound {
 
     private LockSound() { }
 
-    private static File own(Context c) { return new File(c.getFilesDir(), "khoa-xe"); }
+    private static File own(Context c, String which) { return new File(c.getFilesDir(), which); }
 
-    static boolean chosen(Context c) { return own(c).exists(); }
+    static boolean chosen(Context c, String which) { return own(c, which).exists(); }
 
-    static void clear(Context c) { own(c).delete(); }
+    static void clear(Context c, String which) { own(c, which).delete(); }
 
     /** Chép vào trong app để rút USB vẫn còn. Trả về câu trả lời. */
-    static String choose(Context c, File f) {
+    static String choose(Context c, String which, File f) {
         if (f.length() > MAX_BYTES) return "File quá lớn, chọn file dưới 30 MB";
-        File fresh = new File(c.getFilesDir(), "khoa-xe.moi");
+        File fresh = new File(c.getFilesDir(), which + ".moi");
         try {
             Pcm p = decode(f, 1);
             if (p.data.length == 0) return "Không đọc được âm thanh trong file này";
-            InputStream in = new FileInputStream(f);
-            try {
-                OutputStream out = new FileOutputStream(fresh);
-                try {
-                    byte[] b = new byte[65536];
-                    for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-                } finally {
-                    out.close();
-                }
-            } finally {
-                in.close();
-            }
+            Files.copy(f, fresh);
         } catch (Exception e) {
             Log.w("HueEx2", "Không dùng được " + f.getName(), e);
             fresh.delete();
             return "Không đọc được âm thanh trong file này";
         }
-        if (!fresh.renameTo(own(c))) return "Không lưu được file";
-        new Memory(c).lockName(f.getName());
+        if (!fresh.renameTo(own(c, which))) return "Không lưu được file";
+        new Memory(c).soundName(which, f.getName());
         return "Đã chọn " + f.getName();
     }
 
@@ -139,13 +126,13 @@ final class LockSound {
     }
 
     /** Phát tới hết hoặc SECONDS giây. Trả về câu trả lời. */
-    static synchronized String play(Context c) {
-        if (!chosen(c)) return "Chưa chọn âm thanh khóa xe";
+    static synchronized String play(Context c, String which) {
+        if (!chosen(c, which)) return "Chưa chọn âm thanh";
         AudioDeviceInfo out = null;
-        if (new Memory(c).lockOutside() && (out = outside(c)) == null) return "Xe không có kênh loa ngoài cho app";
+        if (which.equals(OFF) && new Memory(c).lockOutside() && (out = outside(c)) == null) return "Xe không có kênh loa ngoài cho app";
         AudioTrack t = null;
         try {
-            Pcm p = decode(own(c), SECONDS);
+            Pcm p = decode(own(c, which), SECONDS);
             if (p.data.length == 0) return "Không đọc được âm thanh trong file này";
             AudioFormat f = new AudioFormat.Builder().setSampleRate(p.rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setChannelMask(p.channels == 1 ? AudioFormat.CHANNEL_OUT_MONO : AudioFormat.CHANNEL_OUT_STEREO).build();
@@ -158,12 +145,12 @@ final class LockSound {
             // stop chỉ thôi nhận thêm, phần đã ghi vẫn phát hết; đợi rồi mới nhả.
             t.stop();
             SystemClock.sleep(1200);
-            return "Đã phát âm thanh khóa xe";
+            return "Đã phát âm thanh";
         } catch (IOException e) {
-            Log.w("HueEx2", "Không phát được âm thanh khóa xe", e);
+            Log.w("HueEx2", "Không phát được âm thanh " + which, e);
             return "Không đọc được âm thanh trong file này";
         } catch (RuntimeException e) {
-            Log.w("HueEx2", "Không phát được âm thanh khóa xe", e);
+            Log.w("HueEx2", "Không phát được âm thanh " + which, e);
             return "Xe không phát được âm thanh";
         } finally {
             if (t != null) t.release();

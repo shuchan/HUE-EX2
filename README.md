@@ -1,4 +1,4 @@
-# HUE-EX2 0.25.3
+# HUE-EX2 0.26.0
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -80,7 +80,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
 - Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
-- Bật, tắt âm báo khi khóa xe; phát âm thanh riêng từ file của bạn khi xe tắt nguồn (thử nghiệm)
+- Bật, tắt âm báo khi khóa xe; lời chào khi bật xe và âm thanh khi tắt xe từ file của bạn (thử nghiệm)
 
 ### Camera
 ![Camera](anh/camera.png)
@@ -90,6 +90,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Rẽ bên nào hiện camera bên đó cùng camera sau, chạm để đổi kiểu ngang hoặc dọc
 - Giới hạn camera xi nhan khi dưới 30 km/h
 - Xem thử camera trái, phải
+- Tắt được camera 360 gốc khi xi nhan, chỉ còn camera bên và camera sau
 - Mở camera 360 bằng phím tắt hoặc giọng nói; mở, đóng bằng nút vô lăng
 - Vào số R tự ẩn mọi lớp nổi, không che camera lùi
 
@@ -112,6 +113,8 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Giọng nói](anh/giong-noi.png)
 
 - **Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt**
+- Mất mạng vẫn ra lệnh được: chọn một trong hai bộ nghe ngoại tuyến, câu nói không rời khỏi xe
+- Nói theo ý mình: "cho mát tí", "ngột ngạt quá"; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại
 - Mở hai app cạnh nhau: "mở 2 app", "chia đôi màn hình", hoặc gọi tên như "mở Vietmap và SmartTube"
 - Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn
 - Hỏi Google rồi đọc câu trả lời, miễn phí
@@ -140,7 +143,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Màn hình](anh/man-hinh.png)
 
 - Giao diện sáng, tối, theo xe; nhiều màu nút; tiếng Việt và tiếng Anh
-- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền từ USB
+- Độ sáng theo đèn pha, tắt màn hình tạm thời, hình nền ảnh hoặc video từ USB
 - Đèn viền theo đèn pha, chế độ lái, điều hòa
 - 13 widget: điều hòa, quạt, âm lượng, nhạc, số và tốc độ, giờ, thời tiết, pin, độ sáng, chế độ lái, tái sinh, kính, nút nhanh; chỉnh độ trong suốt 0 tới 100%, kéo để dời, đổi cỡ, khóa vị trí
 - Đổi cỡ giao diện (DPI) của app trên xe, tự về cũ sau 15 giây nếu không bấm Giữ
@@ -194,7 +197,7 @@ Kết quả: `out/dist/HUE-EX2.apk`. Java 8, không lambda, biên dịch với a
 
 ## Nguồn tham khảo
 Mã tín hiệu và cách gọi dịch vụ của xe dựa trên các dự án mã nguồn mở, xem [NOTICE](NOTICE):
-Ex2-Energia (Apache-2.0), jelly-open-source (MIT), EX2ToolsIV (MIT), meu-ex2 (MIT). Biểu tượng: Material Symbols của Google (Apache-2.0).
+Ex2-Energia (Apache-2.0), jelly-open-source (MIT), EX2ToolsIV (MIT), meu-ex2 (MIT). Bộ nghe ngoại tuyến (gói cài thêm, xem [nghe/NGUON.txt](nghe/NGUON.txt)): sherpa-onnx (Apache-2.0) với mô hình [Zipformer-30M-RNNT-6000h](https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h) của hynt (CC BY-NC-ND 4.0), Vosk và mô hình small-vn (Apache-2.0). Biểu tượng: Material Symbols của Google (Apache-2.0).
 
 ## Giấy phép
 [PolyForm Noncommercial 1.0.0](LICENSE): được dùng, sửa và chia sẻ **miễn phí** cho mục đích phi thương mại. Nếu bạn chia sẻ lại hoặc làm bản phái sinh, bắt buộc:

@@ -69,9 +69,12 @@ final class VoiceIntent {
             if (has(s, "phat", "bat", "mo", "tiep tuc")) return of(Type.MUSIC, 2);
         }
         boolean on = has(s, "bat", "mo");
-        boolean off = has(s, "tat", "dong", "ngat");
+        // "tự động" bỏ dấu có chữ "dong" như "đóng".
+        boolean off = has(s.replace(" tu dong ", " "), "tat", "dong", "ngat");
         if (has(s, "sac khong day") && on != off && !has(s, "dung", "khoan")) return command(Commands.Kind.WIRELESS, on ? 1 : 0);
         if (has(s, "dung", "khong", "khoan") && !has(s, "khong khi")) return of(Type.UNKNOWN, 0);
+        String same = synonym(spoken, s);
+        if (same != null) return parse(same);
         boolean up = has(s, "tang", "cao hon", "len", "am hon", "manh hon");
         boolean down = has(s, "giam", "ha", "thap hon", "xuong", "mat hon", "nhe hon");
         Integer n = number(s);
@@ -142,6 +145,41 @@ final class VoiceIntent {
             if (has(s, "dieu hoa", "may lanh") && on != off) return command(Commands.Kind.POWER, on ? 1 : 0);
         }
         return of(Type.UNKNOWN, 0);
+    }
+
+    /** Câu lệnh gốc rồi các cách nói khác. Có dấu thì phải đúng dấu, vì bỏ dấu sẽ lẫn với từ khác. */
+    private static final String[][] SYNONYMS = {
+        {"nóng quá", "cho mat", "mat ti", "mat chut", "mat them", "nong nuc", "oi buc", "nong roi", "nong lam"},
+        {"lạnh quá", "ret qua", "lanh roi", "lanh lam", "ấm tí", "ấm chút", "cho ấm", "ấm thêm"},
+        {"bật điều hòa", "chay dieu hoa", "chay may lanh", "mo quat", "bat quat"},
+        {"tắt điều hòa", "tat quat"},
+        {"tăng quạt", "quat to len", "gio to len", "quat manh len", "quat to hon", "gio to hon", "quạt nhỏ quá", "gió nhỏ quá"},
+        {"giảm quạt", "quat nho lai", "gio nho lai", "quat nho hon", "gio nho hon", "quat nhe lai", "gio nhe lai", "quạt to quá", "gió to quá"},
+        {"bật gió trong", "lay gio trong", "bui qua", "hôi quá", "mùi quá", "khói quá"},
+        {"bật gió ngoài", "lay gio ngoai"},
+        {"hé kính", "ngot ngat", "bí quá", "ngộp quá", "cho thoang"},
+        {"bật sấy kính trước", "kính mờ", "mờ kính", "kính bị mờ", "kính lái mờ"},
+        {"nhỏ lại", "ồn quá", "to quá", "be lai", "van nho"},
+        {"to lên", "nhỏ quá", "bé quá", "van to"},
+        {"bài tiếp theo", "bai khac", "doi bai", "qua bai", "bo bai nay"},
+        {"phát nhạc", "nghe nhac"},
+        {"giảm độ sáng", "chói quá", "chói mắt", "sáng quá"},
+        {"tăng độ sáng", "tối quá"},
+        {"pin còn bao nhiêu", "chay duoc bao xa", "con bao xa", "con bao nhieu km", "con bao nhieu dien", "het dien chua"},
+        {"mở cốp sau", "mo cop xe", "mo cop len"},
+    };
+
+    /** Chỉ nhận câu ngắn: "thời tiết hôm nay nóng thế nào" là câu hỏi, không phải lệnh. */
+    private static String synonym(String spoken, String s) {
+        if (s.trim().split(" ").length > 5 || number(s) != null) return null;
+        String said = " " + Normalizer.normalize(spoken.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFC).replaceAll("[^\\p{L}\\p{N}]+", " ").trim() + " ";
+        for (String[] row : SYNONYMS) {
+            for (int i = 1; i < row.length; i++) {
+                boolean marked = !plain(row[i]).trim().equals(row[i]);
+                if ((marked ? said : s).contains(" " + row[i] + " ")) return row[0];
+            }
+        }
+        return null;
     }
 
     private static final Pattern CLOCK = Pattern.compile(" (\\d{1,2}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|may) (gio|tieng) ");

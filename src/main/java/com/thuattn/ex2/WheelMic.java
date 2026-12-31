@@ -413,7 +413,8 @@ final class WheelMic {
             @Override public void partial(String s) { orb.show(Orb.LISTEN, s, 0); }
             @Override public void level(float rms) { orb.level(rms); }
             @Override public void failed(String why) { orb.show(Orb.FAIL, why, 3000); }
-            @Override public void heard(final String s) {
+            @Override public void heard(String said) {
+                final String s = VoiceGuess.answer(said);
                 orb.show(Orb.THINK, s, 60000);
                 worker.post(new Runnable() {
                     @Override public void run() { obey(s); }
@@ -499,6 +500,23 @@ final class WheelMic {
                 }
             }
             @Override public void answer(String s) { say(s); }
+            @Override public void wonder(final String phrase) {
+                logger.note("HỎI LẠI: " + phrase);
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        if (!running || voice.listening()) return;
+                        String q = VoiceGuess.ask(phrase);
+                        orb.ask(q, new Runnable() {
+                            @Override public void run() {
+                                worker.post(new Runnable() {
+                                    @Override public void run() { obey(VoiceGuess.answer("đúng")); }
+                                });
+                            }
+                        });
+                        voice.say(q);
+                    }
+                });
+            }
             @Override public void ask(String s) {
                 AskGoogle.ask(context, s, new AskGoogle.Said() {
                     @Override public void answer(String a) { say(a); }

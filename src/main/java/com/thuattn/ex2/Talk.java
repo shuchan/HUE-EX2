@@ -14,6 +14,8 @@ final class Talk {
         String bright(int percent, boolean step);
         Player player();
         void answer(String s);
+        /** Không chắc nghe đúng: hỏi lại, người dùng bấm hoặc nói Đúng thì mới làm. */
+        void wonder(String phrase);
         /** Câu không phải lệnh xe. */
         void ask(String heard);
     }
@@ -68,6 +70,11 @@ final class Talk {
         switch (v.type) {
             case COMMAND: h.send(v.kind, v.value); break;
             case STEP:
+                // "nóng quá" khi điều hòa đang tắt: chỉnh số độ không có tác dụng.
+                if ((v.kind == Commands.Kind.TEMP ? v.value < 0 : v.value > 0) && Boolean.FALSE.equals(car.flag(Signals.HVAC_POWER))) {
+                    h.send(Commands.Kind.POWER, 1);
+                    break;
+                }
                 Double now = v.kind == Commands.Kind.TEMP ? car.tempValue() : car.fanValue();
                 int next = now == null ? 0 : (int) Math.round(now) + v.value;
                 if (Commands.valid(v.kind, next)) h.send(v.kind, next);
@@ -102,7 +109,12 @@ final class Talk {
                 }
                 break;
             case UNSUPPORTED: h.answer("Xe không cho đóng cốp bằng lệnh"); break;
-            default: h.ask(heard); break;
+            default:
+                VoiceGuess.Found f = VoiceGuess.find(heard);
+                if (f == null) h.ask(heard);
+                else if (f.sure) obey(f.phrase, VoiceIntent.parse(f.phrase), car, h);
+                else h.wonder(f.phrase);
+                break;
         }
     }
 

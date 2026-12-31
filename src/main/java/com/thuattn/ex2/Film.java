@@ -26,11 +26,16 @@ final class Film implements MediaController.MediaPlayerControl {
     private final File file;
     private final Surface surface;
     private final Failed failed;
+    /** Hình nền: phát lại mãi, phóng đầy màn hình rồi cắt phần thừa thay vì kéo méo. */
+    private final boolean wallpaper;
     private volatile boolean quit, playing = true, ended;
     /** Mili giây; -1 là không có. */
     private volatile int seek = -1, position, duration;
 
-    Film(File f, Surface s, Failed failed) {
+    Film(File f, Surface s, Failed failed) { this(f, s, failed, false); }
+
+    Film(File f, Surface s, Failed failed, boolean wallpaper) {
+        this.wallpaper = wallpaper;
         file = f;
         surface = s;
         this.failed = failed;
@@ -68,6 +73,7 @@ final class Film implements MediaController.MediaPlayerControl {
             // Góc xoay nằm sẵn trong format, bộ giải mã tự xoay khi vẽ.
             codec.configure(format, surface, null, 0);
             codec.start();
+            if (wallpaper) codec.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
             loop(x, codec);
         } finally {
             if (codec != null) codec.release();
@@ -107,6 +113,10 @@ final class Film implements MediaController.MediaPlayerControl {
             if (out < 0) continue;
             if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
                 codec.releaseOutputBuffer(out, false);
+                if (wallpaper) {
+                    seek = 0;
+                    continue;
+                }
                 playing = false;
                 ended = true;
                 position = duration;
@@ -122,6 +132,18 @@ final class Film implements MediaController.MediaPlayerControl {
     }
 
     void close() { quit = true; }
+
+    /** Lỗi nếu đầu xe không phát được file này. */
+    static void check(File f) throws IOException {
+        MediaExtractor x = new MediaExtractor();
+        try {
+            MediaCodec.createDecoderByType(video(x, f).getString(MediaFormat.KEY_MIME)).release();
+        } catch (IllegalArgumentException e) {
+            throw new IOException(e);
+        } finally {
+            x.release();
+        }
+    }
 
     /** Ảnh đầu của video, thu nhỏ. Dùng bộ giải mã phần mềm vì chỉ cần một khung và màu ra đúng chuẩn. */
     static Bitmap picture(File f, int w, int h) throws IOException {

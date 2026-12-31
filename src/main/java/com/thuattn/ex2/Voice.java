@@ -15,7 +15,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import java.util.ArrayList;
 
-/** Nghe bằng dịch vụ giọng nói của Google trên đầu xe. Mọi hàm gọi trên luồng giao diện. */
+/** Nghe bằng dịch vụ giọng nói của Google trên đầu xe, mất mạng thì bằng gói ngoại tuyến nếu đã chọn. Mọi hàm gọi trên luồng giao diện. */
 final class Voice {
     interface Listener {
         void partial(String s);
@@ -47,16 +47,25 @@ final class Voice {
         audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
     }
 
-    void listen(final Listener out) {
+    /** Google vừa báo mất mạng: một phút tới dùng thẳng gói ngoại tuyến. */
+    private static long lost = -60000;
+
+    void listen(Listener out) { listen(out, !Offline.online(context) || SystemClock.elapsedRealtime() - lost < 60000); }
+
+    private void listen(final Listener out, boolean noNet) {
         if (current != null) current.stop();
         stop();
         speaker.stop();
         ComponentName service = null;
+        final String spare = Offline.ready(context);
         for (ResolveInfo r : context.getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0)) {
+            if (r.serviceInfo.packageName.startsWith(Offline.FAMILY)) continue;
             if (service == null || r.serviceInfo.packageName.equals(GOOGLE)) {
                 service = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
             }
         }
+        final boolean here = spare != null && (noNet || service == null);
+        if (here) service = new ComponentName(spare, "com.thuattn.ex2.nghe.Ears");
         if (service == null) {
             out.failed("Thiếu app Google. Vào Ứng dụng › Kho app");
             return;
@@ -64,7 +73,7 @@ final class Voice {
         current = this;
         final EarlyEnd early = new EarlyEnd();
         final long began = SystemClock.elapsedRealtime();
-        timing = "";
+        timing = here ? "ngoại tuyến " + spare.substring(Offline.FAMILY.length()) + ", " : "";
         poll = new Runnable() {
             @Override public void run() {
                 if (poll != this) return;
@@ -112,7 +121,7 @@ final class Voice {
             }
             @Override public void onResults(Bundle b) {
                 if (late()) return;
-                mark("Google chốt");
+                mark(here ? "chốt" : "Google chốt");
                 stop();
                 String s = first(b);
                 if (s.length() > 0) out.heard(s);
@@ -121,6 +130,12 @@ final class Voice {
             @Override public void onError(int e) {
                 if (late()) return;
                 stop();
+                if (!here && spare != null && (e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == 12 || e == 13)) {
+                    lost = SystemClock.elapsedRealtime();
+                    listen(out, true);
+                    out.partial("Mất mạng. Mời bạn nói lại");
+                    return;
+                }
                 out.failed(reason(e));
             }
         });
@@ -134,7 +149,8 @@ final class Voice {
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName())
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 700L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 700L)
-            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true));
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(Offline.PHRASES, here ? VoiceGuess.grammar() : null));
     }
 
     private static String first(Bundle b) {

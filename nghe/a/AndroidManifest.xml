@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- targetSdk 22: quyền micro được cấp ngay lúc cài, vì gói này không có màn hình để hỏi. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.thuattn.ex2.nghe.a" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="22" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <application android:label="HUE-EX2 nghe ngoại tuyến A" android:allowBackup="false">
+        <service android:name="com.thuattn.ex2.nghe.Ears" android:exported="true">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

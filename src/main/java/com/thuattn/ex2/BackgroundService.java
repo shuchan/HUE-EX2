@@ -405,7 +405,7 @@ public final class BackgroundService extends Service {
                 network.removeCallbacks(radio);
                 network.removeCallbacks(seek);
                 bootLog(BackgroundService.this, "Xe tắt nguồn");
-                if (!quiet && LockSound.chosen(BackgroundService.this)) worker.post(lockSound);
+                if (!quiet && LockSound.chosen(BackgroundService.this, LockSound.OFF)) worker.post(lockSound);
             } else if (powerOff && now - scheduledAt > 20000) {
                 // Vừa thức từ giấc ngủ thì SCREEN_ON đã lo, không làm lại.
                 bootLog(BackgroundService.this, "Xe bật nguồn");
@@ -423,10 +423,23 @@ public final class BackgroundService extends Service {
             if (!s.parked() && !Snapshot.NONE.equals(s.gear())) return;
             new Thread("khoa-xe") {
                 @Override public void run() {
-                    String told = LockSound.play(BackgroundService.this);
+                    String told = LockSound.play(BackgroundService.this, LockSound.OFF);
                     BackgroundService.this.note(told);
                     bootLog(BackgroundService.this, told);
                 }
+            }.start();
+        }
+    };
+
+    private long greetedAt;
+    private final Runnable greet = new Runnable() {
+        @Override public void run() {
+            long now = SystemClock.elapsedRealtime();
+            // Máy vừa khởi động thì có thể báo bật xe hai lần liền.
+            if (powerOff || reversing || greetedAt > 0 && now - greetedAt < 60000) return;
+            greetedAt = now;
+            new Thread("chao") {
+                @Override public void run() { bootLog(BackgroundService.this, "Lời chào: " + LockSound.play(BackgroundService.this, LockSound.START)); }
             }.start();
         }
     };
@@ -781,6 +794,9 @@ public final class BackgroundService extends Service {
         if (awake) memory.slept(0, boot);
         boarded = arrived(offAt, SystemClock.elapsedRealtime());
         if (woke && memory.autoStart()) worker.postDelayed(carplayStart, 10000);
+        worker.removeCallbacks(greet);
+        // Chờ hệ thống âm thanh của xe chạy xong.
+        if (woke && !quiet && LockSound.chosen(this, LockSound.START)) worker.postDelayed(greet, 4000);
         network.removeCallbacks(wireless);
         // Lần bật xe mới: lại theo cách nối đã chọn.
         if (woke) WirelessCarPlay.woke();

@@ -14,6 +14,7 @@ import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -33,6 +34,8 @@ final class Orb {
     private LinearLayout root;
     private Glow glow;
     private TextView text;
+    private LinearLayout choices;
+    private WindowManager.LayoutParams place;
     private final Runnable hide = new Runnable() {
         @Override public void run() { hide(); }
     };
@@ -55,12 +58,45 @@ final class Orb {
         if (shown != null && shown != this) shown.hide();
         if (root == null && !create()) return;
         shown = this;
+        touch(false);
         glow.state(state);
         // Câu người dùng nói thì để nguyên.
         s = state == DONE || state == FAIL ? Lang.t(s) : Lang.exact(s);
         if (!s.contentEquals(text.getText())) text.setText(s);
         text.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
         if (ms > 0) ui.postDelayed(hide, ms);
+    }
+
+    /** Hỏi lại, có hai nút để bấm. */
+    void ask(String s, final Runnable yes) {
+        show(DONE, s, 12000);
+        if (root == null) return;
+        choices.removeAllViews();
+        choice("Đúng", yes);
+        choice("Không", null);
+        touch(true);
+    }
+
+    private void choice(String s, final Runnable go) {
+        Button b = Ui.button(context, s);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                hide();
+                if (go != null) go.run();
+            }
+        });
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(260, 110);
+        p.setMargins(16, 0, 16, 0);
+        choices.addView(b, p);
+    }
+
+    /** Bình thường vòng sáng không chặn chạm; chỉ nhận chạm khi có nút. */
+    private void touch(boolean on) {
+        choices.setVisibility(on ? View.VISIBLE : View.GONE);
+        int f = on ? place.flags & ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : place.flags | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        if (f == place.flags) return;
+        place.flags = f;
+        windows.updateViewLayout(root, place);
     }
 
     /** Độ to giọng nói từ micro (dB của RecognitionListener). */
@@ -90,6 +126,16 @@ final class Orb {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
         tp.topMargin = -30;
         l.addView(text, tp);
+        choices = new LinearLayout(context);
+        choices.setGravity(Gravity.CENTER);
+        choices.setPadding(12, 24, 12, 24);
+        GradientDrawable back = new GradientDrawable();
+        back.setColor(0xF210141A);
+        back.setCornerRadius(36);
+        choices.setBackground(back);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
+        cp.topMargin = 14;
+        l.addView(choices, cp);
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(1200, -2, OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                 | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
@@ -103,6 +149,7 @@ final class Orb {
             return false;
         }
         root = l;
+        place = p;
         return true;
     }
 

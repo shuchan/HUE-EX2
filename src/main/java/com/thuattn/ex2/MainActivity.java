@@ -205,7 +205,9 @@ public final class MainActivity extends Activity {
             pendingSay = null;
             if (android.os.SystemClock.elapsedRealtime() - pendingSayAt < 10000) {
                 String a = voiceSetting(s);
-                if (a == null) google(s);
+                VoiceGuess.Found near = a == null ? VoiceGuess.find(s) : null;
+                if (near != null) wonder(near.phrase);
+                else if (a == null) google(s);
                 else if (a.length() > 0) answer(a);
             }
         }
@@ -428,7 +430,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final String SAPO = "Nếu SapoDrive đang bật mục này, hãy tắt ở SapoDrive trước để hai app không giành nhau.";
-    private static final String NEWS = "Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
+    private static final String NEWS = "Ra lệnh bằng giọng nói cả khi mất mạng: chọn bộ nghe ngoại tuyến ở Giọng nói › Giọng đọc › Khi mất mạng. Nói theo ý mình như cho mát tí, ngột ngạt quá; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại. Hình nền xe bằng ảnh hoặc video. Lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn. Tắt được camera 360 tự mở khi xi nhan (thử nghiệm). Bản 0.25.3: Nút ngôi nhà ở thanh dưới: đang ở HUE-EX2 mà CarPlay đã nối thì thành nút mở CarPlay, đang ở CarPlay thì thành nút mở HUE-EX2. Tắt Wi-Fi là xe tự phát Hotspot và nối lại CarPlay. Sửa lỗi lúc bật xe gọi nhầm iPhone vắng mặt rồi báo Kết nối Apple CarPlay thất bại. Bản 0.25.2: Trang chủ: cả bốn ô vuốt được vòng tròn, ô Phím tắt có thêm trang thứ hai; chọn trang cho từng ô ở Màn hình › Giao diện. Sửa màn hình CarPlay bị đen khi khởi động lại CarPlay. CarPlay không dây tự nối nhanh hơn khi bật xe: gọi máy nối lần trước, máy không trả lời thì gọi máy khác, rớt thì tự nối lại. Bản 0.25.1: Trang chủ cân lại: bốn ô bằng nhau, ô Phím tắt gọn còn 9 phím tự chọn. Xi nhan hiện camera bên và camera sau to đúng ô Trang chủ, chạm để đổi kiểu ngang hoặc dọc. Tự mở khi bật xe tách làm hai: chọn app (HUE-EX2, 2 app, app khác) và chọn mạng (Wi-Fi, Hotspot); tắt Khởi động cùng xe thì mạng và Bluetooth vẫn tự bật. CarPlay không dây: iPhone vào Hotspot là xe tự nối Bluetooth đúng máy đó. Nút Khởi động lại CarPlay có lại ở Ứng dụng. Bản 0.25.0: Xem lại được video đã ghi khi xe bật lâu ngày. Tự vào Wi-Fi thì CarPlay không dây thôi nối, không giành lại nữa. AEB, AVAS đã tắt được giữ tắt khi xe ở số P. Xi nhan hiện camera bên cùng camera sau, chạm để xoay camera bên thành ảnh dọc. Kho app tự tải và tự cài, không cần Aurora Store; thêm Waze, VLC và Metrolist (nghe YouTube Music). Vuốt từ thanh trên xuống là mở bảng điều khiển của xe. Mọi mục có nhiều lựa chọn đều hiện danh sách để chọn nhanh. Cài đặt xếp lại gọn hơn. Thêm phím tắt Khởi động lại CarPlay và Dừng app ngầm. Nhớ các điện thoại CarPlay và chọn máy ưu tiên. Âm thanh khóa xe riêng từ file của bạn (thử nghiệm).";
 
     private View homePage() {
         LinearLayout grid = new LinearLayout(this);
@@ -1895,6 +1897,22 @@ public final class MainActivity extends Activity {
                 @Override public boolean get() { return memory.turnSide(); }
                 @Override void save(boolean v) { memory.turnSide(v); }
             }).only(turning)
+            .toggle("Xe tự mở camera 360 khi xi nhan", "Tắt để xi nhan chỉ hiện camera bên và camera sau; app tự bật hai mục đó. Camera lùi và nút camera 360 vẫn như cũ.", new FormPage.Flag() {
+                @Override public boolean get() { return TurnView.on(); }
+                @Override public void set(final boolean v) {
+                    apart("360 KHI XI NHAN", "Đang đổi", new Job() {
+                        @Override public String run() {
+                            String told = TurnView.set(v);
+                            if (!TurnView.on()) {
+                                memory.turn(true);
+                                memory.turnSide(true);
+                                BackgroundService.sync(MainActivity.this, memory);
+                            }
+                            return told;
+                        }
+                    });
+                }
+            })
             .action("Xem thử camera trái", "", label("Xem"), new Runnable() {
                 @Override public void run() { trySide(true); }
             })
@@ -2000,8 +2018,8 @@ public final class MainActivity extends Activity {
                     rebuild();
                 }
             })
-            .action("Hình nền", "Chép ảnh JPG hoặc PNG vào USB hoặc thư mục Download của xe rồi bấm Tìm.", label("Tìm"), new Runnable() {
-                @Override public void run() { findWallpapers(); }
+            .action("Hình nền", "Ảnh tĩnh (JPG, PNG) hoặc video động không tiếng (MP4, MOV, WEBM). Chép file vào USB hoặc thư mục Download của xe rồi bấm Đổi. Video chỉ chạy khi đang ở màn hình chính.", label("Đổi"), new Runnable() {
+                @Override public void run() { chooseWallpaper(); }
             })
             .action(HomePages.CARDS[0], CARD_PAGES, label("Sửa"), cardEditor(0))
             .action(HomePages.CARDS[1], CARD_PAGES, label("Sửa"), cardEditor(1))
@@ -2062,6 +2080,24 @@ public final class MainActivity extends Activity {
                 BackgroundService.bright(MainActivity.this, memory, night);
             }
         };
+    }
+
+    private void chooseWallpaper() {
+        choose("Hình nền", new String[]{"Ảnh tĩnh", "Video động", "Hình nền gốc của xe"}, -1, new Choice() {
+            @Override public void take(int v) {
+                if (v == 0) findWallpapers();
+                else if (v == 1) find("Đang tìm video", "Không thấy video trong USB hoặc Download", "Chọn video", new Taker() {
+                    @Override public void take(final File f) {
+                        apart("HÌNH NỀN ĐỘNG", "Đang đổi hình nền", new Job() {
+                            @Override public String run() { return MovingWallpaper.choose(getApplicationContext(), f); }
+                        });
+                    }
+                }, MovingWallpaper.ENDS);
+                else apart("HÌNH NỀN GỐC", "Đang đổi hình nền", new Job() {
+                    @Override public String run() { return MovingWallpaper.factory(getApplicationContext()); }
+                });
+            }
+        });
     }
 
     private void findWallpapers() {
@@ -2355,51 +2391,55 @@ public final class MainActivity extends Activity {
             .toggle("Âm báo khi khóa xe", "Bật, tắt tiếng bíp khi khóa xe.", new FormPage.Flag() {
                 @Override public boolean get() { return Boolean.TRUE.equals(last == null ? null : last.flag(Signals.LOCK_SOUND)); }
                 @Override public void set(boolean v) { send(Commands.Kind.LOCK_SOUND, v ? 1 : 0); }
-            })
-            .action("Âm thanh khóa xe riêng", "Thử nghiệm. Phát file bạn chọn (mp3, m4a, wav, ogg; tối đa 10 giây) khi xe tắt nguồn ở số P. Chép file vào USB hoặc thư mục Download. Muốn chỉ nghe tiếng này thì tắt tiếng bíp ở trên.", new FormPage.Label() {
-                @Override public String get() { return LockSound.chosen(MainActivity.this) ? memory.lockName() : "Chọn file"; }
-            }, new Runnable() {
-                @Override public void run() { chooseLockSound(); }
-            })
-            .action("Phát âm thanh khóa xe ra", "Loa ngoài là loa của âm báo người đi bộ.", new Pick("Phát âm thanh khóa xe ra") {
-                @Override String[] names() { return new String[]{"Loa trong xe", "Loa ngoài"}; }
-                @Override int now() { return memory.lockOutside() ? 1 : 0; }
-                @Override void take(int v) { memory.lockOutside(v == 1); }
-            }).only(ownLock)
-            .action("Nghe thử âm thanh khóa xe", "", label("Nghe thử"), new Runnable() {
-                @Override public void run() {
-                    apart("NGHE THỬ KHÓA XE", "Đang phát", new Job() {
-                        @Override public String run() { return LockSound.play(getApplicationContext()); }
-                    });
-                }
-            }).only(ownLock);
+            });
     }
 
-    private final FormPage.Flag ownLock = new FormPage.Flag() {
-        @Override public boolean get() { return LockSound.chosen(MainActivity.this); }
-        @Override public void set(boolean v) { }
-    };
+    /** Chọn, nghe thử âm thanh riêng khi bật hoặc tắt xe. */
+    private void soundRows(FormPage f, final String which, final String title, String hint) {
+        FormPage.Flag chosen = new FormPage.Flag() {
+            @Override public boolean get() { return LockSound.chosen(MainActivity.this, which); }
+            @Override public void set(boolean v) { }
+        };
+        f.action(title, hint, new FormPage.Label() {
+            @Override public String get() { return LockSound.chosen(MainActivity.this, which) ? memory.soundName(which) : "Chọn file"; }
+        }, new Runnable() {
+            @Override public void run() { chooseSound(which, title); }
+        });
+        if (which.equals(LockSound.OFF)) f.action("Phát âm thanh tắt xe ra", "Loa ngoài là loa của âm báo người đi bộ.", new Pick("Phát âm thanh tắt xe ra") {
+            @Override String[] names() { return new String[]{"Loa trong xe", "Loa ngoài"}; }
+            @Override int now() { return memory.lockOutside() ? 1 : 0; }
+            @Override void take(int v) { memory.lockOutside(v == 1); }
+        }).only(chosen);
+        f.action(which.equals(LockSound.OFF) ? "Nghe thử âm thanh tắt xe" : "Nghe thử âm thanh bật xe", "", label("Nghe thử"), new Runnable() {
+            @Override public void run() {
+                apart("NGHE THỬ " + which, "Đang phát", new Job() {
+                    @Override public String run() { return LockSound.play(getApplicationContext(), which); }
+                });
+            }
+        }).only(chosen);
+    }
 
-    private void chooseLockSound() {
+    private void chooseSound(final String which, String title) {
         final Runnable look = new Runnable() {
             @Override public void run() {
-                find("Đang tìm file âm thanh", "Không thấy file âm thanh trong USB hoặc Download", "Chọn âm thanh khóa xe", new Taker() {
+                find("Đang tìm file âm thanh", "Không thấy file âm thanh trong USB hoặc Download", "Chọn âm thanh", new Taker() {
                     @Override public void take(final File f) {
-                        apart("ÂM KHÓA XE", "Đang đọc file", new Job() {
-                            @Override public String run() { return LockSound.choose(getApplicationContext(), f); }
+                        apart("ÂM THANH " + which, "Đang đọc file", new Job() {
+                            @Override public String run() { return LockSound.choose(getApplicationContext(), which, f); }
                         });
                     }
                 }, LockSound.ENDS);
             }
         };
-        if (!LockSound.chosen(this)) {
+        if (!LockSound.chosen(this, which)) {
             look.run();
             return;
         }
-        choose("Âm thanh khóa xe riêng", new String[]{"Chọn file khác", "Không dùng"}, -1, new Choice() {
+        choose(title, new String[]{"Chọn file khác", "Không dùng"}, -1, new Choice() {
             @Override public void take(int v) {
                 if (v == 0) look.run();
-                else LockSound.clear(MainActivity.this);
+                else LockSound.clear(MainActivity.this, which);
+                refreshForms();
             }
         });
     }
@@ -2411,7 +2451,10 @@ public final class MainActivity extends Activity {
     }
 
     private View musicPage() {
-        return backupRows(form(2, 1)
+        FormPage f = form(2, 1);
+        soundRows(f, LockSound.START, "Âm thanh khi bật xe", "Lời chào của bạn, phát ở loa trong xe vài giây sau khi bật xe. File mp3, m4a, wav, ogg; tối đa 10 giây. Chép file vào USB hoặc thư mục Download.");
+        soundRows(f, LockSound.OFF, "Âm thanh khi tắt xe", "Thử nghiệm. Phát khi xe tắt nguồn ở số P. Tiếng bíp khóa xe có công tắc riêng ở Lái xe › Cửa và kính.");
+        return backupRows(f
             .toggle("Dừng nhạc khi mở cửa", "Chỉ khi xe đứng yên. " + sapo(), new Setting() {
                 @Override public boolean get() { return memory.doorPause(); }
                 @Override void save(boolean v) { memory.doorPause(v); }
@@ -2601,6 +2644,22 @@ public final class MainActivity extends Activity {
             .toggle("Hỏi Google", "Câu không phải lệnh xe thì gửi tới Google rồi đọc câu trả lời, không mở trang web. Miễn phí, cần Internet.", new Setting() {
                 @Override public boolean get() { return memory.google(); }
                 @Override void save(boolean v) { memory.google(v); }
+            })
+            .action("Khi mất mạng", "Bộ A: nghe được câu bất kỳ, chịu ồn tốt hơn, nên dùng. Bộ B: chỉ nghe được các câu lệnh xe có sẵn, không nghe được tên app và tên cài đặt. Mỗi bộ tải một lần khoảng 38 MB.", new Pick("Khi mất mạng") {
+                @Override String[] names() { return Offline.NAMES; }
+                @Override int now() { return memory.offline(); }
+                @Override void take(final int v) {
+                    memory.offline(v);
+                    if (v == 0 || Apps.installed(MainActivity.this, Offline.pkg(v))) return;
+                    download("bộ nghe ngoại tuyến", new Job() {
+                        @Override public String run() { return Offline.install(getApplicationContext(), v); }
+                    });
+                }
+                @Override public String get() {
+                    int v = memory.offline();
+                    int p = v == 0 ? -1 : Shop.progress(Offline.pkg(v));
+                    return p >= 0 ? "Đang tải " + p + "%" : v == 0 || Apps.installed(MainActivity.this, Offline.pkg(v)) ? Offline.NAMES[v] : "Chưa tải được, bấm chọn lại";
+                }
             })
             .action("Nghe thử", "Không nghe thấy thì đổi kênh phát bên dưới.", label("Nghe thử"), new Runnable() {
                 @Override public void run() { speaker.test(); }
@@ -3522,7 +3581,7 @@ public final class MainActivity extends Activity {
             "Báo lỗi ẩn danh", "Tắt sẵn. Khi bật, mỗi ngày tối đa một lần app gửi: phiên bản app, phần mềm và model đầu xe, tên lỗi và vị trí trong mã khi app bị dừng, số lần xe nhận hay từ chối từng lệnh, tên tín hiệu xe không có. Không gửi câu nói, vị trí, số khung, tên điện thoại, Wi-Fi, hình ảnh hay giá trị đọc từ xe, và không kèm mã nhận diện. Khi bạn tự bấm gửi, báo lỗi có thể kèm lời nhắn bạn tự gõ, và bạn xem trước toàn bộ nội dung trước khi gửi. Máy chủ đặt ở Cloudflare, không lưu địa chỉ IP, tự xóa sau 90 ngày. Tắt đi là xóa luôn phần chưa gửi.",
             "Mọi thứ nằm trên xe", "Cài đặt, bản sao lưu và nhật ký chỉ lưu trong bộ nhớ đầu xe và USB bạn cắm. Gỡ app là xóa hết.",
             "Kết nối mạng", "App hỏi GitHub xem có bản mới không (tắt được ở Cài đặt › Chung). Khi bạn mở Kho app, app lấy hình và số phiên bản từ CH Play, APKPure, GitHub và VideoLAN; bấm Tải thì tải từ APKPure hoặc trang chính thức của app. Chỉ gửi tên app cần tải, bản Android và loại chip.",
-            "Giọng nói", "Câu bạn nói do dịch vụ nhận giọng nói có sẵn trên đầu xe chuyển thành chữ, theo chính sách của nhà cung cấp dịch vụ đó. HUE-EX2 không ghi âm, chỉ ghi chữ của lệnh vào nhật ký trên xe. Câu hỏi không phải lệnh xe được tìm trên Google (tắt được ở Giọng nói › Giọng đọc). Tên bài hát, ca sĩ bạn nói được tìm trên YouTube.",
+            "Giọng nói", "Câu bạn nói do dịch vụ nhận giọng nói có sẵn trên đầu xe chuyển thành chữ, theo chính sách của nhà cung cấp dịch vụ đó. Khi mất mạng và bạn đã cài bộ nghe ngoại tuyến thì câu nói được xử lý ngay trên xe, không gửi đi đâu. HUE-EX2 không ghi âm, chỉ ghi chữ của lệnh vào nhật ký trên xe. Câu hỏi không phải lệnh xe được tìm trên Google (tắt được ở Giọng nói › Giọng đọc). Tên bài hát, ca sĩ bạn nói được tìm trên YouTube.",
             "Mã nguồn công khai", "Ai cũng kiểm tra được tại github.com/shuchan/HUE-EX2.");
     }
 
@@ -3724,7 +3783,7 @@ public final class MainActivity extends Activity {
     private void listen() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             dialog("Dùng giọng nói?", "HUE-EX2 chỉ nghe sau khi bạn bấm Nói. Âm thanh được gửi tới dịch vụ giọng nói của Google "
-                + "để chuyển thành chữ, nên cần Internet. HUE-EX2 không lưu âm thanh.", "Đồng ý", new Runnable() {
+                + "để chuyển thành chữ. Mất mạng thì chỉ nghe được khi đã cài bộ nghe ngoại tuyến, lúc đó âm thanh không rời khỏi xe. HUE-EX2 không lưu âm thanh.", "Đồng ý", new Runnable() {
                     @Override public void run() { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2); }
                 });
             return;
@@ -3746,7 +3805,8 @@ public final class MainActivity extends Activity {
                 set(result, why);
                 orb.show(Orb.FAIL, why, 2500);
             }
-            @Override public void heard(String s) {
+            @Override public void heard(String said) {
+                String s = VoiceGuess.answer(said);
                 set(result, s);
                 orb.show(Orb.THINK, s, 60000);
                 log.add(stamp("HH:mm:ss") + " NÓI: " + s + " [" + voice.timing() + "]");
@@ -3804,8 +3864,24 @@ public final class MainActivity extends Activity {
                 }
             }
             @Override public void answer(String s) { MainActivity.this.answer(s); }
+            @Override public void wonder(String phrase) { MainActivity.this.wonder(phrase); }
             @Override public void ask(String s) { google(s); }
         });
+    }
+
+    private void wonder(String phrase) {
+        String q = VoiceGuess.ask(phrase);
+        set(result, q);
+        if (orb == null) orb = new Orb(this);
+        orb.ask(q, new Runnable() {
+            @Override public void run() {
+                if (isDestroyed()) return;
+                String s = VoiceGuess.answer("đúng");
+                obey(s, VoiceIntent.parse(s));
+            }
+        });
+        if (voice == null) voice = new Voice(getApplicationContext());
+        voice.say(q);
     }
 
     private void google(String s) {

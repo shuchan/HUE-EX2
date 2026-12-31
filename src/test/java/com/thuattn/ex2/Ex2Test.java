@@ -643,6 +643,50 @@ public class Ex2Test {
         assertArrayEquals(new String[]{Snapshot.NONE, "0 phút", Snapshot.NONE}, Trip.text(null, null, 10.0, 70.0, 0));
     }
 
+    @Test public void copyKeepsEveryByte() throws Exception {
+        java.io.File a = java.io.File.createTempFile("chep", ".a"), b = java.io.File.createTempFile("chep", ".b");
+        byte[] data = new byte[150001];
+        new Random(1).nextBytes(data);
+        java.nio.file.Files.write(a.toPath(), data);
+        java.nio.file.Files.write(b.toPath(), new byte[200000]);
+        Files.copy(a, b);
+        assertArrayEquals(data, java.nio.file.Files.readAllBytes(b.toPath()));
+        a.delete();
+        b.delete();
+    }
+
+    @Test public void otherWaysToSayIt() {
+        String[][] same = {{"cho mát tí", "nóng quá"}, {"trời nóng lắm", "nóng quá"}, {"rét quá", "lạnh quá"}, {"cho ấm lên", "lạnh quá"}, {"mở quạt", "bật điều hòa"},
+            {"quạt to lên", "tăng quạt"}, {"gió to quá", "giảm quạt"}, {"mùi quá", "bật gió trong"}, {"kính bị mờ", "bật sấy kính trước"}, {"ngột ngạt quá", "hé kính"},
+            {"ồn quá", "nhỏ lại"}, {"đổi bài khác đi", "bài tiếp theo"}, {"nghe nhạc đi", "phát nhạc"}, {"chói mắt quá", "giảm độ sáng"}, {"còn chạy được bao xa", "pin còn bao nhiêu"}};
+        for (String[] s : same) {
+            VoiceIntent a = VoiceIntent.parse(s[0]), b = VoiceIntent.parse(s[1]);
+            assertNotEquals(s[1], VoiceIntent.Type.UNKNOWN, b.type);
+            assertEquals(s[0], b.type + " " + b.kind + " " + b.value, a.type + " " + a.kind + " " + a.value);
+        }
+        assertEquals(Commands.Kind.FAN, VoiceIntent.parse("bật quạt mức 3").kind);
+        assertEquals(Commands.Kind.WINDOWS, VoiceIntent.parse("mở kính").kind);
+        for (String s : new String[]{"hôm nay nóng thế nào", "đừng cho mát", "tôi qua nhà", "cho âm thanh", "bí quyết nấu ăn"}) assertEquals(s, VoiceIntent.Type.UNKNOWN, VoiceIntent.parse(s).type);
+    }
+
+    @Test public void nearMissesAreGuessedOrAsked() {
+        for (String p : VoiceGuess.PHRASES) assertNotEquals(p, VoiceIntent.Type.UNKNOWN, VoiceIntent.parse(p).type);
+        String[][] near = {{"mở kính bên lãi", "mở kính bên lái"}, {"đóng kín", "đóng kính"}, {"bậc điều hoa", "bật điều hòa"}, {"bật đèn viên", "bật đèn viền"}, {"tắc đèn viền", "tắt đèn viền"}, {"bật sấy kín", "bật sấy kính sau"}, {"mở cốt sau", "mở cốp sau"}};
+        for (String[] n : near) {
+            VoiceGuess.Found f = VoiceGuess.find(n[0]);
+            assertNotNull(n[0], f);
+            if (!n[0].equals("bật sấy kín")) assertEquals(n[0], n[1], f.phrase);
+        }
+        // Kính, cốp, rời xe luôn phải hỏi lại khi nghe không đúng hẳn.
+        for (String s : new String[]{"đóng kín", "mở cốt sau", "dời xe", "đóng hết kín"}) assertFalse(s, VoiceGuess.find(s) != null && VoiceGuess.find(s).sure);
+        for (String s : new String[]{"đừng mở kín", "không đóng kín", "giá vàng hôm nay", "mấy giờ rồi", "thủ đô nước Pháp", "kể chuyện cười", "mở zalo", "mở tiktok", "thời tiết ngày mai"}) assertNull(s, VoiceGuess.find(s));
+    }
+
+    @Test public void yesMeansThePhraseJustAsked() {
+        for (String s : new String[]{"đúng", "Đúng rồi", "ừ", "ok", "có"}) assertTrue(s, VoiceGuess.yes(s));
+        for (String s : new String[]{"không", "dừng nhạc", "đúng không", ""}) assertFalse(s, VoiceGuess.yes(s));
+    }
+
     @Test public void lingerCodes() {
         int[][] codes = {{0, 0}, {0x201B0102, 1}, {0x201B0104, 2}, {0x201B0106, 4}, {0x201B0112, 16}, {0x201B0114, -1}};
         for (int[] c : codes) assertEquals(Integer.valueOf(c[1]), new Snapshot(java.util.Collections.singletonMap(Signals.LINGER, Reading.of(c[0], 0))).linger());
