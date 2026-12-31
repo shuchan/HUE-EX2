@@ -294,7 +294,7 @@
           <figure class="step"><img src="anh/cai-adb-cmd.png" alt="Chữ cmd gõ trong thanh địa chỉ của cửa sổ thư mục" loading="lazy"><figcaption>Gõ cmd vào thanh địa chỉ rồi nhấn Enter</figcaption></figure></li>
         <li><span>Gõ lệnh kết nối, thay <code>192.168.1.50</code> bằng IP của xe, rồi nhấn Enter:</span>
 <pre><code>adb connect 192.168.1.50:5555</code></pre>
-          <figure class="step"><img src="anh/cai-adb-lenh.png" alt="Cửa sổ đen với lệnh adb connect" loading="lazy"><figcaption>Thay 192.168.x.x bằng IP của xe</figcaption></figure>
+          <figure class="step"><img src="anh/cai-adb-lenh.png" alt="Cửa sổ đen với lệnh adb connect" loading="lazy"><figcaption>Thay 192.168.1.50 bằng IP của xe</figcaption></figure>
           <span>Hiện <code>connected to …</code> là đã kết nối. Nếu xe hỏi cho phép gỡ lỗi, bấm đồng ý. Nếu không kết nối được, quay lại bước 4 bấm nút <b>ADB</b> lần nữa, vì có thể lần trước bấm nhầm thành tắt.</span></li>
         <li>Gõ lệnh cài rồi nhấn Enter, chờ khoảng nửa phút:
 <pre><code>adb install -r HUE-EX2.apk</code></pre>
@@ -321,7 +321,7 @@
         <li><span>Mở app Điện thoại trên xe, nhập mã <b>Engineering Mode</b> (<a href="#ma-menu">tính mã</a>). Bấm mục <b>无线网络</b> (Wi-Fi, mũi tên xanh dương trong ảnh) rồi kết nối. Đừng bấm các mục khác.</span>
           <figure class="step"><img src="anh/cai-wifi-ip.png" alt="Menu Engineering Mode, mục 无线网络 ở góc dưới bên phải, IP của xe ở cột bên trái" loading="lazy"><figcaption>Mũi tên to: mục Wi-Fi cần bấm. Cột bên trái: IP của xe</figcaption></figure></li>
         <li><span>Nối Wi-Fi xong, ghi lại địa chỉ ở dòng <b>IP</b> hoặc <b>Wi-Fi IP</b> trong cột bên trái.</span>
-          <figure class="step" style="max-width:320px"><img src="anh/cai-ip.png" alt="Hai dòng IP và Wi-Fi IP trong cột bên trái" loading="lazy"><figcaption>Ví dụ này IP của xe là 192.168.1.19</figcaption></figure></li>
+          <figure class="step" style="max-width:320px"><img src="anh/cai-ip.png" alt="Hai dòng IP và Wi-Fi IP trong cột bên trái" loading="lazy"><figcaption>Ví dụ này IP của xe là 192.168.1.50</figcaption></figure></li>
         <li>Bấm Home, mở Điện thoại, nhập mã <b>Dialer Mode</b>, bấm nút <b>ADB</b> một lần.</li>
       </ol>
       <p>Hotspot và CarPlay không dây làm xe rời Wi-Fi, nên ADB cũng mất.</p>
