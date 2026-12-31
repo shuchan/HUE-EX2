@@ -400,6 +400,7 @@ public final class BackgroundService extends Service {
                 memory.slept(offAt, SplitWindows.bootCount(BackgroundService.this));
                 worker.removeCallbacks(carplayStart);
                 WirelessCarPlay.cancel();
+                network.removeCallbacks(rejoin);
                 network.removeCallbacks(wireless);
                 network.removeCallbacks(radio);
                 network.removeCallbacks(seek);
@@ -432,7 +433,29 @@ public final class BackgroundService extends Service {
 
     /** Wi-Fi hoặc Hotspot vừa đổi: người dùng tự vào Wi-Fi thì thôi nối CarPlay không dây. */
     private final BroadcastReceiver net = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { WirelessCarPlay.look(c); }
+        @Override public void onReceive(Context c, Intent i) {
+            WirelessCarPlay.look(c);
+            if (isInitialStickyBroadcast() || !android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION.equals(i.getAction())) return;
+            network.removeCallbacks(rejoin);
+            // Xe tắt nguồn cũng tắt Wi-Fi, chờ xem có phải vậy không.
+            if (i.getIntExtra(android.net.wifi.WifiManager.EXTRA_WIFI_STATE, -1) == android.net.wifi.WifiManager.WIFI_STATE_DISABLED) network.postDelayed(rejoin, 3000);
+        }
+    };
+
+    /** Người dùng tắt Wi-Fi khi đã chọn CarPlay: phát Hotspot và nối lại, kể cả khi trước đó họ tự vào Wi-Fi. */
+    private final Runnable rejoin = new Runnable() {
+        @Override public void run() {
+            android.net.wifi.WifiManager w = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+            // Phát Hotspot cũng làm Wi-Fi tắt: lúc đó đã đang nối rồi.
+            if (!memory.wireless() || powerOff || !powered() || w.isWifiEnabled() || WirelessCarPlay.hotspotBusy(BackgroundService.this)) return;
+            bootLog(BackgroundService.this, "Wi-Fi tắt, phát Hotspot để nối CarPlay");
+            WirelessCarPlay.cancel();
+            wirelessTries = 0;
+            wirelessTold = "";
+            wirelessUntil = SystemClock.elapsedRealtime() + 600000;
+            network.removeCallbacks(wireless);
+            network.post(wireless);
+        }
     };
 
     /** Xe đang ở số R: không vẽ gì đè lên camera lùi. */
@@ -760,7 +783,7 @@ public final class BackgroundService extends Service {
         if (woke && memory.autoStart()) worker.postDelayed(carplayStart, 10000);
         network.removeCallbacks(wireless);
         // Lần bật xe mới: lại theo cách nối đã chọn.
-        if (woke) WirelessCarPlay.cancel();
+        if (woke) WirelessCarPlay.woke();
         wirelessTries = 0;
         wirelessTold = "";
         wirelessUntil = seekUntil = SystemClock.elapsedRealtime() + 600000;
@@ -880,9 +903,11 @@ public final class BackgroundService extends Service {
         @Override public void run() {
             final boolean home = Tasks.home(BackgroundService.this);
             final boolean show = widgets(reversing);
+            java.util.List<Tasks.Task> tasks = Tasks.list(BackgroundService.this);
+            final boolean projection = !tasks.isEmpty() && Phone.screen(tasks.get(0)) != null;
             ui.post(new Runnable() {
                 @Override public void run() {
-                    bar.home(home);
+                    bar.front(home, projection);
                     if (look.cards()) cards.visible(show);
                 }
             });
@@ -1085,15 +1110,13 @@ public final class BackgroundService extends Service {
     }
 
     /** Phím trên thanh trên và thanh dưới. Gọi trên luồng giao diện. */
-    private void quick(final QuickBar.Item i, final int delta) {
+    private void quick(final QuickBar.Item tapped, final int delta) {
+        final QuickBar.Item i = tapped == QuickBar.Item.OPEN ? bar.target() : tapped;
         switch (i) {
             case CAMERA: camera(this); return;
             case OPEN:
-                if (bar.opensApp()) {
-                    startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    return;
-                }
-                // Đang ở app khác thì nút này là về màn hình chính.
+                startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
             case HOME: startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return;
             case APPS:
                 try {

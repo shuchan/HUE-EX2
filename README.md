@@ -1,4 +1,4 @@
-# HUE-EX2 0.25.2
+# HUE-EX2 0.25.3
 
 [▶ Xem video giới thiệu](https://shuchan.github.io/HUE-EX2/#video) · [Liên hệ tác giả qua Zalo](https://shuchan.github.io/HUE-EX2/#lien-he)
 
@@ -118,7 +118,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
 - CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe là tự bật Bluetooth và nối theo cách bạn chọn: Wi-Fi (nhà hoặc điện thoại phát), hoặc Hotspot và Bluetooth cho CarPlay không dây
-- Mở CarPlay không được thì tự khởi động lại CarPlay rồi nối lại
+- Mở CarPlay không được thì tự khởi động lại CarPlay rồi nối lại; tắt Wi-Fi là tự phát Hotspot và nối lại CarPlay
 - **Tự mở app khi bật xe: HUE-EX2, 2 app cạnh nhau hoặc app khác; chọn riêng mạng tự mở: Wi-Fi hoặc CarPlay không dây**
 - **Hai app cạnh nhau, chỉnh tỉ lệ**
 - **Lưu 3 cặp app để mở nhanh**
@@ -137,7 +137,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Đèn viền theo đèn pha, chế độ lái, điều hòa
 - 13 widget: điều hòa, quạt, âm lượng, nhạc, số và tốc độ, giờ, thời tiết, pin, độ sáng, chế độ lái, tái sinh, kính, nút nhanh; chỉnh độ trong suốt 0 tới 100%, kéo để dời, đổi cỡ, khóa vị trí
 - Đổi cỡ giao diện (DPI) của app trên xe, tự về cũ sau 15 giây nếu không bấm Giữ
-- **Thanh dưới tự chọn icon**
+- **Thanh dưới tự chọn icon**; khi CarPlay đã nối, nút ngôi nhà chuyển qua lại giữa HUE-EX2 và CarPlay
 - Thanh trên tự chọn icon
 - Icon để chọn: tải CPU, RAM, nhiệt độ CPU, quãng đường và pin của chuyến đi, chế độ lái, phanh tái sinh, đóng hết kính, sạc không dây, Auto Hold, đèn viền, độ sáng, chuyển bài, CarPlay và mọi app
 

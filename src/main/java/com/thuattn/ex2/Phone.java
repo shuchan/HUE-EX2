@@ -76,6 +76,9 @@ final class Phone {
         return new State(yes, seen.toString());
     }
 
+    /** CarPlay đang nối. Qua cáp thì phải có cả màn hình hoặc nhạc của app chiếu, vì iPhone có thể chỉ cắm để sạc. */
+    static boolean carPlay(Context c) { return WirelessCarPlay.running() || cable(c) && look(c).connected; }
+
     /** Có thiết bị Apple đang cắm cổng USB. */
     static boolean cable(Context c) {
         android.hardware.usb.UsbManager m = (android.hardware.usb.UsbManager) c.getSystemService(Context.USB_SERVICE);

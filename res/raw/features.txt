@@ -58,7 +58,8 @@
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
 - CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây
-- Mở CarPlay không được thì tự khởi động lại rồi nối lại
+- Mở CarPlay không được thì tự khởi động lại rồi nối lại; tắt Wi-Fi là tự nối lại CarPlay
+- Nút ngôi nhà ở thanh dưới chuyển qua lại giữa HUE-EX2 và CarPlay
 * Tự mở HUE-EX2, 2 app hoặc app khác khi bật xe; chọn riêng mạng Wi-Fi hoặc CarPlay không dây
 * Hai app cạnh nhau, chỉnh tỉ lệ
 * Lưu 3 cặp app để mở nhanh

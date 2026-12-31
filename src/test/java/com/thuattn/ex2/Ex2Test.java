@@ -586,6 +586,21 @@ public class Ex2Test {
         assertNull(WirelessCarPlay.next(new java.util.ArrayList<String>(), "A", 0));
     }
 
+    @Test public void homeButtonFollowsTheScreen() {
+        assertEquals(QuickBar.Item.CARPLAY, QuickBar.target(true, false, false, true));
+        assertEquals(QuickBar.Item.HOME, QuickBar.target(true, false, false, false));
+        assertEquals(QuickBar.Item.OPEN, QuickBar.target(false, false, true, true));
+        assertEquals(QuickBar.Item.OPEN, QuickBar.target(false, true, false, true));
+        assertEquals(QuickBar.Item.HOME, QuickBar.target(false, false, false, true));
+    }
+
+    @Test public void onlyAnAnsweredPhoneIsPicked() {
+        assertNull(WirelessCarPlay.pick(new java.util.ArrayList<String>(), "A", ""));
+        assertNull(WirelessCarPlay.pick(Arrays.asList("B"), "A", ""));
+        assertEquals("B", WirelessCarPlay.pick(Arrays.asList("A", "B"), "", "A"));
+        assertEquals("A", WirelessCarPlay.pick(Arrays.asList("A"), "", "A"));
+    }
+
     @Test public void preferredPhoneIsCalledEveryOtherTime() {
         java.util.List<String> all = Arrays.asList("A", "B", "C");
         assertEquals("C", WirelessCarPlay.next(all, "C", "B", 0));

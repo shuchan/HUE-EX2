@@ -141,17 +141,25 @@ final class QuickBar {
         for (Cell c : cells) if (c.item == Item.OPEN) openIcon(c.icon);
     }
 
-    /** Màn hình chính của xe đang ở trên cùng. */
-    private boolean atHome;
+    /** Màn hình chính của xe, hoặc CarPlay, Android Auto đang ở trên cùng. */
+    private boolean atHome, projecting;
+    /** CarPlay đang nối, có dây hay không dây. */
+    private volatile boolean carPlay;
 
-    void home(boolean v) {
-        if (v == atHome) return;
-        atHome = v;
+    void front(boolean home, boolean projection) {
+        if (home == atHome && projection == projecting) return;
+        atHome = home;
+        projecting = projection;
         openIcons();
     }
 
-    /** Ở màn hình chính thì nút này mở HUE-EX2; ở mọi app khác thì là nút về màn hình chính. */
-    boolean opensApp() { return atHome && !MainActivity.visible; }
+    Item target() { return target(MainActivity.visible, atHome, projecting, carPlay); }
+
+    /** Nút ngôi nhà: đang ở HUE-EX2 mà CarPlay đã nối thì mở CarPlay; ở màn hình chính hoặc CarPlay thì mở HUE-EX2; còn lại là về màn hình chính. */
+    static Item target(boolean own, boolean home, boolean projecting, boolean carPlay) {
+        if (own) return carPlay ? Item.CARPLAY : Item.HOME;
+        return home || projecting ? Item.OPEN : Item.HOME;
+    }
 
     /** Hiện lại thanh đang ẩn bằng mũi tên. */
     static void unhide() {
@@ -161,11 +169,11 @@ final class QuickBar {
     }
 
     private void openIcon(ImageView v) {
-        boolean open = !opensApp();
-        if (Boolean.valueOf(open).equals(v.getTag())) return;
-        v.setTag(open);
-        v.setImageDrawable(open ? Ui.icon(context, "home", Ui.TEXT) : context.getApplicationInfo().loadIcon(context.getPackageManager()));
-        v.setContentDescription(Lang.t(open ? "Màn hình chính" : "Mở HUE-EX2"));
+        Item to = target();
+        if (to == v.getTag()) return;
+        v.setTag(to);
+        v.setImageDrawable(to == Item.OPEN ? context.getApplicationInfo().loadIcon(context.getPackageManager()) : Ui.icon(context, to.icon, Ui.TEXT));
+        v.setContentDescription(Lang.t(to == Item.OPEN ? "Mở HUE-EX2" : to.label));
     }
 
     /** Hình đang hiện được dựng từ lựa chọn nào; dựng lại khi không đổi thì hai thanh nháy. */
@@ -556,6 +564,7 @@ final class QuickBar {
 
     /** Hỏi hệ thống có thể chậm: gọi trên luồng nền. */
     void ask(Snapshot s) {
+        carPlay = Phone.carPlay(context);
         Map<Item, String> m = new EnumMap<Item, String>(Item.class);
         for (Item i : shown()) {
             switch (i) {

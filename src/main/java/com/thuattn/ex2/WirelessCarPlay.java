@@ -43,6 +43,8 @@ final class WirelessCarPlay {
     private static final String PLATFORM = "com.njda.carplay.platform.adapter.";
     private static final String INPUT = "com.njda.adapter.common.input.IInputManager";
     private static final int STOP_MEDIA = 8;
+    /** Vai của xe khi nối điện thoại. */
+    private static final int HEADSET_CLIENT = 16;
 
     private WirelessCarPlay() { }
 
@@ -60,6 +62,8 @@ final class WirelessCarPlay {
     private static volatile String missed = "";
     /** Lúc CarPlay không dây nối xong lần gần nhất. */
     private static volatile long readyAt;
+    /** Lần nối đầu sau khi bật xe thì dừng app gốc trước, để nó quên máy cũ. */
+    private static volatile boolean renew;
 
     /** Dừng mọi lần nối đang chạy; trả về số của lần chọn mới. */
     static int cancel() {
@@ -67,6 +71,13 @@ final class WirelessCarPlay {
         // Bật xe lại thì Hotspot cũ đã tắt sẵn, không phải do người dùng.
         ours = false;
         return orders.incrementAndGet();
+    }
+
+    /** Xe vừa bật: app gốc còn nhớ iPhone từng gắn lần trước, tự đòi nối máy đó qua cáp rồi 15 giây sau hiện "Kết nối thất bại". */
+    static void woke() {
+        cancel();
+        asked = missed = "";
+        renew = true;
     }
 
     static boolean current(int order) { return orders.get() == order; }
@@ -111,7 +122,7 @@ final class WirelessCarPlay {
                 ring(c, 0, guest);
             }
             boolean early = i < seconds / 2;
-            address = iphone(guest != null ? guest : early ? favorite : "");
+            address = iphone(c, guest != null ? guest : early ? favorite : "");
             if (address != null && !(early && guest == null && address.equals(missed))) return address;
             // Mỗi lần gọi một máy mất khoảng 5 giây; giây đầu chờ Bluetooth bật xong.
             if (i % 6 == (guest == null ? 1 : 5)) ring(c, i / 6, guest);
@@ -173,7 +184,6 @@ final class WirelessCarPlay {
         String next = guest != null ? guest : next(phones, m.favorite(), m.phone(), n == 0 ? 0 : ++turn);
         if (next == null) return;
         final BluetoothDevice to = a.getRemoteDevice(next);
-        // 16 = HEADSET_CLIENT, vai của xe khi nối điện thoại.
         a.getProfileProxy(c.getApplicationContext(), new android.bluetooth.BluetoothProfile.ServiceListener() {
             @Override public void onServiceConnected(int profile, android.bluetooth.BluetoothProfile p) {
                 try {
@@ -187,7 +197,7 @@ final class WirelessCarPlay {
                 a.closeProfileProxy(profile, p);
             }
             @Override public void onServiceDisconnected(int profile) { }
-        }, 16);
+        }, HEADSET_CLIENT);
     }
 
     private static boolean phone(BluetoothDevice d) {
@@ -256,6 +266,8 @@ final class WirelessCarPlay {
             if (SystemClock.elapsedRealtime() - askedAt > 65000) asked = missed = "";
             else if ((error = stop(c)) != null) return error;
         }
+        if (renew && !Phone.look(c).connected && !Phone.cable(c) && (error = stop(c)) != null) return error;
+        renew = false;
         String bad = feature(c, true);
         keepUntil = SystemClock.elapsedRealtime() + 90000;
         if (stale(c, order)) return leave(c);
@@ -364,7 +376,7 @@ final class WirelessCarPlay {
 
     /** Tắt CarPlay không dây thì luôn tắt Hotspot và bật lại Wi-Fi, kể cả khi app gốc báo lỗi. */
     static synchronized String off(Context c) {
-        String address = iphone("");
+        String address = iphone(c, "");
         if (address != null) ask(c, "disconnect_carplay", address);
         String error = feature(c, false);
         String net = closeHotspot(c);
@@ -385,24 +397,39 @@ final class WirelessCarPlay {
     }
 
     /** Không lọc theo dịch vụ iAP: iPhone thật trên xe này không báo mã đó trong danh sách xe lưu. */
-    private static String iphone(String only) {
-        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
-        if (a == null || !a.isEnabled() || a.getBondedDevices() == null) return null;
+    private static String iphone(Context c, String only) { return pick(answered(c), only, missed); }
+
+    /** only khác rỗng thì chỉ nhận máy đó; máy vừa không trả lời CarPlay để sau cùng. */
+    static String pick(java.util.List<String> connected, String only, String missed) {
         String silent = null;
-        for (BluetoothDevice d : a.getBondedDevices()) {
-            // Có máy ưu tiên thì chờ máy đó trước.
-            if (only.length() > 0 && !only.equals(d.getAddress())) continue;
-            try {
-                if ((Boolean) BluetoothDevice.class.getMethod("isConnected").invoke(d)) {
-                    if (!missed.equals(d.getAddress())) return d.getAddress();
-                    silent = missed;
-                }
-            } catch (Exception e) {
-                Log.w("HueEx2", "Không xem được điện thoại đang nối", e);
-                return null;
-            }
+        for (String d : connected) {
+            if (only.length() > 0 && !only.equals(d)) continue;
+            if (!missed.equals(d)) return d;
+            silent = d;
         }
         return silent;
+    }
+
+    /** Các máy đã nối Bluetooth xong. Không dùng BluetoothDevice.isConnected: xe này báo true ngay khi mới gọi, dù máy đó không có mặt. */
+    private static java.util.List<String> answered(Context c) {
+        final java.util.List<String> all = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        final BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        if (a == null || !a.isEnabled()) return all;
+        final CountDownLatch done = new CountDownLatch(1);
+        boolean asking = a.getProfileProxy(c.getApplicationContext(), new android.bluetooth.BluetoothProfile.ServiceListener() {
+            @Override public void onServiceConnected(int profile, android.bluetooth.BluetoothProfile p) {
+                for (BluetoothDevice d : p.getConnectedDevices()) all.add(d.getAddress());
+                a.closeProfileProxy(profile, p);
+                done.countDown();
+            }
+            @Override public void onServiceDisconnected(int profile) { }
+        }, HEADSET_CLIENT);
+        try {
+            if (asking) done.await(2, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return all;
     }
 
     /**

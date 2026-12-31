@@ -58,7 +58,8 @@
 - CarPlay and Android Auto: open, restart on a black screen
 - Wireless CarPlay (experimental), remembers phones and lets you prefer one
 - Turns Bluetooth on at every start and connects the way you choose: Wi-Fi or wireless CarPlay
-- Restarts CarPlay and reconnects when it fails to open
+- Restarts CarPlay and reconnects when it fails to open; turning Wi-Fi off reconnects CarPlay
+- The home button on the bottom bar switches between HUE-EX2 and CarPlay
 * Open HUE-EX2, two apps or another app when the car starts; choose Wi-Fi or wireless CarPlay separately
 * Two apps side by side, adjustable split
 * 3 saved app pairs for quick opening
