@@ -96,6 +96,14 @@
   .free{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:12px;
     font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
   .clip{display:block;width:100%;max-width:380px;aspect-ratio:9/16;margin:0 auto;background:#0b0d10;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .vers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .ver{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;box-shadow:var(--shadow);min-width:0}
+  .ver figure{box-shadow:none}
+  .ver h3{margin:14px 0 4px;font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ver .free{margin:0}
+  .ver p{margin:0 0 14px;color:var(--muted);font-size:14.5px;flex:1}
+  .ver .btn{text-align:center}
+  @media(max-width:600px){.vers{gap:10px}.ver{padding:8px}.ver .btn{padding:11px 6px;font-size:14px}.ver h3{font-size:17px;gap:6px}.ver p{font-size:13px}.ver .free{font-size:11px;padding:2px 8px}}
   .contact{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
   .contact figure{width:240px;max-width:100%}
   .contact figure img{background:#fff}
@@ -126,10 +134,30 @@
     <h1>Chiếc EX2 của bạn,<br>đầy đủ hơn</h1>
     <p>Ứng dụng miễn phí cho đầu xe <b>Geely EX2</b> (IHU629G, Android 9 / Flyme Auto): điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay và nhiều hơn.</p>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải app (.apk)</a>
+      <a class="btn primary" href="#hai-ban">Chọn bản để tải</a>
       <a class="btn ghost" href="#cai-dat">Hướng dẫn cài</a>
     </div>
     <p class="note">App không liên quan tới Geely hay nhà phân phối. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ. App miễn phí, không thương mại hóa!</p>
+  </section>
+
+  <section id="hai-ban">
+    <h2>Hai bản, đều miễn phí</h2>
+    <p class="sub">Cả hai bản đều <strong style="color:var(--accent)">miễn phí hoàn toàn</strong>: không quảng cáo, không cần tài khoản, không khóa tính năng nào. Chọn bản bạn thích.</p>
+    <div class="vers">
+      <div class="ver">
+        <figure><img src="anh/v2/trang-chu.png" alt="Trang chủ ver 2"></figure>
+        <h3>Ver 2 <span class="free">Miễn phí</span></h3>
+        <p>Giao diện mới giống cài đặt gốc của xe, Trang chủ rộng hơn. Thêm mục Năng lượng, Tự động, Kết nối và chỉ đường bằng giọng nói.</p>
+        <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải ver 2 miễn phí</a>
+      </div>
+      <div class="ver">
+        <figure><img src="anh/trang-chu.png" alt="Trang chủ ver 1"></figure>
+        <h3>Ver 1 <span class="free">Miễn phí</span></h3>
+        <p>Bản 1.27.2, giao diện quen thuộc. <a href="https://github.com/shuchan/HUE-EX2">Mã nguồn công khai trên GitHub</a>. Muốn ở lại ver 1 thì tắt <b>Tự lên ver 2</b> ở Cài đặt › Chung.</p>
+        <a class="btn ghost" href="https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2.apk" download>Tải ver 1 miễn phí</a>
+      </div>
+    </div>
+    <p class="note">Ver 1 lên ver 2 thì giữ cài đặt, trừ màu, nền và cách xếp Trang chủ. Đã lên ver 2 thì không quay về ver 1.</p>
   </section>
 
   <section id="vi-sao">
@@ -137,17 +165,6 @@
     <p style="max-width:760px">Sau 1-2 tháng đi ké xe của vợ và dùng thử app "con ếch", mình thấy màn hình EX2 còn thiếu nhiều tính năng, mà các app hiện có thì chi phí cao, trả tiền rồi vẫn đơ, giật.</p>
     <p style="max-width:760px">Nên mình tự làm một app cho xe của vợ. Dùng thấy khá ổn nên chia sẻ cho anh em: miễn phí, không cần tài khoản!</p>
     <p style="max-width:760px"><b>Có đầy đủ những tính năng cần thiết mà các app khác thu phí.</b></p>
-  </section>
-
-  <section id="hai-ban">
-    <h2>Hai bản, chọn bản bạn thích</h2>
-    <p style="max-width:760px"><b>Ver 2</b>: giao diện mới giống cài đặt gốc của xe, thêm mục Năng lượng và Tự động, chỉ đường bằng giọng nói. Miễn phí, không công khai mã nguồn.</p>
-    <p style="max-width:760px"><b>Ver 1</b> (1.27.2): giao diện cũ. Miễn phí, <a href="https://github.com/shuchan/HUE-EX2">công khai mã nguồn trên GitHub</a>. Muốn ở lại ver 1 thì tắt <b>Tự lên ver 2</b> ở Cài đặt › Chung.</p>
-    <p class="note">Ver 1 lên ver 2 thì giữ cài đặt, trừ màu, nền và cách xếp Trang chủ. Đã lên ver 2 thì không quay về ver 1.</p>
-    <div class="btns">
-      <a class="btn primary" href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải ver 2</a>
-      <a class="btn ghost" href="https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2.apk" download>Tải ver 1</a>
-    </div>
   </section>
 
   <section id="video">
@@ -158,102 +175,152 @@
 
   <section id="tinh-nang">
     <h2>Tính năng</h2>
-    <p class="sub">Tất cả <strong style="color:var(--accent)">miễn phí</strong>. <strong>In đậm</strong> là những tính năng mà các <strong style="color:var(--accent)">app khác</strong> xếp vào gói trả phí (VIP, Premium).</p>
+    <p class="sub">Dưới đây là tính năng của ver 2. Tất cả <strong style="color:var(--accent)">miễn phí</strong>. <strong>In đậm</strong> là những tính năng mà các <strong style="color:var(--accent)">app khác</strong> xếp vào gói trả phí (VIP, Premium).</p>
     <div class="fcards">
       <div class="fcard"><h3>🏠 Trang chủ</h3><ul>
-        <li>Số P R N D, tốc độ, pin, quãng đường, nhiệt độ ngoài, ắc quy 12V</li>
-        <li>Hình xe báo cửa, kính, cốp đang mở; chạm nắp hoặc cốp để mở</li>
-        <li>Đóng hết kính, đèn viền, độ sáng, chờ khi rời xe</li>
-        <li><strong>Phím tắt tự chọn, tự xếp, thêm được cả app</strong></li>
-        <li>Khi chạy tự hiện chuyến đi: quãng đường, thời gian, pin đã dùng</li>
-        <li>Vuốt thẻ để xem nhạc, camera quanh xe, điều hòa, đèn viền</li>
+        <li>Số P R N D, tốc độ, pin, quãng đường còn đi được; đang sạc thì hiện công suất và thời gian còn lại</li>
+        <li>Số liệu cạnh hình xe: nhiệt độ ngoài, điều hòa, chuyến này, cửa và cốp, kính, ắc quy 12V</li>
+        <li>Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp sau để mở</li>
+        <li>Khi chạy tự hiện chuyến đi này: quãng đường, thời gian, kWh/100 km, pin đã dùng, tốc độ trung bình</li>
+        <li><strong>11 phím tắt tự chọn, tự xếp, thêm được cả app; vuốt để có thêm 11 phím</strong></li>
+        <li>Nhạc, âm lượng, chế độ lái, phanh tái sinh, độ sáng ngay ở Trang chủ; các ô đều vuốt và tự chọn được trang</li>
       </ul></div>
-      <div class="fcard"><h3>🛡️ Chế độ lái &amp; an toàn</h3><ul>
-        <li>Eco / Comfort / Sport và 3 mức phanh tái sinh; mọi mục bật tắt được nhớ mỗi lần bật xe</li>
+      <div class="fcard"><h3>🚪 Điều khiển</h3><ul>
+        <li>Xe nhìn từ trên: chạm nhãn cạnh cửa, kính, cốp để đóng mở; hé hoặc đóng cả bốn kính một chạm</li>
+        <li>Tự đóng kính khi khóa xe; mở cửa tự hé kính, đóng cửa là tự kéo lên ngay</li>
+        <li>Rời xe một chạm: đóng kính, tắt điều hòa, dừng nhạc</li>
+        <li>Gạt mưa chậm lại khi dừng xe, vị trí bảo dưỡng; đặt lại giám sát áp suất lốp; âm báo khi khóa xe</li>
+        <li><strong>Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh</strong></li>
+        <li>Hướng gió bấm ngay trên hình khoang xe, thấy gió đang thổi vào đâu</li>
+        <li>Giữ gió trong, gió trong khi khởi động xe, lấy gió ngoài khi mở kính, tự luân phiên hướng gió (2 tới 20 phút), tự sấy khô dàn lạnh</li>
+        <li>Một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa</li>
+        <li>Đèn viền: màu, kiểu, độ sáng, theo nhạc, tốc độ, chế độ lái, điều hòa, đèn pha; báo cuộc gọi, chào khi lên xe</li>
+        <li>Đèn pha thông minh, độ cao đèn, đèn dẫn đường (Follow Me Home), đèn trong xe khi mở cửa</li>
+      </ul></div>
+      <div class="fcard"><h3>🛡️ Lái xe</h3><ul>
+        <li>Eco, Comfort, Sport, ba mức phanh tái sinh, kiểu bàn đạp phanh, dừng xe êm ái, Auto Hold</li>
+        <li>Nhớ chế độ lái, phanh tái sinh và mọi mục đổi trong app mỗi lần bật xe</li>
+        <li>Cảnh báo va chạm, hỗ trợ giữ làn, tiếng cảnh báo khi lùi</li>
+        <li>Tắt, bật phanh khẩn cấp tự động (AEB) và âm báo người đi bộ (AVAS), tắt phải xác nhận, giữ qua lần bật xe sau</li>
         <li>Hiện số P R N D lớn khi chuyển số</li>
-        <li>Bật, tắt AEB và AVAS (tắt phải xác nhận)</li>
-        <li>Auto Hold, sạc không dây</li>
+        <li>Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy</li>
+        <li>Xi nhan bên nào hiện camera bên đó cùng camera sau, chạm để đổi kiểu; tắt được camera 360 gốc khi xi nhan</li>
+        <li>Vào số R tự ẩn mọi lớp nổi, không che camera lùi</li>
+        <li>Ghi liên tục cả bốn camera, đoạn 1, 2, 3, 5 phút, giới hạn 10 tới 40 GB, giữ đoạn quan trọng, kèm ngày giờ và tốc độ</li>
       </ul></div>
-      <div class="fcard"><h3>❄️ Điều hòa</h3><ul>
-        <li><strong>Tự bật khi lên xe, mức riêng cho trời nóng và lạnh</strong></li>
-        <li>3 cảnh một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh</li>
-        <li>Tự luân phiên hướng gió; giữ gió trong, lấy gió ngoài khi mở kính</li>
-        <li>Nhiệt độ, quạt, sấy kính bằng giọng nói, thanh dưới hoặc widget</li>
+      <div class="fcard"><h3>🔋 Năng lượng</h3><ul>
+        <li>Công suất sạc, điện áp, dòng điện, còn bao lâu thì đầy; giới hạn dòng sạc AC</li>
+        <li>Báo khi sạc đủ: chọn mức 70, 80, 90 hoặc 100%</li>
+        <li>Sạc không dây, chờ khi rời xe, cấp điện ra ngoài (V2L), siêu bền bỉ</li>
+        <li>Nhật ký chuyến đi: số km, thời gian, kWh, tiền điện; biểu đồ 7 ngày</li>
+        <li>Điện đã dùng cho lái xe, điều hòa, làm mát pin; số km tới kỳ bảo dưỡng</li>
       </ul></div>
-      <div class="fcard"><h3>🚪 Cửa &amp; kính</h3><ul>
-        <li>Mở cửa tự hé kính, đóng cửa xong tự kéo lên</li>
-        <li>Hạ, hé, đóng kính bằng giọng nói; Đóng hết kính ở Trang chủ</li>
-        <li>Mở cốp bằng cách chạm hình xe hoặc nói; rời xe một chạm</li>
-        <li>Âm báo khi khóa xe</li>
+      <div class="fcard"><h3>⚡ Tự động</h3><ul>
+        <li>Đặt quy tắc Khi, Nếu, Thì: lên xe, vào D, về P, trời tối, nóng, pin yếu, cắm sạc, tới giờ hẹn... thì xe tự làm</li>
+        <li>Mẫu có sẵn, bấm là dùng; Chạy thử trước khi lưu</li>
+        <li>Gợi ý theo những việc bạn hay bấm, chỉ chạy khi bạn đồng ý</li>
       </ul></div>
-      <div class="fcard"><h3>📷 Camera</h3><ul>
-        <li>Tự mở 360 khi vào D, tự trả app khi xe chạy</li>
-        <li>Tự mở khi xi nhan, chỉ hiện ô bên đang rẽ, giữ thêm 5 giây</li>
-        <li>Xem thử camera trái/phải; mở bằng giọng nói hoặc nút vô lăng</li>
-        <li>Vào số R tự ẩn lớp nổi, không che camera lùi</li>
-      </ul></div>
-      <div class="fcard"><h3>⏺️ Ghi hình</h3><ul>
-        <li><strong>Ghi liên tục 4 camera ra bộ nhớ trong, thẻ nhớ hoặc USB</strong></li>
-        <li>Đoạn 1/2/3/5 phút, giới hạn 10–40 GB, đầy thì xóa đoạn cũ</li>
-        <li>Giữ đoạn quan trọng; kèm ngày giờ và tốc độ, xem lại trên xe</li>
-      </ul></div>
-      <div class="fcard"><h3>🔊 Âm thanh</h3><ul>
-        <li>Tự dừng nhạc khi mở cửa</li>
-        <li>Giới hạn âm lượng lúc bật xe</li>
-        <li><strong>EQ cho nhạc CarPlay và SmartTube, lưu nhiều kiểu, sao lưu và khôi phục</strong></li>
-      </ul></div>
-      <div class="fcard"><h3>🎙️ Giọng nói</h3><ul>
-        <li><strong>Trợ lý tiếng Việt: điều khiển xe, mở app, đổi cài đặt</strong></li>
-        <li>Hỏi Google (thời tiết, quãng đường…) rồi đọc trả lời, miễn phí</li>
-        <li>Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn; chọn giọng đọc và kênh phát</li>
-        <li><strong>Bấm đúp nút mic</strong> mở camera 360 hoặc việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2</li>
-      </ul></div>
-      <div class="fcard"><h3>📱 Ứng dụng</h3><ul>
-        <li>CarPlay, Android Auto: mở, khởi động lại khi đen màn; <strong>CarPlay không dây</strong></li>
+      <div class="fcard"><h3>📶 Kết nối</h3><ul>
+        <li>Wi-Fi, Hotspot, Bluetooth ngay trong app: nối, quên, đổi tên, mật khẩu</li>
+        <li>CarPlay không dây, nhớ các điện thoại đã nối và chọn máy ưu tiên, rớt thì tự nối lại</li>
+        <li>CarPlay và Android Auto: mở, khởi động lại khi đen màn hình</li>
         <li>Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây</li>
-        <li><strong>Tự mở HUE-EX2 hoặc app bạn chọn khi bật xe; chia đôi hai app, chỉnh tỉ lệ; lưu 3 cặp</strong></li>
-        <li><strong>Cài app từ USB; Kho app</strong>: Vietmap Live, Waze, Google Maps, Spotify, VLC, Metrolist (nghe YouTube Music), TikTok, VTVgo, Tìm Trạm Sạc, Netflix, SmartTube… bấm là tự tải, tự cài</li>
-        <li>Mở, dừng, gỡ app; khóa màn hình cho trẻ em</li>
       </ul></div>
       <div class="fcard"><h3>🖥️ Màn hình</h3><ul>
-        <li>Giao diện sáng/tối/theo xe, nhiều màu nút, tiếng Việt và Anh</li>
-        <li>Độ sáng và đèn viền theo đèn pha; tắt màn hình; hình nền từ USB</li>
-        <li>13 widget: kéo, đổi cỡ, chỉnh độ trong suốt, khóa</li>
-        <li><strong>Thanh trên và thanh dưới tự chọn icon</strong></li>
+        <li>Giao diện giống cài đặt gốc của xe: phông chữ, biểu tượng, hình xe; sáng, tối; tiếng Việt và tiếng Anh</li>
+        <li>Đổi màu nút, cỡ chữ, góc nút, biểu tượng, nền</li>
+        <li>Độ sáng theo đèn pha, tắt màn hình tạm thời, khóa màn hình cho trẻ em, hình nền ảnh hoặc video từ USB</li>
+        <li>13 widget, chỉnh độ trong suốt, kéo để dời, đổi cỡ</li>
+        <li><strong>Thanh dưới tự chọn icon</strong></li>
+        <li>Thanh trên tự chọn icon, có cả tải CPU, RAM, chuyến đi, chế độ lái, chuyển bài</li>
+        <li>Chỉnh DPI, tự về cũ sau 15 giây nếu không bấm Giữ</li>
+      </ul></div>
+      <div class="fcard"><h3>🔊 Âm thanh</h3><ul>
+        <li><strong>Bộ chỉnh âm EQ cho nhạc CarPlay và app trên xe (SmartTube...), lưu nhiều kiểu, sao lưu và khôi phục</strong></li>
+        <li>Chọn chỗ nghe trên hình khoang xe, âm thanh vòm, tự to tiếng khi chạy nhanh</li>
+        <li>Âm lượng riêng cho nhạc, dẫn đường, giọng nói, cuộc gọi; giới hạn âm lượng lúc bật xe</li>
+        <li>Tự dừng nhạc khi mở cửa; lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn</li>
+      </ul></div>
+      <div class="fcard"><h3>🎙️ Giọng nói</h3><ul>
+        <li><strong>Trợ lý giọng nói tiếng Việt: điều khiển xe, mở app, đổi cài đặt</strong></li>
+        <li>Mất mạng vẫn ra lệnh được: chọn một trong hai bộ nghe ngoại tuyến, câu nói không rời khỏi xe</li>
+        <li>Nói theo ý mình: "cho mát tí", "ngột ngạt quá"; nghe sai một hai từ vẫn hiểu, không chắc thì hỏi lại</li>
+        <li>Mở hai app cạnh nhau: "mở 2 app", "chia đôi màn hình", hoặc gọi tên như "mở Vietmap và SmartTube"</li>
+        <li>Nói "mở nhạc của Sơn Tùng" là SmartTube phát luôn, thêm "trên Spotify" thì Spotify phát</li>
+        <li>Nói "chỉ đường tới chợ Bến Thành" là Google Maps hoặc Waze dẫn đường, nhớ nhà và chỗ làm</li>
+        <li>Hỏi Google rồi đọc câu trả lời, miễn phí</li>
+        <li>Đọc trả lời bằng giọng tiếng Việt, chọn giọng và kênh phát</li>
+        <li><strong>Bấm đúp nút mic trên vô lăng để mở camera 360 hoặc việc khác</strong></li>
+        <li>Giữ nút âm lượng, chuyển bài để gọi việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2</li>
+      </ul></div>
+      <div class="fcard"><h3>📱 Ứng dụng</h3><ul>
+        <li><strong>Hai app cạnh nhau, chỉnh tỉ lệ</strong></li>
+        <li><strong>Lưu 3 cặp app để mở nhanh</strong></li>
+        <li><strong>Tự mở HUE-EX2, 2 app hoặc app khác khi bật xe</strong></li>
+        <li><strong>Kho app: Google, Giọng đọc Google, Vietmap Live, Waze, Google Maps, Spotify, SoundCloud, TikTok, VTVgo, Tìm Trạm Sạc, Netflix</strong></li>
+        <li>Kho app: SmartTube, YouTube ReVanced, Metrolist (nghe YouTube Music), Waze Mod (đọc giới hạn tốc độ), VLC, microG, Cài đặt Android; tự kiểm tra chữ ký của hãng trước khi cài</li>
+        <li><strong>Cài app từ file APK trên USB</strong></li>
+        <li>Mở, dừng, gỡ app cài thêm; tự dừng app chạy ngầm cho máy nhẹ, giữ nhạc và dẫn đường chạy nền</li>
       </ul></div>
       <div class="fcard"><h3>⚙️ Cài đặt</h3><ul>
-        <li>Báo khi sạc đủ; tự cập nhật GitHub</li>
-        <li><strong>Chế độ xưởng: ẩn app trước khi mang xe đi bảo dưỡng</strong></li>
-        <li>Sao lưu, khôi phục qua USB; tìm chức năng bằng chữ không dấu</li>
+        <li>Luôn ở HUE-EX2: đóng app khác là quay lại, cả chuyến đi chỉ cần một app</li>
+        <li>Tự cập nhật từ GitHub, chỉ cài bản có chữ ký riêng của tác giả</li>
+        <li>Bật, tắt khởi động cùng xe; mở app là thanh trên, thanh dưới tự hiện</li>
+        <li>Gửi báo lỗi ẩn danh để cải tiến app: tắt sẵn, xem trước được nội dung</li>
+        <li><strong>Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng</strong></li>
+        <li>Sao lưu và khôi phục mọi cài đặt qua USB</li>
+        <li>Tìm chức năng bằng chữ không dấu</li>
+        <li>Gỡ sạch HUE-EX2: trả lại những gì app đã đổi trên xe rồi tự gỡ</li>
         <li>Nhật ký để tìm lỗi, xem tín hiệu xe</li>
       </ul></div>
     </div>
   </section>
 
   <section id="anh">
-    <h2>Ảnh giao diện</h2>
-    <p class="sub">Chụp trực tiếp trên xe, tối 29/12/2026; bản đang tải về có thể khác vài chỗ. Bấm vào ảnh để xem lớn.</p>
+    <h2>Ảnh giao diện ver 2</h2>
+    <p class="sub">Bấm vào ảnh để xem lớn.</p>
     <div class="grid">
-      <figure><img src="anh/trang-chu.png" alt="Trang chủ" loading="lazy"><figcaption><b>Trang chủ</b> — số, tốc độ, pin, quãng đường, phím tắt</figcaption></figure>
-      <figure><img src="anh/che-do-lai.png" alt="Chế độ lái" loading="lazy"><figcaption><b>Chế độ lái và an toàn</b> — Eco/Comfort/Sport, AEB, AVAS</figcaption></figure>
-      <figure><img src="anh/dieu-hoa.png" alt="Điều hòa" loading="lazy"><figcaption><b>Điều hòa</b> — tự bật khi lên xe, giữ gió trong, mức nóng/lạnh</figcaption></figure>
-      <figure><img src="anh/cua-kinh.png" alt="Cửa và kính" loading="lazy"><figcaption><b>Cửa và kính</b> — rời xe, mở cửa tự hé kính</figcaption></figure>
-      <figure><img src="anh/camera.png" alt="Camera" loading="lazy"><figcaption><b>Camera</b> — 360 khi vào D, khi xi nhan, camera bên</figcaption></figure>
-      <figure><img src="anh/ghi-hinh.png" alt="Ghi hình" loading="lazy"><figcaption><b>Ghi hình</b> — độ dài đoạn, dung lượng, giữ đoạn quan trọng, xem lại</figcaption></figure>
-      <figure><img src="anh/am-thanh.png" alt="Âm thanh" loading="lazy"><figcaption><b>Âm thanh</b> — bộ chỉnh âm EQ cho CarPlay và SmartTube</figcaption></figure>
-      <figure><img src="anh/giong-noi.png" alt="Giọng nói" loading="lazy"><figcaption><b>Giọng nói</b> — nút mic và các nút trên vô lăng</figcaption></figure>
-      <figure><img src="anh/giong-doc.png" alt="Giọng đọc" loading="lazy"><figcaption><b>Giọng đọc</b> — đọc trả lời, hỏi Google, chọn giọng</figcaption></figure>
-      <figure><img src="anh/ung-dung.png" alt="Ứng dụng" loading="lazy"><figcaption><b>Ứng dụng</b> — CarPlay, Android Auto, CarPlay không dây</figcaption></figure>
-      <figure><img src="anh/hai-app.png" alt="Hai app" loading="lazy"><figcaption><b>Hai app</b> — chạy hai app cạnh nhau, lưu 3 cặp</figcaption></figure>
-      <figure><img src="anh/quan-ly-app.png" alt="Quản lý app" loading="lazy"><figcaption><b>Quản lý app</b> — dừng, gỡ, cài từ file APK</figcaption></figure>
-      <figure><img src="anh/kho-app.png" alt="Kho app" loading="lazy"><figcaption><b>Kho app</b> — bấm là tự tải, tự cài</figcaption></figure>
-      <figure><img src="anh/man-hinh.png" alt="Màn hình" loading="lazy"><figcaption><b>Màn hình</b> — ngôn ngữ, màu nút, độ sáng ngày và đêm</figcaption></figure>
-      <figure><img src="anh/widget.png" alt="Widget" loading="lazy"><figcaption><b>Widget</b> — điều hòa, quạt, âm lượng, nhạc, số và tốc độ trên màn hình chính</figcaption></figure>
-      <figure><img src="anh/thanh.png" alt="Thanh trên, thanh dưới" loading="lazy"><figcaption><b>Thanh trên, thanh dưới</b> — tự chọn icon</figcaption></figure>
-      <figure><img src="anh/cai-dat.png" alt="Cài đặt" loading="lazy"><figcaption><b>Cài đặt</b> — chế độ xưởng, sao lưu và khôi phục</figcaption></figure>
-      <figure><img src="anh/cap-nhat.png" alt="Cập nhật" loading="lazy"><figcaption><b>Cập nhật</b> — tự cập nhật, khởi động cùng xe</figcaption></figure>
-      <figure><img src="anh/gioi-thieu.png" alt="Giới thiệu" loading="lazy"><figcaption><b>Giới thiệu</b> — danh sách tính năng, báo lỗi, liên hệ tác giả</figcaption></figure>
+      <figure><img src="anh/v2/trang-chu.png" alt="Trang chủ" loading="lazy"><figcaption><b>Trang chủ</b> — số, tốc độ, pin, chuyến này, 11 phím tắt, nhạc, chế độ lái</figcaption></figure>
+      <figure><img src="anh/v2/cua-kinh.png" alt="Cửa và kính" loading="lazy"><figcaption><b>Cửa và kính</b> — xe nhìn từ trên, chạm để đóng mở</figcaption></figure>
+      <figure><img src="anh/v2/dieu-hoa.png" alt="Điều hòa" loading="lazy"><figcaption><b>Điều hòa</b> — hướng gió trên hình khoang xe, tự bật khi lên xe</figcaption></figure>
+      <figure><img src="anh/v2/den.png" alt="Đèn" loading="lazy"><figcaption><b>Đèn</b> — đèn viền, đèn pha, đèn dẫn đường</figcaption></figure>
+      <figure><img src="anh/v2/che-do-lai.png" alt="Chế độ lái" loading="lazy"><figcaption><b>Chế độ lái</b> — Eco, Comfort, Sport, phanh tái sinh, Auto Hold</figcaption></figure>
+      <figure><img src="anh/v2/ho-tro-lai.png" alt="Hỗ trợ lái" loading="lazy"><figcaption><b>Hỗ trợ lái</b> — cảnh báo va chạm, giữ làn, AEB, AVAS</figcaption></figure>
+      <figure><img src="anh/v2/camera.png" alt="Camera" loading="lazy"><figcaption><b>Camera</b> — 360 khi vào D, camera bên khi xi nhan</figcaption></figure>
+      <figure><img src="anh/v2/ghi-hinh.png" alt="Ghi hình" loading="lazy"><figcaption><b>Ghi hình</b> — bốn camera, độ dài đoạn, dung lượng, giữ đoạn quan trọng</figcaption></figure>
+      <figure><img src="anh/v2/pin-sac.png" alt="Pin và sạc" loading="lazy"><figcaption><b>Pin và sạc</b> — công suất, thời gian còn lại, báo khi sạc đủ</figcaption></figure>
+      <figure><img src="anh/v2/chuyen-di.png" alt="Chuyến đi" loading="lazy"><figcaption><b>Chuyến đi</b> — nhật ký, kWh, tiền điện, biểu đồ 7 ngày</figcaption></figure>
+      <figure><img src="anh/v2/tu-dong.png" alt="Tự động" loading="lazy"><figcaption><b>Tự động</b> — đặt quy tắc để xe tự làm, app gợi ý theo thói quen</figcaption></figure>
+      <figure><img src="anh/v2/ket-noi.png" alt="Kết nối" loading="lazy"><figcaption><b>Kết nối</b> — Wi-Fi, Hotspot, Bluetooth, CarPlay không dây</figcaption></figure>
+      <figure><img src="anh/v2/man-hinh.png" alt="Màn hình" loading="lazy"><figcaption><b>Màn hình</b> — màu nút, cỡ chữ, biểu tượng, nền</figcaption></figure>
+      <figure><img src="anh/v2/am-thanh.png" alt="Âm thanh" loading="lazy"><figcaption><b>Âm thanh</b> — EQ, chỗ nghe, âm lượng từng loại</figcaption></figure>
+      <figure><img src="anh/v2/giong-noi.png" alt="Giọng nói" loading="lazy"><figcaption><b>Giọng nói</b> — trợ lý tiếng Việt, nút trên vô lăng</figcaption></figure>
+      <figure><img src="anh/v2/ung-dung.png" alt="Ứng dụng" loading="lazy"><figcaption><b>Ứng dụng</b> — hai app cạnh nhau, quản lý app, Kho app</figcaption></figure>
+      <figure><img src="anh/v2/cai-dat.png" alt="Cài đặt" loading="lazy"><figcaption><b>Cài đặt</b> — cập nhật, sao lưu, chế độ xưởng, gỡ sạch</figcaption></figure>
     </div>
+    <details style="margin-top:24px"><summary>Ảnh giao diện ver 1</summary><div style="padding:0 18px 18px">
+      <div class="grid">
+        <figure><img src="anh/trang-chu.png" alt="Trang chủ" loading="lazy"><figcaption><b>Trang chủ</b> — số, tốc độ, pin, quãng đường, phím tắt</figcaption></figure>
+        <figure><img src="anh/che-do-lai.png" alt="Chế độ lái" loading="lazy"><figcaption><b>Chế độ lái và an toàn</b> — Eco/Comfort/Sport, AEB, AVAS</figcaption></figure>
+        <figure><img src="anh/dieu-hoa.png" alt="Điều hòa" loading="lazy"><figcaption><b>Điều hòa</b> — tự bật khi lên xe, giữ gió trong, mức nóng/lạnh</figcaption></figure>
+        <figure><img src="anh/cua-kinh.png" alt="Cửa và kính" loading="lazy"><figcaption><b>Cửa và kính</b> — rời xe, mở cửa tự hé kính</figcaption></figure>
+        <figure><img src="anh/camera.png" alt="Camera" loading="lazy"><figcaption><b>Camera</b> — 360 khi vào D, khi xi nhan, camera bên</figcaption></figure>
+        <figure><img src="anh/ghi-hinh.png" alt="Ghi hình" loading="lazy"><figcaption><b>Ghi hình</b> — độ dài đoạn, dung lượng, giữ đoạn quan trọng, xem lại</figcaption></figure>
+        <figure><img src="anh/am-thanh.png" alt="Âm thanh" loading="lazy"><figcaption><b>Âm thanh</b> — bộ chỉnh âm EQ cho CarPlay và SmartTube</figcaption></figure>
+        <figure><img src="anh/giong-noi.png" alt="Giọng nói" loading="lazy"><figcaption><b>Giọng nói</b> — nút mic và các nút trên vô lăng</figcaption></figure>
+        <figure><img src="anh/giong-doc.png" alt="Giọng đọc" loading="lazy"><figcaption><b>Giọng đọc</b> — đọc trả lời, hỏi Google, chọn giọng</figcaption></figure>
+        <figure><img src="anh/ung-dung.png" alt="Ứng dụng" loading="lazy"><figcaption><b>Ứng dụng</b> — CarPlay, Android Auto, CarPlay không dây</figcaption></figure>
+        <figure><img src="anh/hai-app.png" alt="Hai app" loading="lazy"><figcaption><b>Hai app</b> — chạy hai app cạnh nhau, lưu 3 cặp</figcaption></figure>
+        <figure><img src="anh/quan-ly-app.png" alt="Quản lý app" loading="lazy"><figcaption><b>Quản lý app</b> — dừng, gỡ, cài từ file APK</figcaption></figure>
+        <figure><img src="anh/kho-app.png" alt="Kho app" loading="lazy"><figcaption><b>Kho app</b> — bấm là tự tải, tự cài</figcaption></figure>
+        <figure><img src="anh/man-hinh.png" alt="Màn hình" loading="lazy"><figcaption><b>Màn hình</b> — ngôn ngữ, màu nút, độ sáng ngày và đêm</figcaption></figure>
+        <figure><img src="anh/widget.png" alt="Widget" loading="lazy"><figcaption><b>Widget</b> — điều hòa, quạt, âm lượng, nhạc, số và tốc độ trên màn hình chính</figcaption></figure>
+        <figure><img src="anh/thanh.png" alt="Thanh trên, thanh dưới" loading="lazy"><figcaption><b>Thanh trên, thanh dưới</b> — tự chọn icon</figcaption></figure>
+        <figure><img src="anh/cai-dat.png" alt="Cài đặt" loading="lazy"><figcaption><b>Cài đặt</b> — chế độ xưởng, sao lưu và khôi phục</figcaption></figure>
+        <figure><img src="anh/cap-nhat.png" alt="Cập nhật" loading="lazy"><figcaption><b>Cập nhật</b> — tự cập nhật, khởi động cùng xe</figcaption></figure>
+        <figure><img src="anh/gioi-thieu.png" alt="Giới thiệu" loading="lazy"><figcaption><b>Giới thiệu</b> — danh sách tính năng, báo lỗi, liên hệ tác giả</figcaption></figure>
+      </div>
+    </div></details>
   </section>
 
   <section id="cai-dat">
