@@ -28,7 +28,7 @@
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
 - Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
-- Bật, tắt âm báo khi khóa xe; lời chào khi bật xe và âm thanh khi tắt xe từ file của bạn (thử nghiệm)
+- Bật, tắt âm báo khi khóa xe; lời chào khi bật xe và âm thanh khi tắt xe từ file của bạn
 # Camera
 - Tự mở camera 360 khi vào số D, tự trả lại app khi xe chạy
 - Tự mở camera khi bật xi nhan, giữ thêm 5 giây sau khi tắt
@@ -59,7 +59,7 @@
 - Giữ nút âm lượng, chuyển bài để gọi việc tự chọn; chọn nút mic cho Siri hoặc HUE-EX2
 # Ứng dụng
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
-- CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
+- CarPlay không dây, nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe tự bật Bluetooth, nối theo cách bạn chọn: Wi-Fi hoặc CarPlay không dây
 - Mở CarPlay không được thì tự khởi động lại rồi nối lại; tắt Wi-Fi là tự nối lại CarPlay
 - Nút ngôi nhà ở thanh dưới chuyển qua lại giữa HUE-EX2 và CarPlay

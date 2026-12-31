@@ -28,7 +28,7 @@
 - Lower, crack or close windows by voice; Close all button on Home
 - Open the hood or trunk: tap the car on Home, or ask by voice
 - One-tap leave
-- Lock chime on or off; your own start-up greeting and power-off sound from a file (experimental)
+- Lock chime on or off; your own start-up greeting and power-off sound from a file
 # Cameras
 - 360 camera opens in D and gives the app back once moving
 - Camera opens with the turn signal, stays 5 seconds after
@@ -59,7 +59,7 @@
 - Hold the volume and track buttons for your own actions; mic button for Siri or HUE-EX2
 # Apps
 - CarPlay and Android Auto: open, restart on a black screen
-- Wireless CarPlay (experimental), remembers phones and lets you prefer one
+- Wireless CarPlay, remembers phones and lets you prefer one
 - Turns Bluetooth on at every start and connects the way you choose: Wi-Fi or wireless CarPlay
 - Restarts CarPlay and reconnects when it fails to open; turning Wi-Fi off reconnects CarPlay
 - The home button on the bottom bar switches between HUE-EX2 and CarPlay

@@ -80,7 +80,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 - Hạ, hé, đóng kính bằng giọng nói; nút Đóng hết kính ở Trang chủ
 - Mở cốp trước, cốp sau: chạm hình xe ở Trang chủ hoặc nói
 - Rời xe một chạm
-- Bật, tắt âm báo khi khóa xe; lời chào khi bật xe và âm thanh khi tắt xe từ file của bạn (thử nghiệm)
+- Bật, tắt âm báo khi khóa xe; lời chào khi bật xe và âm thanh khi tắt xe từ file của bạn
 
 ### Camera
 ![Camera](anh/camera.png)
@@ -126,7 +126,7 @@ Tất cả miễn phí. **In đậm** là những tính năng mà các app khác
 ![Ứng dụng](anh/ung-dung.png)
 
 - CarPlay và Android Auto: mở, khởi động lại khi đen màn hình
-- CarPlay không dây (thử nghiệm), nhớ các điện thoại đã nối và chọn máy ưu tiên
+- CarPlay không dây, nhớ các điện thoại đã nối và chọn máy ưu tiên
 - Bật xe là tự bật Bluetooth và nối theo cách bạn chọn: Wi-Fi (nhà hoặc điện thoại phát), hoặc Hotspot và Bluetooth cho CarPlay không dây
 - Mở CarPlay không được thì tự khởi động lại CarPlay rồi nối lại; tắt Wi-Fi là tự phát Hotspot và nối lại CarPlay
 - **Tự mở app khi bật xe: HUE-EX2, 2 app cạnh nhau hoặc app khác; chọn riêng mạng tự mở: Wi-Fi hoặc CarPlay không dây**
@@ -186,7 +186,7 @@ Tải `HUE-EX2.apk` ở mục [Releases](https://github.com/shuchan/HUE-EX2/rele
 Gỡ: `adb uninstall com.thuattn.ex2`
 
 ## Ký app
-App ký bằng khóa platform thử nghiệm công khai của AOSP (`keys/`), vì đầu xe dùng khóa này cho các quyền hệ thống (đọc tín hiệu xe, cửa sổ, camera, cài cập nhật). Khóa này không bí mật. Vì vậy app không đưa lên CH Play được: CH Play ký lại bằng khóa khác và app sẽ mất các quyền trên.
+App ký bằng khóa platform công khai của AOSP (`keys/`), vì đầu xe dùng khóa này cho các quyền hệ thống (đọc tín hiệu xe, cửa sổ, camera, cài cập nhật). Khóa này không bí mật. Vì vậy app không đưa lên CH Play được: CH Play ký lại bằng khóa khác và app sẽ mất các quyền trên.
 
 ## Build
 Ubuntu 24.04 (hoặc WSL):
