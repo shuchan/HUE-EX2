@@ -231,7 +231,8 @@ var EN={
  "<b>Ứng dụng</b> — hai app cạnh nhau, quản lý app, Kho app": "<b>Apps</b> — two apps side by side, app manager, app store",
  "<b>Cài đặt</b> — cập nhật, sao lưu, chế độ xưởng, gỡ sạch": "<b>Settings</b> — updates, backup, workshop mode, clean removal",
  "Ảnh giao diện ver 2": "Ver 2 screenshots",
- "Bấm vào ảnh để xem lớn.": "Tap a picture to enlarge it. The pictures are in Vietnamese; the app also has English.",
+ "Có giao diện sáng, tối hoặc tự đổi theo xe. Bấm vào ảnh để xem lớn.": "Light, dark or following the car. Tap a picture to enlarge it. The pictures are in Vietnamese; the app also has English.",
+ "Ảnh ver 2, giao diện tối": "Ver 2 screenshots, dark theme",
  "Ảnh giao diện ver 1": "Ver 1 screenshots",
  "Dưới đây là tính năng của ver 2. Tất cả <strong style=\"color:var(--accent)\">miễn phí</strong>. <strong>In đậm</strong> là những tính năng mà các <strong style=\"color:var(--accent)\">app khác</strong> xếp vào gói trả phí (VIP, Premium).": "These are the features of ver 2. Everything is <strong style=\"color:var(--accent)\">free</strong>. <strong>Highlighted</strong> items are features that <strong style=\"color:var(--accent)\">other apps</strong> put behind a paid plan (VIP, Premium).",
 };
