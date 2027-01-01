@@ -107,12 +107,10 @@ final class WirelessCarPlay {
      * Bật Bluetooth rồi gọi lần lượt các điện thoại đã ghép, máy nối CarPlay lần cuối trước. Có máy vào Hotspot thì chỉ gọi đúng máy mang tên đó.
      * Trả về địa chỉ máy đã nối, null nếu không thấy.
      */
-    private static String dial(Context c, int order, int seconds) {
+    private static String dial(Context c, int order, int seconds, String here) {
         bluetoothOn();
         Memory m = new Memory(c);
-        // Không chọn máy ưu tiên thì chờ máy nối được lần trước, đừng vớ ngay máy nào tới trước.
-        String address, favorite = m.favorite().length() > 0 ? m.favorite() : m.phone(), guest = null;
-        if (favorite.equals(missed)) favorite = "";
+        String address, favorite = prefer(m.favorite(), here, m.phone(), missed), guest = null;
         for (int i = 0; i < seconds && !stale(c, order); i++) {
             if (guest == null && i % 3 == 0 && (guest = guest()) != null) {
                 Log.i("HueEx2", "Nhận ra iPhone vừa vào Hotspot, nối Bluetooth với máy đó");
@@ -268,12 +266,14 @@ final class WirelessCarPlay {
         }
         if (renew && !Phone.look(c).connected && !Phone.cable(c) && (error = stop(c)) != null) return error;
         renew = false;
+        // Xem trước khi gọi máy nào: máy đang nối Bluetooth là máy người dùng vừa chọn.
+        String here = iphone(c, "");
         String bad = feature(c, true);
         keepUntil = SystemClock.elapsedRealtime() + 90000;
         if (stale(c, order)) return leave(c);
         if (!hotspot(c)) {
             // Gọi điện thoại luôn, không đợi Hotspot lên xong.
-            ring(c, 0, null);
+            if (here == null) ring(c, 0, null);
             error = openHotspot(c, order);
             step(c, "Hotspot: " + (error == null ? "đã phát" : error));
             // Người dùng tắt đúng lúc Hotspot đang bật lên.
@@ -283,7 +283,7 @@ final class WirelessCarPlay {
         }
         if (bad != null) return bad;
         if (Phone.look(c).connected) return READY;
-        String address = dial(c, order, 20);
+        String address = dial(c, order, 20, here);
         step(c, address == null ? "không máy nào nối Bluetooth, " + (joined() ? "có" : "chưa có") + " máy vào Hotspot" : "Bluetooth đã nối");
         if (stale(c, order)) return leave(c);
         if (address == null) return NO_PHONE;
@@ -406,6 +406,12 @@ final class WirelessCarPlay {
 
     /** Không lọc theo dịch vụ iAP: iPhone thật trên xe này không báo mã đó trong danh sách xe lưu. */
     private static String iphone(Context c, String only) { return pick(answered(c), only, missed); }
+
+    /** Máy chờ trước: máy ưu tiên đã chọn, rồi máy đang nối Bluetooth sẵn, rồi máy nối lần trước. Rỗng là máy nào cũng được. */
+    static String prefer(String favorite, String here, String last, String missed) {
+        String first = favorite.length() > 0 ? favorite : here != null ? here : last;
+        return first.equals(missed) ? "" : first;
+    }
 
     /** only khác rỗng thì chỉ nhận máy đó; máy vừa không trả lời CarPlay để sau cùng. */
     static String pick(java.util.List<String> connected, String only, String missed) {

@@ -614,6 +614,13 @@ public class Ex2Test {
         assertEquals(QuickBar.Item.HOME, QuickBar.target(false, false, false, true));
     }
 
+    @Test public void phoneAlreadyOnBluetoothBeatsTheLastOne() {
+        assertEquals("B", WirelessCarPlay.prefer("", "B", "A", ""));
+        assertEquals("A", WirelessCarPlay.prefer("", null, "A", ""));
+        assertEquals("C", WirelessCarPlay.prefer("C", "B", "A", ""));
+        assertEquals("", WirelessCarPlay.prefer("", "B", "A", "B"));
+    }
+
     @Test public void onlyAnAnsweredPhoneIsPicked() {
         assertNull(WirelessCarPlay.pick(new java.util.ArrayList<String>(), "A", ""));
         assertNull(WirelessCarPlay.pick(Arrays.asList("B"), "A", ""));
