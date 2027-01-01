@@ -21,15 +21,15 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 
 | Phiên bản | Tải gói (đã kèm HUE-EX2) |
 |---|---|
-| 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2-cai-lan-dau-xe-1111.zip) |
-| 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2-cai-lan-dau-xe-1114.zip) |
-| 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2-cai-lan-dau-xe-1121.zip) |
-| 1136 | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2-cai-lan-dau-xe-1136.zip) |
-| 1141 | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2-cai-lan-dau-xe-1141.zip) |
+| 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1111.zip) |
+| 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1114.zip) |
+| 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1121.zip) |
+| 1136 | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1136.zip) |
+| 1141 | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1141.zip) |
 
 > Nếu nhập mã Engineering Mode mà **không thấy mục nạp** thì tên thư mục trong gói chưa khớp máy bạn: [báo cho tác giả](https://github.com/shuchan/HUE-EX2/issues) kèm phiên bản, hoặc dùng [Cách 2](#cách-2-xe-đã-mở-khóa-adb) nếu đã mở ADB. Gói không ghi gì vào hệ thống nên không có rủi ro.
 
-Mã SHA-256 của từng gói (nếu muốn kiểm tra) ghi cạnh tên file ở [trang phát hành](https://github.com/shuchan/HUE-EX2/releases/tag/v1.27.2).
+Mã SHA-256 của từng gói (nếu muốn kiểm tra) ghi cạnh tên file ở [trang phát hành](https://github.com/shuchan/HUE-EX2/releases/tag/v1.27.3).
 
 **Gói này làm gì:** kiểm tra đúng màn hình IHU629G, bật ADB qua Wi-Fi (`persist.adb.tcp.port=5555`), rồi cài sẵn HUE-EX2 để app **tự hiện sau khi khởi động**. Gói **chỉ ghi vào vùng dữ liệu, không đụng vào hệ thống** — gỡ app hay khôi phục cài đặt gốc là xe trở lại như cũ. Phần mở khóa ADB là của cộng đồng EX2; HUE-EX2 chỉ thêm app của mình vào và ký lại bằng đúng khóa mà màn hình chấp nhận.
 
@@ -96,7 +96,7 @@ App tự cập nhật sau lần cài đầu, nên thường bạn **không phả
 **Chuẩn bị trên máy tính Windows**
 
 1. Tải [platform-tools (file .zip của Google)](https://dl.google.com/android/repository/platform-tools-latest-windows.zip). Bấm chuột phải vào file, chọn **Extract All** (Giải nén tất cả). Bạn có thư mục `platform-tools`, bên trong có file `adb.exe`.
-2. Tải [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2.apk), rồi chép vào **chính thư mục `platform-tools` đó**, nằm cạnh `adb.exe`.
+2. Tải [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2.apk), rồi chép vào **chính thư mục `platform-tools` đó**, nằm cạnh `adb.exe`.
 
    ![Thư mục platform-tools có cả adb và HUE-EX2](anh/cai-adb-thu-muc.png)
 

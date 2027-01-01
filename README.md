@@ -12,7 +12,7 @@ App miễn phí cho đầu xe **Geely EX2** (IHU629G, Android 9 / Flyme Auto). K
 - **Ver 1** (trang này): miễn phí, công khai mã nguồn. Các bản 0.x tới 0.27.2 nay gọi là ver 1.
 - **Ver 2**: miễn phí, giao diện mới giống cài đặt gốc của xe, thêm Năng lượng và Tự động: [tải HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk).
 
-Tải ver 1: [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.2/HUE-EX2.apk). Các link "bản mới nhất" ở trang này là ver 2.
+Tải ver 1: [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2.apk). Các link "bản mới nhất" ở trang này là ver 2.
 
 Ver 1 tự lên ver 2 khi có và giữ cài đặt, trừ màu, nền và cách xếp Trang chủ; muốn ở lại ver 1 thì tắt **Tự lên ver 2** ở Cài đặt › Chung. Công tắc này có từ bản 1.27.2; bản cũ hơn đang bật tự cập nhật thì lên thẳng bản mới nhất. Đã lên ver 2 thì không quay về ver 1.
 
