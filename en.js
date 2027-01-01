@@ -210,7 +210,7 @@ var EN={
  "Giao diện mới giống cài đặt gốc của xe, menu gọn 8 mục. Vào số D là về Trang chủ, menu tự thu lại. Thêm mục Tự động, chỉ đường bằng giọng nói.": "A new look that matches the car's own settings, with a compact 8-item menu. Shifting into D returns to Home and the menu folds away. Adds Automatic and voice directions.",
  "Tải ver 2 miễn phí": "Download ver 2 for free",
  "Ver 1 <span class=\"free\">Miễn phí</span>": "Ver 1 <span class=\"free\">Free</span>",
- "Bản 1.27.3, giao diện quen thuộc. <a href=\"https://github.com/shuchan/HUE-EX2\">Mã nguồn công khai trên GitHub</a>. Muốn ở lại ver 1 thì tắt <b>Tự lên ver 2</b> ở Cài đặt › Chung.": "Version 1.27.3 with the familiar look. <a href=\"https://github.com/shuchan/HUE-EX2\">Source code is public on GitHub</a>. To stay on ver 1, turn off <b>Tự lên ver 2</b> (Move to ver 2) in Settings › General.",
+ "Bản 1.27.4, giao diện quen thuộc. <a href=\"https://github.com/shuchan/HUE-EX2\">Mã nguồn công khai trên GitHub</a>. Muốn ở lại ver 1 thì tắt <b>Tự lên ver 2</b> ở Cài đặt › Chung.": "Version 1.27.4 with the familiar look. <a href=\"https://github.com/shuchan/HUE-EX2\">Source code is public on GitHub</a>. To stay on ver 1, turn off <b>Tự lên ver 2</b> (Move to ver 2) in Settings › General.",
  "Tải ver 1 miễn phí": "Download ver 1 for free",
  "Chọn bản để tải": "Choose a version",
  "<b>Trang chủ</b> — số, tốc độ, pin, chuyến này, 11 phím tắt, nhạc, chế độ lái": "<b>Home</b> — gear, speed, battery, this trip, 11 shortcuts, music, drive mode",
