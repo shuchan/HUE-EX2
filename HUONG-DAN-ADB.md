@@ -21,11 +21,11 @@ Chọn gói đúng phiên bản phần mềm xe (ở **Cài đặt xe → Xe c�
 
 | Phiên bản | Tải gói (đã kèm HUE-EX2) |
 |---|---|
-| 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1111.zip) |
-| 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1114.zip) |
-| 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1121.zip) |
-| 1136 | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1136.zip) |
-| 1141 | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2-cai-lan-dau-xe-1141.zip) |
+| 1111 | [HUE-EX2-cai-lan-dau-xe-1111.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.4/HUE-EX2-cai-lan-dau-xe-1111.zip) |
+| 1114 | [HUE-EX2-cai-lan-dau-xe-1114.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.4/HUE-EX2-cai-lan-dau-xe-1114.zip) |
+| 1121 | [HUE-EX2-cai-lan-dau-xe-1121.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.4/HUE-EX2-cai-lan-dau-xe-1121.zip) |
+| 1136 | [HUE-EX2-cai-lan-dau-xe-1136.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.4/HUE-EX2-cai-lan-dau-xe-1136.zip) |
+| 1141 | [HUE-EX2-cai-lan-dau-xe-1141.zip](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.4/HUE-EX2-cai-lan-dau-xe-1141.zip) |
 
 > Nếu nhập mã Engineering Mode mà **không thấy mục nạp** thì tên thư mục trong gói chưa khớp máy bạn: [báo cho tác giả](https://github.com/shuchan/HUE-EX2/issues) kèm phiên bản, hoặc dùng [Cách 2](#cách-2-xe-đã-mở-khóa-adb) nếu đã mở ADB. Gói không ghi gì vào hệ thống nên không có rủi ro.
 
@@ -96,7 +96,7 @@ App tự cập nhật sau lần cài đầu, nên thường bạn **không phả
 **Chuẩn bị trên máy tính Windows**
 
 1. Tải [platform-tools (file .zip của Google)](https://dl.google.com/android/repository/platform-tools-latest-windows.zip). Bấm chuột phải vào file, chọn **Extract All** (Giải nén tất cả). Bạn có thư mục `platform-tools`, bên trong có file `adb.exe`.
-2. Tải [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.3/HUE-EX2.apk), rồi chép vào **chính thư mục `platform-tools` đó**, nằm cạnh `adb.exe`.
+2. Tải [HUE-EX2.apk](https://github.com/shuchan/HUE-EX2/releases/download/v1.27.4/HUE-EX2.apk), rồi chép vào **chính thư mục `platform-tools` đó**, nằm cạnh `adb.exe`.
 
    ![Thư mục platform-tools có cả adb và HUE-EX2](anh/cai-adb-thu-muc.png)
 

@@ -819,7 +819,13 @@ public final class BackgroundService extends Service {
     @SuppressWarnings("deprecation")
     private void wifiOn() {
         android.net.wifi.WifiManager w = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-        if (!w.isWifiEnabled() && !WirelessCarPlay.hotspotBusy(this)) note("Tự bật Wi-Fi: " + (w.setWifiEnabled(true) ? "đã bật" : "xe không cho"));
+        if (w.isWifiEnabled() || WirelessCarPlay.hotspotBusy(this)) return;
+        try {
+            note("Tự bật Wi-Fi: " + (w.setWifiEnabled(true) ? "đã bật" : "xe không cho"));
+        } catch (SecurityException e) {
+            // Hotspot vừa bật sau lần kiểm tra trên: Android đòi quyền NETWORK_STACK để tự tắt nó, app không có nên từng sập.
+            note("Tự bật Wi-Fi: Hotspot đang phát");
+        }
     }
 
     private void schedule() {
