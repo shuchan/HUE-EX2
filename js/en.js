@@ -91,7 +91,7 @@ var EN={
  "Ver 1": "Version 1",
  "Cách cài lên xe": "How to install it in the car",
  "HUE-EX2 là app độc lập, không liên kết với Geely Auto hay nhà phân phối. App không sửa phần mềm gốc: gỡ app là xe trở lại như cũ.": "HUE-EX2 is an independent app, not affiliated with Geely Auto or its dealers. It does not modify the original software: remove the app and the car is as it was.",
- "Dev: Thuat Ice Tea (Shuchan). App viết tặng xe của vợ.": "Dev: Thuat Ice Tea (Shuchan). Written for my wife's car.",
+ "Dev: <a href=\"https://www.thuattn.com/\">Thuat Ice Tea (Shuchan)</a>. App viết tặng xe của vợ.": "Dev: <a href=\"https://www.thuattn.com/\">Thuat Ice Tea (Shuchan)</a>. Written for my wife's car.",
  "Phím tắt": "Shortcuts",
  "22 phím tắt tự chọn, tự xếp, thêm được cả app": "22 shortcuts you choose and arrange, apps included",
  "Thanh trên, thanh dưới tự chọn icon; CPU, RAM ghi bằng chữ": "Choose the icons on the top and bottom bars; CPU and RAM shown as text",
