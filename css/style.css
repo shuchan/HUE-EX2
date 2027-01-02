@@ -1,0 +1,165 @@
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../fonts/overpass-vietnamese.woff2) format("woff2");unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+306,U+308-309,U+31B,U+323,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../fonts/overpass-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2212}
+
+/* Màu lấy từ chính giao diện app: nền xám lam, ô trắng, xanh của xe. */
+:root{--ground:#d3dbe5;--page:#edf1f5;--panel:#fff;--ink:#12171e;--soft:#4b5665;--line:#c3ccd7;--blue:#0b5cff;--onblue:#fff;--mark:#fff;--link:#0a4fdc;color-scheme:light}
+:root[data-theme=toi]{--ground:#20272f;--page:#181d23;--panel:#242b34;--ink:#eef2f6;--soft:#a9b4c1;--line:#39434f;--mark:#333d48;--link:#82b0ff;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 18px/1.6 Overpass,system-ui,sans-serif}
+img,video{display:block;max-width:100%;height:auto}
+a{color:var(--link);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+h1,h2,h3{line-height:1.14;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,54px);font-weight:800;letter-spacing:-.022em}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+.lead{margin-top:16px;max-width:62ch;color:var(--soft);font-size:20px}
+.block{padding:88px 0}
+
+.top{position:sticky;top:0;z-index:20;background:var(--ground)}
+.top .wrap{display:flex;align-items:center;gap:28px;min-height:68px}
+.name{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap}
+.name img{width:34px;border-radius:8px}
+.top nav{display:flex;gap:24px;margin-right:auto}
+.top nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap;padding:6px 0}
+.top nav a:hover{text-decoration:underline}
+.set{background:none;border:0;padding:8px 4px;font-weight:600;font-size:16px;white-space:nowrap}
+.set:hover{text-decoration:underline;text-underline-offset:3px}
+
+.btn{display:inline-block;padding:15px 26px 13px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:var(--onblue);font-weight:700;line-height:1.2;text-decoration:none;text-align:center}
+.btn:hover{background:#0048d6;border-color:#0048d6}
+.btn.quiet{background:none;border-color:currentColor;color:var(--ink)}
+.btn.quiet:hover{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.btn.small{padding:11px 16px 9px;font-size:16px;white-space:nowrap}
+
+/* Phần đầu: bãi đỗ có vạch kẻ như nền Trang chủ của app, màn hình xe đặt ở giữa. */
+.hero{position:relative;background:var(--ground);padding:56px 0 72px;overflow:hidden}
+.hero>svg{position:absolute;inset:0 0 auto;width:100%;height:1000px;stroke:var(--mark);stroke-width:16;opacity:.75}
+.hero .wrap{position:relative}
+.intro{display:grid;grid-template-columns:1.55fr 1fr;gap:48px;align-items:end;margin-bottom:44px}
+h1{font-size:clamp(38px,5.6vw,80px);font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.intro p{font-size:20px;max-width:46ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+.car{position:relative;padding:12px;border-radius:20px;background:#0a0c0f;box-shadow:0 2px 0 #3b4550,0 44px 60px -34px rgba(8,16,28,.6)}
+.car .glass{position:relative;border-radius:9px;overflow:hidden;aspect-ratio:16/9;background:var(--ground)}
+.car img{width:100%;height:100%;object-fit:cover}
+.pages{display:flex;flex-wrap:wrap;gap:6px}
+.pages button,.packs a{padding:11px 18px 9px;border:0;border-radius:999px;background:var(--panel);font-weight:600;font-size:17px;line-height:1.2}
+.pages button:hover{color:var(--link)}
+.pages button[aria-selected=true]{background:var(--blue);color:var(--onblue)}
+.group{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 40px;min-height:3lh;margin:20px 0 12px;padding:0;list-style:none;font-size:19px;line-height:1.45}
+.group[hidden]{display:none}
+
+.vers{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+.ver .car{padding:8px;border-radius:13px}
+.ver .car .glass{border-radius:6px}
+.ver h3{margin-top:28px;font-size:32px;font-weight:800}
+.ver p{margin:10px 0 22px;max-width:52ch}
+.ver .btn{display:block}
+.aside{margin-top:32px;color:var(--soft);max-width:78ch;text-wrap:pretty}
+
+.install{background:var(--panel)}
+
+.why{display:grid;grid-template-columns:1fr 340px;gap:96px;align-items:center}
+.why p{margin-top:18px;max-width:58ch;font-size:20px}
+.tiktok{position:relative;display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:6px;overflow:hidden;background:#000}
+.tiktok img{width:100%;height:100%;object-fit:cover}
+.tiktok .btn{position:absolute;left:20px;right:20px;bottom:24px}
+.why figcaption{margin-top:10px;color:var(--soft);font-size:16px}
+
+.packs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.packs a{background:var(--blue);color:var(--onblue);text-decoration:none;font-weight:700}
+.packs a:hover{background:#0048d6}
+.guides{margin-top:44px}
+details{border-top:2px solid var(--line)}
+details:last-of-type{border-bottom:2px solid var(--line)}
+summary{display:flex;justify-content:space-between;gap:24px;padding:22px 0 18px;font-size:22px;font-weight:700;line-height:1.3;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;margin:5px 6px 0;border:solid var(--link);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:translateY(5px) rotate(-135deg)}
+summary:hover{color:var(--link)}
+.body{max-width:76ch;padding-bottom:32px}
+.body h4{margin:26px 0 8px;font-size:20px}
+.body h4:first-child{margin-top:0}
+.body p{margin:12px 0}
+.body ol,.body ul{padding-left:26px}
+.body li{padding:5px 0}
+.step{margin:14px 0 18px}
+.step img{border-radius:6px;cursor:zoom-in}
+.step figcaption{margin-top:8px;color:var(--soft);font-size:16px}
+code{padding:2px 6px;border-radius:4px;background:var(--page);font:.88em/1.5 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+pre{margin:12px 0;padding:14px 16px;border-radius:6px;background:var(--page);overflow-x:auto}
+pre code{padding:0;background:none}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;margin:40px 0;padding:32px;border-radius:6px;background:var(--page)}
+.calc h3{font-size:26px;font-weight:800}
+.calc p{margin-top:8px;color:var(--soft)}
+.calc label{display:block;margin:18px 0 6px;font-weight:600}
+.calc input{width:100%;max-width:320px;padding:12px;border:2px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);font:inherit}
+.calc dl{display:grid;gap:14px;align-content:center}
+.calc dt{font-weight:600}
+.calc dd{font-size:40px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+
+.ask{display:grid;grid-template-columns:1fr 2fr;gap:64px}
+.contact{display:grid;grid-template-columns:200px 1fr;gap:40px;align-items:center;margin-top:72px}
+.contact img{border-radius:6px;background:#fff}
+.contact h2{font-size:34px}
+.contact p{margin-top:10px;max-width:56ch}
+
+footer{background:var(--ground);padding:40px 0;font-size:16px}
+footer .wrap{display:grid;grid-template-columns:1fr auto;gap:8px 48px}
+footer p{max-width:72ch}
+
+dialog{max-width:none;max-height:none;width:100vw;height:100dvh;padding:0;border:0;background:rgba(6,9,13,.94);overflow:auto}
+dialog[open]{display:grid}
+dialog img{margin:auto;max-width:96vw;max-height:94dvh;cursor:zoom-out}
+
+@media (max-width:1060px){
+  .top .wrap{flex-wrap:wrap;gap:4px 18px;padding:10px 0 4px}
+  .name{margin-right:auto}
+  .top nav{order:9;width:100%;gap:22px;margin:0;overflow-x:auto;scrollbar-width:none}
+  html{scroll-padding-top:118px}
+}
+@media (max-width:760px){
+  body{font-size:17px}
+  .wrap{width:calc(100% - 32px)}
+  .block{padding:72px 0}
+  .hero{padding:32px 0 48px}
+  .hero>svg{display:none}
+  .intro,.vers,.why,.ask,.calc{grid-template-columns:minmax(0,1fr);gap:28px}
+  .intro{margin-bottom:28px}
+  .top .btn{display:none}
+  .car{padding:6px;border-radius:12px}
+  .car .glass{border-radius:7px}
+  .pages{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:0 16px;scrollbar-width:none}
+  .pages button{flex:none}
+  .group{grid-template-columns:1fr}
+  .why figure{max-width:340px}
+  .calc{padding:22px}
+  .contact{grid-template-columns:1fr;gap:24px;margin-top:64px}
+  .contact figure{width:180px}
+  footer .wrap{grid-template-columns:1fr}
+  /* Trên điện thoại ảnh màn hình mở to, kéo ngang để xem. */
+  dialog img.screen{max-width:none;max-height:none;height:min(86dvh,900px);width:auto}
+}
+/* Cuộn tới đâu hiện tới đó, chạy theo vị trí cuộn. Trình duyệt chưa hỗ trợ thì trang đứng yên như thường. */
+@supports (animation-timeline:view()){
+  @keyframes dung{from{transform:perspective(1600px) rotateX(16deg) scale(.93)}}
+  @keyframes troi{to{transform:translateY(140px)}}
+  @keyframes hien{from{opacity:0;transform:translateY(72px)}}
+  .hero .car{transform-origin:50% 0;animation:dung linear both;animation-timeline:scroll(root);animation-range:0 420px}
+  .hero>svg{animation:troi linear both;animation-timeline:scroll(root);animation-range:0 1000px}
+  .block h2,.block .lead,.ver,.why>*,.guides,.ask>div,.contact>*{animation:hien ease-out both;animation-timeline:view();animation-range:entry 0 entry 280px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Nút bo tròn và mũi tên chuyển ảnh (02/01/2027) */
+.set{border-radius:999px}
+.car .nav{position:absolute;top:50%;z-index:2;width:48px;height:48px;margin-top:-24px;border:0;border-radius:50%;background:rgba(10,12,15,.62);color:#fff;font:400 34px/44px system-ui,sans-serif;cursor:pointer;opacity:.85;transition:opacity .2s,background .2s}
+.car .nav:hover{opacity:1;background:var(--blue)}
+.car .prev{left:22px}.car .next{right:22px}
+.ver .car .nav{width:40px;height:40px;margin-top:-20px;font-size:28px;line-height:36px}
+.ver .car .prev{left:14px}.ver .car .next{right:14px}
+@media (max-width:760px){.car .nav{width:36px;height:36px;margin-top:-18px;font-size:26px;line-height:32px}.car .prev{left:10px}.car .next{right:10px}}
