@@ -18,16 +18,19 @@
 
   // Bấm một tính năng thì màn hình xe đổi sang trang đó.
   var tabs=all('.pages button'),cur=tabs[0],turn=0,screen=$('#screen');
-  var file=function(n){return 'man/'+(en?'en':'vi')+'-'+root.dataset.theme+'-'+n+'.webp?v=211'};
+  // Ảnh chỉ chụp tiếng Việt (anh Thuật chọn 02/01/2027), bản tiếng Anh dùng chung ảnh.
+  var file=function(n){return 'man/vi-'+root.dataset.theme+'-'+n+'.webp?v=216'};
+  // Mỗi tính năng có vài ảnh (trang và phần kéo xuống); pic là ảnh đang xem của tính năng cur.
+  var pics=function(t){return t.dataset.anh.split(' ')},pic=0;
   function put(src){ // đợi ảnh giải mã xong mới thay, khỏi chớp trắng
     var n=new Image(),mine=++turn,done=function(){if(mine===turn)screen.src=src};
     n.src=src;n.decode().then(done,done);
   }
   function show(t){
-    cur=t;put(file(t.dataset.anh));screen.alt=(en?'HUE-EX2 screen: ':'Màn hình HUE-EX2: ')+t.textContent;
+    if(cur!==t)pic=0;cur=t;put(file(pics(t)[pic]));screen.alt=(en?'HUE-EX2 screen: ':'Màn hình HUE-EX2: ')+t.textContent;
     tabs.forEach(function(b){b.setAttribute('aria-selected',b===t);b.tabIndex=b===t?0:-1;$('#'+b.getAttribute('aria-controls')).hidden=b!==t});
   }
-  tabs.forEach(function(b){b.onclick=function(){show(b)};b.onpointerenter=function(){new Image().src=file(b.dataset.anh)}});
+  tabs.forEach(function(b){b.onclick=function(){show(b)};b.onpointerenter=function(){new Image().src=file(pics(b)[0])}});
   $('.pages').onkeydown=function(e){
     var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;
     show(tabs[(tabs.indexOf(cur)+d+tabs.length)%tabs.length]);cur.focus();e.preventDefault();
@@ -44,8 +47,13 @@
     var d=b.classList.contains('next')?1:-1,box=b.closest('.car');
     b.onclick=function(e){
       e.stopPropagation();
-      if(!box.classList.contains('roll')){show(tabs[(tabs.indexOf(cur)+d+tabs.length)%tabs.length]);return}
-      var i=$('img',box),list=tabs.map(function(t){return t.dataset.anh}),k=list.indexOf(i.dataset.man);
+      // Khung lớn: lật qua các ảnh của tính năng đang chọn, hết thì sang tính năng kế.
+      if(!box.classList.contains('roll')){
+        var p=pics(cur);
+        if(pic+d>=0&&pic+d<p.length){pic+=d;show(cur);return}
+        var t=tabs[(tabs.indexOf(cur)+d+tabs.length)%tabs.length];show(t);pic=d>0?0:pics(t).length-1;show(t);return;
+      }
+      var i=$('img',box),list=tabs.map(function(t){return pics(t)[0]}),k=list.indexOf(i.dataset.man);
       i.dataset.man=list[(k+d+list.length)%list.length];i.src=file(i.dataset.man);
     };
   });
@@ -76,7 +84,7 @@
   all('.nav',big).forEach(function(b){b.onclick=function(e){
     e.stopPropagation();if(!from)return;
     $(b.classList.contains('next')?'.next':'.prev',from).click();
-    var i=$('img',from);im.src=from.classList.contains('roll')?i.src:file(cur.dataset.anh);im.alt=i.alt;
+    var i=$('img',from);im.src=from.classList.contains('roll')?i.src:file(pics(cur)[pic]);im.alt=i.alt;
   }});
   big.onclick=function(){big.close()};
   big.onkeydown=function(e){var d={ArrowRight:'.next',ArrowLeft:'.prev'}[e.key];if(d&&from)$(d,big).click()};

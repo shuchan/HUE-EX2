@@ -7,7 +7,7 @@
 <meta name="description" content="HUE-EX2 là app miễn phí cho màn hình Geely EX2: điều hòa, cửa kính, camera, ghi hình, trợ lý giọng nói tiếng Việt, CarPlay không dây và nhiều hơn. ">
 <link rel="icon" href="icon.png">
 <link rel="preload" href="fonts/overpass-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3005c121">
+<link rel="stylesheet" href="css/style.css?v=68fd33e3">
 <script>
 (function(r,q,g){try{g=localStorage.getItem('hue-nen');if(g==='toi')r.dataset.theme=g;g=localStorage.getItem('hue-lang')}catch(e){}
 q=/[?&]lang=(\w+)/.exec(location.search);if((q?q[1]:g)==='en')r.lang='en'})(document.documentElement)
@@ -42,82 +42,109 @@ q=/[?&]lang=(\w+)/.exec(location.search);if((q?q[1]:g)==='en')r.lang='en'})(docu
     </div>
     <div id="tinh-nang">
     <div class="pages" role="tablist" aria-label="HUE-EX2">
-      <button type="button" role="tab" class="t" id="tab-phim-tat" aria-controls="g-phim-tat" data-anh="trang-chu">Phím tắt</button>
-      <button type="button" role="tab" class="t" id="tab-tu-dong" aria-controls="g-tu-dong" data-anh="tu-dong">Xe tự làm</button>
-      <button type="button" role="tab" class="t" id="tab-giong-noi" aria-controls="g-giong-noi" data-anh="am-thanh-2">Giọng nói</button>
-      <button type="button" role="tab" class="t" id="tab-vo-lang" aria-controls="g-vo-lang" data-anh="am-thanh-3">Nút vô lăng</button>
-      <button type="button" role="tab" class="t" id="tab-carplay" aria-controls="g-carplay" data-anh="ung-dung-3">CarPlay, Android Auto</button>
-      <button type="button" role="tab" class="t" id="tab-hai-app" aria-controls="g-hai-app" data-anh="ung-dung-2">Hai app</button>
-      <button type="button" role="tab" class="t" id="tab-kho-app" aria-controls="g-kho-app" data-anh="ung-dung-0">Kho app</button>
-      <button type="button" role="tab" class="t" id="tab-eq" aria-controls="g-eq" data-anh="am-thanh-1">Chỉnh âm EQ</button>
-      <button type="button" role="tab" class="t" id="tab-ghi-hinh" aria-controls="g-ghi-hinh" data-anh="lai-xe-3">Ghi hình</button>
-      <button type="button" role="tab" class="t" id="tab-chuyen-di" aria-controls="g-chuyen-di" data-anh="lai-xe-5">Chuyến đi</button>
+      <button type="button" role="tab" class="t" id="tab-camera" aria-controls="g-camera" data-anh="lai-xe-2 lai-xe-2-c1">Camera</button>
+      <button type="button" role="tab" class="t" id="tab-ghi-hinh" aria-controls="g-ghi-hinh" data-anh="lai-xe-3 lai-xe-3-c1">Ghi hình</button>
+      <button type="button" role="tab" class="t" id="tab-tu-dong" aria-controls="g-tu-dong" data-anh="tu-dong tu-dong-c1 tu-dong-c2 tu-dong-c3 tu-dong-c4">Xe tự làm</button>
+      <button type="button" role="tab" class="t" id="tab-giong-noi" aria-controls="g-giong-noi" data-anh="am-thanh-2 am-thanh-2-c1">Giọng nói</button>
+      <button type="button" role="tab" class="t" id="tab-vo-lang" aria-controls="g-vo-lang" data-anh="am-thanh-3 am-thanh-3-c1">Nút vô lăng</button>
+      <button type="button" role="tab" class="t" id="tab-am-thanh" aria-controls="g-am-thanh" data-anh="am-thanh-0 am-thanh-1 am-thanh-1-c1">Âm thanh</button>
+      <button type="button" role="tab" class="t" id="tab-ung-dung" aria-controls="g-ung-dung" data-anh="ung-dung-1 ung-dung-1-c1 ung-dung-2">Ứng dụng</button>
+      <button type="button" role="tab" class="t" id="tab-kho-app" aria-controls="g-kho-app" data-anh="ung-dung-0 ung-dung-0-c1">Kho app</button>
+      <button type="button" role="tab" class="t" id="tab-hai-app" aria-controls="g-hai-app" data-anh="ung-dung-3 ung-dung-3-c1">Hai app</button>
+      <button type="button" role="tab" class="t" id="tab-trang-chu" aria-controls="g-trang-chu" data-anh="trang-chu">Trang chủ</button>
+      <button type="button" role="tab" class="t" id="tab-cua-kinh" aria-controls="g-cua-kinh" data-anh="dieu-khien-0 dieu-khien-0-c1">Cửa và kính</button>
+      <button type="button" role="tab" class="t" id="tab-dieu-hoa" aria-controls="g-dieu-hoa" data-anh="dieu-khien-1 dieu-khien-1-c1">Điều hòa</button>
+      <button type="button" role="tab" class="t" id="tab-den" aria-controls="g-den" data-anh="dieu-khien-2 dieu-khien-2-c1 dieu-khien-2-c2">Đèn</button>
+      <button type="button" role="tab" class="t" id="tab-lai-xe" aria-controls="g-lai-xe" data-anh="lai-xe-0 lai-xe-1 lai-xe-1-c1">Lái xe</button>
+      <button type="button" role="tab" class="t" id="tab-pin-sac" aria-controls="g-pin-sac" data-anh="lai-xe-4 lai-xe-5 lai-xe-5-c1">Pin, chuyến đi</button>
+      <button type="button" role="tab" class="t" id="tab-man-hinh" aria-controls="g-man-hinh" data-anh="man-hinh-2 man-hinh-2-c1 man-hinh-0-c3">Màn hình</button>
+      <button type="button" role="tab" class="t" id="tab-cai-dat" aria-controls="g-cai-dat" data-anh="cai-dat-1 cai-dat-1-c1 cai-dat-2">Cài đặt</button>
       </div>
-    <ul class="group" id="g-phim-tat" role="tabpanel" aria-labelledby="tab-phim-tat">
-      <li>22 phím tắt tự chọn, tự xếp, thêm được cả app</li>
-      <li>Thanh trên, thanh dưới tự chọn icon; CPU, RAM ghi bằng chữ</li>
-      <li>Chữ ADB ở góc thanh trên: xanh là đã mở, đỏ là chưa mở</li>
-      <li>13 widget nổi, kéo để dời, chỉnh độ trong suốt</li>
-      <li>Mở app sau cập nhật là thấy ngay có gì mới</li>
-      <li>Tìm nhanh mọi cài đặt bằng ô tìm kiếm</li>
-    </ul>
-    <ul class="group" id="g-tu-dong" role="tabpanel" aria-labelledby="tab-tu-dong" hidden>
-      <li>Đặt quy tắc khi lên xe, vào D, trời tối, pin yếu, tới giờ hẹn</li>
-      <li>21 mẫu có sẵn, bấm một lần là thêm</li>
-      <li>Gợi ý theo thói quen: việc bạn hay bấm, app đề nghị làm giúp</li>
-      <li>Lạnh thì bật sưởi, sấy kính; nóng lúc đỗ thì bật lạnh trước</li>
-      <li>Lên xe tự bật CarPlay không dây, nối điện thoại là phát nhạc</li>
-      <li>Nhắc pin yếu, sạc tới 80%, chạy quá nhanh, lái đêm lâu</li>
-    </ul>
-    <ul class="group" id="g-giong-noi" role="tabpanel" aria-labelledby="tab-giong-noi" hidden>
-      <li>Ra lệnh bằng tiếng Việt: “cho mát tí”, “hạ kiếng xuống một nửa”</li>
-      <li>Chỉ đường, mở nhạc bằng app bạn chọn; hỏi Google rồi đọc câu trả lời</li>
-      <li>Mất mạng vẫn ra lệnh được nếu cài thêm bộ nghe ngoại tuyến</li>
-    </ul>
-    <ul class="group" id="g-vo-lang" role="tabpanel" aria-labelledby="tab-vo-lang" hidden>
-      <li>Bấm 2 lần, giữ nút mic để làm 22 việc bạn chọn</li>
-      <li>Sấy kính sau, A/C, làm lạnh nhanh rồi trả lại như cũ</li>
-      <li>Hé hay đóng kính, đổi chế độ lái, phanh tái sinh, sạc không dây</li>
-      <li>Camera bên phải, đèn viền, mở camera 360</li>
-      <li>Bấm mic khi chưa nối điện thoại không còn hiện chữ nhắc cắm cáp</li>
-    </ul>
-    <ul class="group" id="g-carplay" role="tabpanel" aria-labelledby="tab-carplay" hidden>
-      <li>CarPlay không dây: bật xe là tự nối, rớt thì nối lại</li>
-      <li>Nhớ các điện thoại đã nối, chọn máy ưu tiên</li>
-      <li>Màn hình đen thì khởi động lại CarPlay hay Android Auto bằng một nút</li>
-      <li>Hướng dẫn từng bước nối có dây và không dây</li>
-      <li>Phím tắt mở Android Auto, bật tắt Android Auto không dây</li>
-    </ul>
-    <ul class="group" id="g-hai-app" role="tabpanel" aria-labelledby="tab-hai-app" hidden>
-      <li>Bản đồ một bên, nhạc hoặc video một bên, chỉnh được tỉ lệ</li>
-      <li>Lưu 3 cặp app để mở nhanh</li>
-      <li>Tự mở HUE-EX2, hai app hoặc app khác khi bật xe</li>
-    </ul>
-    <ul class="group" id="g-kho-app" role="tabpanel" aria-labelledby="tab-kho-app" hidden>
-      <li>Kho app đứng đầu mục Ứng dụng, chạm là tự tải, tự cài</li>
-      <li>Google Maps, Google Maps EX2, Vietmap Live, Waze, WYN, Trạm Sạc EV</li>
-      <li>Spotify, SoundCloud, SmartTube, YouTube ReVanced, TikTok, Netflix, VTVgo</li>
-      <li>Danh sách mới tự về, không cần cập nhật app; kiểm tra chữ ký trước khi cài</li>
-      <li>Mỗi ô ghi rõ cài để làm gì: giọng nói, giọng đọc, microG</li>
-      <li>Google Maps được dịch sẵn nên chạy mượt hơn</li>
-    </ul>
-    <ul class="group" id="g-eq" role="tabpanel" aria-labelledby="tab-eq" hidden>
-      <li>Bộ chỉnh âm đứng đầu mục Âm thanh</li>
-      <li>Chỉnh được cả nhạc CarPlay và app trên xe, lưu nhiều kiểu âm</li>
-      <li>Tự dừng nhạc khi mở cửa, lời chào riêng khi bật xe</li>
+    <ul class="group" id="g-camera" role="tabpanel" aria-labelledby="tab-camera">
+      <li class="hot">Vào số D: hình 3D quay một vòng quanh xe xem điểm mù rồi về phía trước</li>
+      <li class="hot">Tự mở camera khi vào số D, tự trả lại app khi xe chạy trên 15 km/h</li>
+      <li class="hot">Bật xi nhan bên nào hiện camera bên đó cùng camera sau, giữ thêm 5 giây</li>
     </ul>
     <ul class="group" id="g-ghi-hinh" role="tabpanel" aria-labelledby="tab-ghi-hinh" hidden>
-      <li>Ghi liên tục cả bốn camera của xe</li>
-      <li>Đoạn 1 tới 5 phút, tự xóa đoạn cũ, giữ đoạn quan trọng</li>
-      <li>Kèm ngày giờ và tốc độ</li>
+      <li class="hot">Ghi liên tục 4 camera vào bộ nhớ trong, thẻ nhớ hoặc USB</li>
+      <li class="hot">Đoạn 1 tới 5 phút, giới hạn dung lượng, giữ đoạn quan trọng</li>
+      <li class="hot">Kèm ngày giờ và tốc độ, xem lại ngay trên xe</li>
     </ul>
-    <ul class="group" id="g-chuyen-di" role="tabpanel" aria-labelledby="tab-chuyen-di" hidden>
-      <li>Số km, kWh và tiền điện của từng chuyến</li>
-      <li>Biểu đồ 7 ngày gần nhất</li>
-      <li>Báo khi sạc đủ 70, 80, 90 hoặc 100%</li>
+    <ul class="group" id="g-tu-dong" role="tabpanel" aria-labelledby="tab-tu-dong" hidden>
+      <li class="hot">Quy tắc Khi, Nếu, Thì: lên xe, vào D, về P, trời tối, nóng, lạnh, pin yếu, cắm sạc, tới giờ</li>
+      <li class="hot">21 mẫu có sẵn, bấm một lần là thêm</li>
+      <li class="hot">Gợi ý theo thói quen của bạn</li>
+    </ul>
+    <ul class="group" id="g-giong-noi" role="tabpanel" aria-labelledby="tab-giong-noi" hidden>
+      <li class="hot">Trợ lý tiếng Việt, nói theo ý mình: “cho mát tí”, “ngột ngạt quá”</li>
+      <li class="hot">Mất mạng vẫn ra lệnh được</li>
+    </ul>
+    <ul class="group" id="g-vo-lang" role="tabpanel" aria-labelledby="tab-vo-lang" hidden>
+      <li class="hot">Bấm đúp, giữ nút mic để làm 22 việc tự chọn: camera 360, sấy kính, A/C, hé kính</li>
+      <li>Ẩn chữ “cắm cáp USB” khi bấm mic lúc chưa nối điện thoại</li>
+    </ul>
+    <ul class="group" id="g-am-thanh" role="tabpanel" aria-labelledby="tab-am-thanh" hidden>
+      <li class="hot">Bộ chỉnh âm (EQ) cho nhạc CarPlay và app trên xe, lưu nhiều kiểu</li>
+      <li class="hot">Tự dừng nhạc khi mở cửa; lời chào khi bật xe, âm thanh khi tắt xe từ file của bạn</li>
+    </ul>
+    <ul class="group" id="g-ung-dung" role="tabpanel" aria-labelledby="tab-ung-dung" hidden>
+      <li class="hot">Gửi app, ảnh, video từ điện thoại lên xe bằng mã QR</li>
+      <li>Cài app từ file APK trên USB; mở, gỡ app cài thêm</li>
+      <li>Giữ nhạc, dẫn đường chạy nền (xe vốn tự đóng app sau 30 giây); tự làm máy nhẹ</li>
+      <li>Xem app đang chạy, dừng từng app hoặc dừng hết</li>
+    </ul>
+    <ul class="group" id="g-kho-app" role="tabpanel" aria-labelledby="tab-kho-app" hidden>
+      <li>Kho app hơn 20 app, kiểm tra chữ ký, mỗi ô ghi cài để làm gì, có lưu ý trước khi cài</li>
+    </ul>
+    <ul class="group" id="g-hai-app" role="tabpanel" aria-labelledby="tab-hai-app" hidden>
+      <li>Hai app cạnh nhau, chỉnh tỉ lệ 30–70%, lưu 3 cặp</li>
+      <li>Tự mở app khi bật xe</li>
+    </ul>
+    <ul class="group" id="g-trang-chu" role="tabpanel" aria-labelledby="tab-trang-chu" hidden>
+      <li>Hình xe báo cửa, kính, cốp đang mở; chạm nắp trước hoặc cốp để mở</li>
+      <li>Vào số D thì hình xe đổi thành “Chuyến đi này”: km, thời gian, kWh/100 km, tốc độ trung bình</li>
+      <li>22 phím tắt tự chọn, tự xếp, thêm được cả app</li>
+      <li>Nhạc đang phát, chế độ lái, phanh tái sinh, độ sáng ngay trên Trang chủ</li>
+    </ul>
+    <ul class="group" id="g-cua-kinh" role="tabpanel" aria-labelledby="tab-cua-kinh" hidden>
+      <li>Xe nhìn từ trên: thấy cửa, kính, cốp nào đang mở, chạm để đóng mở</li>
+      <li>Mở cửa tự hé kính cho nhẹ cửa, đóng cửa là kéo kính lên</li>
+      <li>Tự đóng kính khi khóa xe</li>
+      <li>Rời xe một chạm: đóng kính, tắt điều hòa, dừng nhạc</li>
+      <li>Âm báo khi khóa xe; gạt mưa chậm khi dừng, vị trí bảo dưỡng; đặt lại cảm biến áp suất lốp</li>
+    </ul>
+    <ul class="group" id="g-dieu-hoa" role="tabpanel" aria-labelledby="tab-dieu-hoa" hidden>
+      <li>Tự bật điều hòa khi lên xe, mức riêng cho trời nóng và trời lạnh</li>
+      <li>Một chạm: làm lạnh nhanh, mát dịu, làm nóng nhanh, nghỉ trưa</li>
+      <li>Lấy gió ngoài khi mở kính; gió trong khi khởi động xe; giữ gió trong</li>
+      <li>Tự luân phiên hướng gió; tự sấy khô dàn lạnh sau khi tắt xe</li>
+    </ul>
+    <ul class="group" id="g-den" role="tabpanel" aria-labelledby="tab-den" hidden>
+      <li>Đèn viền: màu, kiểu, độ sáng, theo nhạc, theo tốc độ, theo chế độ lái, theo điều hòa</li>
+      <li>Tự bật đèn viền theo đèn pha; đèn viền theo màu nút</li>
+    </ul>
+    <ul class="group" id="g-lai-xe" role="tabpanel" aria-labelledby="tab-lai-xe" hidden>
+      <li>Nhớ chế độ lái và phanh tái sinh qua mỗi lần bật xe</li>
+      <li>Auto Hold, hiện số P R N D lớn khi chuyển số</li>
+      <li>Tắt AEB, AVAS và giữ qua lần bật xe sau (phải xác nhận)</li>
+    </ul>
+    <ul class="group" id="g-pin-sac" role="tabpanel" aria-labelledby="tab-pin-sac" hidden>
+      <li>Báo khi sạc đủ 70, 80, 90 hoặc 100%; giới hạn dòng sạc AC</li>
+      <li>Nhật ký chuyến đi: km, kWh/100 km, tiền điện theo giá bạn nhập; biểu đồ 7 ngày</li>
+    </ul>
+    <ul class="group" id="g-man-hinh" role="tabpanel" aria-labelledby="tab-man-hinh" hidden>
+      <li>Tắt màn hình tạm; khóa màn hình cho trẻ em</li>
+      <li>13 widget nổi trên mọi app: đổi cỡ, kéo để dời, khóa vị trí</li>
+      <li>Khi đã nối CarPlay, nút ngôi nhà chuyển qua lại giữa HUE-EX2 và CarPlay</li>
+    </ul>
+    <ul class="group" id="g-cai-dat" role="tabpanel" aria-labelledby="tab-cai-dat" hidden>
+      <li>Tự cập nhật từ GitHub; mở app sau cập nhật là thấy có gì mới</li>
+      <li>Sao lưu, khôi phục cài đặt qua USB; khôi phục mặc định</li>
+      <li>Chế độ xưởng: ẩn HUE-EX2 trước khi mang xe đi bảo dưỡng</li>
+      <li>Gỡ sạch: trả lại mọi thứ app đã đổi trên xe rồi tự gỡ</li>
     </ul>
     </div>
-    <div class="car"><div class="glass"><img id="screen" src="man/vi-sang-trang-chu.webp?v=211" alt="Màn hình HUE-EX2: Trang chủ" width="1600" height="900"></div><button class="nav prev" type="button" aria-label="Ảnh trước">&#8249;</button><button class="nav next" type="button" aria-label="Ảnh sau">&#8250;</button></div>
+    <div class="car"><div class="glass"><img id="screen" src="man/vi-sang-lai-xe-2.webp?v=216" alt="Màn hình HUE-EX2: Camera" width="1600" height="900"></div><button class="nav prev" type="button" aria-label="Ảnh trước">&#8249;</button><button class="nav next" type="button" aria-label="Ảnh sau">&#8250;</button></div>
   </div>
 </section>
 
@@ -137,7 +164,7 @@ q=/[?&]lang=(\w+)/.exec(location.search);if((q?q[1]:g)==='en')r.lang='en'})(docu
   <p class="lead">Không khóa tính năng nào, không có gói trả phí. Chọn giao diện bạn thích.</p>
   <div class="vers">
     <div class="ver">
-      <div class="car roll"><div class="glass"><img src="man/vi-sang-trang-chu.webp?v=211" data-man="trang-chu" alt="Trang chủ ver 2" width="1600" height="900" loading="lazy"></div><button class="nav prev" type="button" aria-label="Ảnh trước">&#8249;</button><button class="nav next" type="button" aria-label="Ảnh sau">&#8250;</button></div>
+      <div class="car roll"><div class="glass"><img src="man/vi-sang-trang-chu.webp?v=216" data-man="trang-chu" alt="Trang chủ ver 2" width="1600" height="900" loading="lazy"></div><button class="nav prev" type="button" aria-label="Ảnh trước">&#8249;</button><button class="nav next" type="button" aria-label="Ảnh sau">&#8250;</button></div>
       <h3>Ver 2</h3>
       <p>Giao diện mới giống cài đặt gốc của xe, menu gọn 8 mục. Vào số D là về Trang chủ, menu tự thu lại. Thêm mục Tự động, chỉ đường bằng giọng nói.</p>
       <a class="btn" href="https://github.com/shuchan/HUE-EX2/releases/latest/download/HUE-EX2.apk" download>Tải ver 2 miễn phí</a>
@@ -266,7 +293,7 @@ q=/[?&]lang=(\w+)/.exec(location.search);if((q?q[1]:g)==='en')r.lang='en'})(docu
   <p>Dev: <a href="https://www.thuattn.com/">Thuat Ice Tea (Shuchan)</a>. App viết tặng xe của vợ.</p>
 </div></footer>
 <dialog aria-label="HUE-EX2"><img src="data:," alt=""><button class="nav prev" type="button" aria-label="Ảnh trước">&#8249;</button><button class="nav next" type="button" aria-label="Ảnh sau">&#8250;</button></dialog>
-<script src="js/en.js?v=78a0cdda"></script>
-<script src="js/app.js?v=ba13aa22"></script>
+<script src="js/en.js?v=c24d0f77"></script>
+<script src="js/app.js?v=3ec15e47"></script>
 </body>
 </html>
