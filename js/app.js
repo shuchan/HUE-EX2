@@ -68,11 +68,18 @@
   all('a[href="#tim-ip"]').forEach(function(a){a.onclick=function(){$('#tim-ip').open=true}});
 
   // Xem ảnh lớn: bấm ảnh để mở, bấm lại hoặc Esc để đóng.
-  var big=$('dialog'),im=$('img',big);
-  function zoom(i,cls){im.src=i.src;im.alt=i.alt;im.className=cls;big.showModal()}
+  var big=$('dialog'),im=$('img',big),from=null;
+  function zoom(i,cls){from=i.closest('.car');big.classList.toggle('one',!from);im.src=i.src;im.alt=i.alt;im.className=cls;big.showModal()}
   all('.step img').forEach(function(i){i.onclick=function(){zoom(i,'')}});
-  screen.onclick=function(){if(innerWidth<=760)zoom(screen,'screen')};
+  all('.car img').forEach(function(i){i.onclick=function(){zoom(i,'screen')}});
+  // Mũi tên trong ảnh lớn bấm hộ mũi tên của khung xe rồi hiện ảnh mới.
+  all('.nav',big).forEach(function(b){b.onclick=function(e){
+    e.stopPropagation();if(!from)return;
+    $(b.classList.contains('next')?'.next':'.prev',from).click();
+    var i=$('img',from);im.src=from.classList.contains('roll')?i.src:file(cur.dataset.anh);im.alt=i.alt;
+  }});
   big.onclick=function(){big.close()};
+  big.onkeydown=function(e){var d={ArrowRight:'.next',ArrowLeft:'.prev'}[e.key];if(d&&from)$(d,big).click()};
 
   // Lăn chuột: trang trôi theo rồi dừng từ từ. Bàn rê, điện thoại vốn đã mượt nên để nguyên.
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
